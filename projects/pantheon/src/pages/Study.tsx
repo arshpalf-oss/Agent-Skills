@@ -1,348 +1,468 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Camera, Mic, Plus, RefreshCw, Square, X } from "lucide-react";
+import {
+  ArrowRight, ArrowUpRight, Camera, Mic, Pause, Play, RotateCcw, Square,
+} from "lucide-react";
 import { CARDS, COURSES, GROUNDING, LECTURE, NOTE_LINES } from "../data/mock";
 import { useSound } from "../hooks/useSound";
 import { useToasts } from "../hooks/useToasts";
-import { Orb } from "../components/Orb";
+
+const TILE = {
+  hidden: { opacity: 0, y: 20 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: 0.05 + i * 0.055, duration: 0.72, ease: [0.22, 1, 0.36, 1] as const },
+  }),
+};
+
+function useCountUp(to: number, ms = 1100) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setV(to);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = () => {
+      const t = Math.min(1, (performance.now() - t0) / ms);
+      setV(Math.round(to * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, ms]);
+  return v;
+}
+
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+const DUE = 38;
+const OVERDUE = 12;
+const WEEK = [14, 22, 9, 26, 18, 11, 24];
+const RING = 60;
 
 export function Study() {
   const { play } = useSound();
   const { push } = useToasts();
-  const [course, setCourse] = useState("BBA-301");
-  const [keywords, setKeywords] = useState(LECTURE.keywords);
-  const [draft, setDraft] = useState("");
-  const [recording, setRecording] = useState(false);
-  const [secs, setSecs] = useState(84);
-  const [lines, setLines] = useState(NOTE_LINES.length);
-  const [building, setBuilding] = useState(false);
-  const [flipped, setFlipped] = useState(false);
-  const timers = useRef<number[]>([]);
 
-  useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
+  const [course, setCourse] = useState(0);
+  const [ask, setAsk] = useState("");
+  const [running, setRunning] = useState(false);
+  const [left, setLeft] = useState(25 * 60 - 47);
+  const [focus, setFocus] = useState(false);
+  const [rec, setRec] = useState(false);
+  const [secs, setSecs] = useState(0);
+  const [draft, setDraft] = useState("");
+  const [chips, setChips] = useState(LECTURE.keywords.slice(0, 5).map((k) => ({ ...k })));
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [built, setBuilt] = useState(NOTE_LINES.length);
+  const [flip, setFlip] = useState(false);
+  const [card, setCard] = useState(0);
+  const [rated, setRated] = useState<{ [k: number]: string }>({});
+
+  const due = useCountUp(DUE);
+  const streak = useCountUp(23);
 
   useEffect(() => {
-    if (!recording) return;
+    if (!running) return;
+    const id = window.setInterval(() => setLeft((l) => (l <= 1 ? (setRunning(false), 0) : l - 1)), 1000);
+    return () => window.clearInterval(id);
+  }, [running]);
+
+  useEffect(() => {
+    if (!rec) return;
     const id = window.setInterval(() => setSecs((s) => s + 1), 1000);
     return () => window.clearInterval(id);
-  }, [recording]);
+  }, [rec]);
 
-  const active = COURSES.find((c) => c.code === course)!;
+  const asked = () => {
+    if (!ask.trim()) {
+      play("error");
+      push("ask the desk something first", "#2b36ff");
+      return;
+    }
+    play("transfer");
+    push(`desk · pulled ${4 + (ask.length % 5)} notes and 2 lectures for that`, "#2b36ff");
+    setAsk("");
+  };
 
   const stamp = () => {
-    if (!draft.trim()) { play("error"); return; }
-    const mins = 9 * 60 + 60 + keywords.length;
-    const t = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
-    setKeywords((k) => [...k, { text: draft.trim(), t }]);
+    const t = draft.trim();
+    if (!t) return;
+    const at = `10:${String(24 + chips.length).padStart(2, "0")}`;
+    setChips((c) => [...c, { text: t, t: at }]);
+    setFresh(t);
     setDraft("");
-    play("tick");
+    play("click");
+    push(`keyword stamped · ${t}`, "#2b36ff");
+    window.setTimeout(() => setFresh(null), 1400);
   };
 
   const rebuild = () => {
-    timers.current.forEach(window.clearTimeout);
-    timers.current = [];
-    setBuilding(true);
-    setLines(0);
-    play("whoosh");
+    play("click");
+    setBuilt(0);
     NOTE_LINES.forEach((_, i) => {
-      const id = window.setTimeout(() => {
-        setLines(i + 1);
-        play("type");
-        if (i === NOTE_LINES.length - 1) {
-          setBuilding(false);
-          play("success");
-          push("Record rebuilt · 6 anchored lines, 2 inferences marked", "#4f6b3a");
-        }
-      }, 240 * (i + 1));
-      timers.current.push(id);
+      window.setTimeout(() => setBuilt(i + 1), 260 + i * 210);
     });
+    window.setTimeout(() => {
+      play("success");
+      push("record rebuilt · 6 sourced, 2 inferred, anchors intact", "#2b36ff");
+    }, 260 + NOTE_LINES.length * 210);
   };
 
-  const anchored = NOTE_LINES.filter((l) => l.kind !== "inf").length;
+  const rate = (label: string) => {
+    setRated((r) => ({ ...r, [card]: label }));
+    play("success");
+    push(`card ${card + 1} · ${label} · next review scheduled`, "#2b36ff");
+    setFlip(false);
+    window.setTimeout(() => setCard((c) => (c + 1) % CARDS.length), 420);
+  };
+
+  const progress = 1 - left / (25 * 60);
+  const ticked = Math.round(progress * RING);
+
+  const checks: { label: string; on: boolean; meta: string }[] = [
+    { label: "syllabus mapped", on: GROUNDING.syllabus, meta: "unit 4" },
+    { label: "readings", on: false, meta: `${GROUNDING.readings.have}/${GROUNDING.readings.total}` },
+    { label: "slides captured", on: GROUNDING.slides > 0, meta: String(GROUNDING.slides) },
+    { label: "recall memo", on: GROUNDING.recallMemo, meta: "1:24" },
+    { label: "board photos", on: GROUNDING.photos > 0, meta: String(GROUNDING.photos) },
+    { label: "transcript", on: GROUNDING.transcript, meta: "none" },
+  ];
 
   return (
-    <div className="st-room">
-      <div className="st-wrap">
-        {/* ── masthead ───────────────────────────────────── */}
-        <header className="st-mast">
-          <div className="st-mast__l">
-            <span className="st-mast__star">✳</span>
-            <span>Study Desk</span>
+    <div className={`pw-page ${focus ? "is-focus" : ""}`}>
+      <div className="pw-wrap">
+        <header className="pw-head">
+          <div className="pw-brand">
+            <b>Study Desk</b>
+            <span>bba · semester 5</span>
           </div>
-          <div className="st-mast__r">
-            bba field studies · {active.code} · lecture 14
+          <div className="pw-head__r">
+            <span>tue 08 dec · 19:42</span>
+            <span><b>{due}</b> cards due</span>
           </div>
         </header>
 
-        {/* ── hero ───────────────────────────────────────── */}
-        <section className="st-hero">
-          <div>
-            <div className="st-eyebrow">the field guide</div>
-            <h1 className="st-title">
-              Read the
-              <br />
-              <em>lecture.</em>
-            </h1>
-            <p className="st-dek">
-              You stamp keywords while the room talks. The desk pins each one to the recall memo and
-              the photographed board, then writes the record — <b>6 lines anchored</b>,{" "}
-              <b>2 marked as inference</b>. Nothing is dressed up as the lecturer's own words.
-            </p>
-
-            <div className="st-courses">
-              {COURSES.map((c) => (
-                <button
-                  key={c.code}
-                  className={`st-course ${course === c.code ? "is-on" : ""}`}
-                  onClick={() => { setCourse(c.code); play("tick"); }}
-                  onMouseEnter={() => play("hover")}
-                  aria-pressed={course === c.code}
-                >
-                  <span className="st-course__dot" />
-                  {c.code}
-                  <span className="st-course__pct">{Math.round(c.grounding * 100)}%</span>
-                </button>
-              ))}
+        {/* ── the ask band ────────────────────────────── */}
+        <motion.section
+          className="pw-band"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="pw-band__top">
+            <div>
+              <div className="pw-band__k">study desk · ask anything about your term</div>
+              <h1 className="pw-band__t">
+                What are we <em>studying</em> tonight?
+              </h1>
+            </div>
+            <div className="pw-band__stat">
+              <span><b>{streak}</b>day streak</span>
+              <span><b>4</b>courses</span>
             </div>
           </div>
+          <div className="pw-glass">
+            <input
+              value={ask}
+              onChange={(e) => { setAsk(e.target.value); if (e.target.value.length % 4 === 0) play("type"); }}
+              onKeyDown={(e) => { if (e.key === "Enter") asked(); }}
+              placeholder="Make a 20-question mock paper on channel conflict, or explain the margin stack…"
+              aria-label="Ask the study desk"
+            />
+            <button className="pw-glass__go" onClick={asked} onMouseEnter={() => play("hover")} aria-label="Ask">
+              <ArrowRight size={17} strokeWidth={1.8} />
+            </button>
+          </div>
+        </motion.section>
 
-          {/* specimen plate = the capture */}
-          <figure className="st-plate" style={{ margin: 0 }}>
-            <div className="st-plate__top">
-              <span>fig. 01 — the capture</span>
-              <span>{LECTURE.room} · 09:00</span>
+        <div className="pw-tabs">
+          {COURSES.map((c, i) => (
+            <button
+              key={c.code}
+              className={`pw-tab ${i === course ? "is-on" : ""}`}
+              onClick={() => { setCourse(i); play("tick"); }}
+              onMouseEnter={() => play("hover")}
+            >
+              {c.code} · {c.name.split(" ")[0]}
+            </button>
+          ))}
+        </div>
+
+        {/* ── widgets ─────────────────────────────────── */}
+        <div className="pw-grid">
+          {/* 1 · lecture */}
+          <motion.div className="pw-tile pw-tile--2" variants={TILE} initial="hidden" animate="show" custom={0}>
+            <div className="pw-label">
+              <i />lecture · {LECTURE.course}
+              <span className="pw-label__r">{LECTURE.room} · {LECTURE.date}</span>
             </div>
-
-            <div className="st-ticker">
-              <input
-                value={draft}
-                onChange={(e) => { setDraft(e.target.value); if (e.target.value.length % 2 === 0) play("type"); }}
-                onKeyDown={(e) => { if (e.key === "Enter") stamp(); }}
-                placeholder="stamp a keyword — “channel conflict”"
-                aria-label="Keyword"
-              />
-              <button onClick={stamp} aria-label="Stamp keyword">stamp</button>
+            <div className="pw-lec__t">{LECTURE.topic}</div>
+            <div className="pw-lec__row">
+              <span className="pw-live"><i />{rec ? "capturing" : "live"}</span>
+              09:00–10:30 · lecture 14
+              <span>·</span>
+              {chips.length} keywords
             </div>
-
-            <div className="st-keywords">
-              {keywords.map((k, i) => (
-                <motion.span
-                  key={`${k.text}-${i}`}
-                  className="st-keyword"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.16 }}
-                >
-                  <span className="st-keyword__t">{k.t}</span>
-                  {k.text}
-                  <button
-                    aria-label={`Remove ${k.text}`}
-                    onClick={() => { setKeywords((p) => p.filter((_, j) => j !== i)); play("click"); }}
-                  >
-                    <X size={9} />
-                  </button>
-                </motion.span>
-              ))}
-            </div>
-
-            <div className="st-capture-foot">
-              <button className="st-mini" onClick={() => { play("tick"); push("board photo added · OCR 412 chars", "#4f6b3a"); }}>
+            <div className="pw-capture">
+              <button
+                className="pw-mini"
+                onClick={() => { play("tick"); push("board photo added · OCR 412 chars", "#2b36ff"); }}
+                onMouseEnter={() => play("hover")}
+              >
                 <Camera size={10} /> photo · 3
               </button>
               <button
-                className={`st-mini ${recording ? "is-live" : ""}`}
+                className={`pw-mini ${rec ? "is-live" : ""}`}
                 onClick={() => {
-                  if (!recording) { setRecording(true); play("open"); push("recall memo · speak for 90 seconds", "#4f6b3a"); }
-                  else { setRecording(false); play("success"); push("memo saved · 1:24 · 6 topics detected", "#4f6b3a"); }
+                  if (!rec) { setRec(true); setSecs(0); play("open"); push("recall memo · speak for 90 seconds", "#2b36ff"); }
+                  else { setRec(false); play("success"); push(`memo saved · ${mmss(secs)} · 6 topics detected`, "#2b36ff"); }
                 }}
+                onMouseEnter={() => play("hover")}
               >
-                {recording ? <Square size={9} /> : <Mic size={10} />}
-                {recording ? `rec ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` : "memo 1:24"}
+                {rec ? <Square size={9} /> : <Mic size={10} />}
+                {rec ? `rec ${mmss(secs)}` : "memo 1:24"}
               </button>
-
-              <div className="st-wave" style={{ width: 110 }} aria-hidden="true">
-                {Array.from({ length: 26 }).map((_, i) => (
+              <div className="pw-wave" aria-hidden="true">
+                {Array.from({ length: 24 }).map((_, i) => (
                   <motion.i
                     key={i}
-                    animate={recording ? { height: [3, 8 + ((i * 7) % 16), 3] } : { height: 3 + ((i * 5) % 12) }}
-                    transition={recording ? { duration: 0.7 + (i % 4) * 0.1, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}
-                    style={{ opacity: recording ? 0.7 : 0.3 }}
+                    animate={rec ? { height: [4, 8 + ((i * 7) % 17), 4] } : { height: 4 + ((i * 5) % 13) }}
+                    transition={rec ? { duration: 0.6 + (i % 4) * 0.12, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}
+                    style={{ opacity: rec ? 0.9 : 0.22 }}
                   />
                 ))}
               </div>
-
-              {recording && <Orb state="listening" size={20} ink="#4f6b3a" />}
             </div>
+          </motion.div>
 
-            <figcaption className="st-plate__cap">
-              <span>observation journal</span>
-              <span>keywords {keywords.length} · audio not recorded</span>
-            </figcaption>
-          </figure>
-        </section>
-
-        {/* ── grid ───────────────────────────────────────── */}
-        <div className="st-grid">
-          <section className="st-col st-col--l">
-            <div className="st-h">
-              <span>field record · <b>{LECTURE.topic}</b></span>
-              <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                {anchored} anchored · 2 inference
-                <button className="st-mini" onClick={rebuild} onMouseEnter={() => play("hover")}>
-                  {building ? <RefreshCw size={9} className="st-spin" /> : <RefreshCw size={9} />}
-                  rebuild
-                </button>
-              </span>
-            </div>
-
-            <div className="st-record">
-              {NOTE_LINES.slice(0, lines).map((l, i) => (
-                <motion.div
-                  key={i}
-                  className="st-line"
-                  initial={{ opacity: 0, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22 }}
-                >
-                  <button
-                    className={`st-anchor ${l.kind === "inf" ? "is-inf" : l.kind === "page" ? "" : "is-src"}`}
-                    onClick={() => { play("tick"); push(`anchor ${l.anchor} · snapshot opened`, "#4f6b3a"); }}
-                    aria-label={`Anchor ${l.anchor}`}
-                  >
-                    {l.anchor}
-                  </button>
-                  <span className="st-line__t">
-                    {l.bold && l.text.includes(l.bold) ? (
-                      <>
-                        {l.text.split(l.bold)[0]}
-                        <b>{l.bold}</b>
-                        {l.text.split(l.bold)[1]}
-                      </>
-                    ) : l.text}
-                  </span>
-                </motion.div>
-              ))}
-            </div>
-
-            <div style={{ display: "flex", gap: 8, marginTop: 18, flexWrap: "wrap" }}>
-              {[
-                ["render pdf", "#4f6b3a"],
-                ["revision deck", "#4f6b3a"],
-                ["make cards", "#4f6b3a"],
-              ].map(([label, c]) => (
+          {/* 2 · focus timer */}
+          <motion.div className="pw-tile" variants={TILE} initial="hidden" animate="show" custom={1} data-keep>
+            <div className="pw-label"><i />focus timer<span className="pw-label__r">{running ? "running" : "paused"}</span></div>
+            <div className="pw-timer">
+              <div className="pw-timer__dial">
+                <svg viewBox="0 0 120 120" width="116" height="116" aria-hidden="true">
+                  {Array.from({ length: RING }).map((_, i) => {
+                    const a = (i / RING) * Math.PI * 2 - Math.PI / 2;
+                    const r1 = 50;
+                    const r2 = 56;
+                    return (
+                      <line
+                        key={i}
+                        x1={60 + Math.cos(a) * r1}
+                        y1={60 + Math.sin(a) * r1}
+                        x2={60 + Math.cos(a) * r2}
+                        y2={60 + Math.sin(a) * r2}
+                        stroke={i < ticked ? "#2b36ff" : "#dfdbd3"}
+                        strokeWidth={1.7}
+                        strokeLinecap="round"
+                      />
+                    );
+                  })}
+                </svg>
+                <span>{mmss(left)}</span>
+              </div>
+              <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
                 <button
-                  key={label}
-                  className="st-port"
-                  onClick={() => { play("transfer"); push(`${label} · queued in forge`, c); }}
+                  className="pw-mini"
+                  onClick={() => { setRunning((r) => !r); play("click"); }}
                   onMouseEnter={() => play("hover")}
                 >
-                  {label} <ArrowUpRight size={9} style={{ display: "inline", verticalAlign: "-1px" }} />
+                  {running ? <Pause size={9} /> : <Play size={9} />}
+                  {running ? "pause" : "start"}
                 </button>
-              ))}
-              <span className="st-h" style={{ border: 0, padding: 0, margin: 0, marginLeft: "auto", fontSize: 8 }}>
-                exam sheet · 18 q · 70 marks
-              </span>
-            </div>
-          </section>
-
-          <aside className="st-col st-col--r">
-            <div className="st-h">
-              <span>grounding</span>
-              <span>{Math.round(active.grounding * 100)}% citable</span>
-            </div>
-
-            <div className="st-check">
-              {[
-                ["syllabus", GROUNDING.syllabus, "mapped"],
-                ["readings", GROUNDING.readings.have >= GROUNDING.readings.total, `${GROUNDING.readings.have} of ${GROUNDING.readings.total}`],
-                ["slides", false, `${GROUNDING.slides} decks`],
-                ["recall memo", GROUNDING.recallMemo, "1:24"],
-                ["board photos", false, `${GROUNDING.photos} of 4`],
-                ["lecture audio", false, "not recorded"],
-              ].map(([k, on, meta]) => (
-                <div key={k as string} className="st-check__row">
-                  <span className={`st-check__mark ${on ? "is-on" : ""}`}>{on ? "✓" : ""}</span>
-                  <span className="st-check__k">{k as string}</span>
-                  <span className="st-check__v">{meta as string}</span>
-                </div>
-              ))}
-            </div>
-
-            <p style={{ fontSize: 11.5, lineHeight: 1.6, color: "var(--st-faint)", marginTop: 14, fontWeight: 300 }}>
-              Feed the desk across the term and the same record gets <b style={{ color: "var(--st-mid)", fontWeight: 500 }}>more</b>{" "}
-              trustworthy: a new reading upgrades an inference line into a citation.
-            </p>
-
-            <div className="st-h" style={{ marginTop: 30 }}>
-              <span>specimen card</span>
-              <span>38 due</span>
-            </div>
-
-            <button
-              className="st-card"
-              onClick={() => { setFlipped((f) => !f); play("click"); }}
-              aria-label="Flip specimen card"
-            >
-              <span className="st-card__cap">
-                <span>{flipped ? "answer" : "prompt"}</span>
-                <span>fsrs 3.4d</span>
-              </span>
-              <span className="st-card__q">{CARDS[0].front}</span>
-              {flipped && <span className="st-card__a">{CARDS[0].back}</span>}
-            </button>
-
-            <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
-              {["again", "hard", "good", "easy"].map((g, i) => (
                 <button
-                  key={g}
-                  className="st-course"
-                  style={{ flex: 1, justifyContent: "center", padding: "5px 0", fontSize: 8 }}
-                  onClick={() => { play(i === 0 ? "error" : "tick"); push(`rated ${g} · due in ${[1, 2, 4, 9][i]}d`, "#4f6b3a"); }}
+                  className="pw-mini"
+                  onClick={() => { setLeft(25 * 60); setRunning(false); play("tick"); }}
+                  onMouseEnter={() => play("hover")}
+                  aria-label="Reset timer"
                 >
-                  {g}
+                  <RotateCcw size={9} />
                 </button>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* 3 · cards */}
+          <motion.div className="pw-tile" variants={TILE} initial="hidden" animate="show" custom={2}>
+            <div className="pw-label"><i />cards due<span className="pw-label__r">fsrs</span></div>
+            <div className="pw-num">{due}<small>cards</small></div>
+            <div className="pw-sub">{OVERDUE} overdue · {CARDS.length} float</div>
+            <div className="pw-bars">
+              {WEEK.map((v, i) => (
+                <i key={i} className={i === WEEK.length - 1 ? "is-on" : "is-dim"} style={{ height: `${18 + v * 1.6}px` }} />
               ))}
             </div>
+          </motion.div>
 
-            <div className="st-h" style={{ marginTop: 30 }}>
-              <span>next deadline</span>
-              <span>reminders t−7 · t−3 · t−1</span>
+          {/* 4 · deadline */}
+          <motion.div className="pw-tile" variants={TILE} initial="hidden" animate="show" custom={3}>
+            <div className="pw-label"><i />next deadline<span className="pw-label__r">dec 12</span></div>
+            <div className="pw-num">T–4</div>
+            <div className="pw-sub">assignment · 1,240 of 2,000 words</div>
+            <svg viewBox="0 0 100 56" width="100%" height="56" style={{ marginTop: "auto" }} aria-hidden="true">
+              <path d="M6 50 A 44 44 0 0 1 94 50" fill="none" stroke="#e8e5de" strokeWidth={3.5} strokeLinecap="round" />
+              <path
+                d="M6 50 A 44 44 0 0 1 94 50"
+                fill="none"
+                stroke="#2b36ff"
+                strokeWidth={3.5}
+                strokeLinecap="round"
+                strokeDasharray="138.2"
+                strokeDashoffset={138.2 - 138.2 * 0.62}
+              />
+            </svg>
+            <div className="pw-sub" style={{ marginTop: 4 }}>62% drafted · rubric mapped</div>
+          </motion.div>
+
+          {/* 5 · focus mode */}
+          <motion.div
+            className={`pw-tile pw-tile--dark ${focus ? "is-on" : ""}`}
+            variants={TILE}
+            initial="hidden"
+            animate="show"
+            custom={4}
+          >
+            <div className="pw-label"><i />focus<span className="pw-label__r">{focus ? "deep work" : "off"}</span></div>
+            <button
+              className={`pw-switch ${focus ? "is-on" : ""}`}
+              onClick={() => {
+                setFocus((f) => !f);
+                play(focus ? "close" : "open");
+                push(focus ? "focus off · other widgets back" : "focus on · notifications muted for 25 min", "#2b36ff");
+              }}
+              onMouseEnter={() => play("hover")}
+              aria-pressed={focus}
+              aria-label="Toggle focus mode"
+            >
+              <i />
+            </button>
+            <div className="pw-dark__t">{focus ? "Deep work." : "Shallow work."}</div>
+            <div className="pw-dark__s">{focus ? `00:${String(secs % 60).padStart(2, "0")} elapsed · 0 apps open` : "tap the switch to dim the room"}</div>
+          </motion.div>
+
+          {/* 6 · keywords */}
+          <motion.div className="pw-tile" variants={TILE} initial="hidden" animate="show" custom={5}>
+            <div className="pw-label"><i />keywords<span className="pw-label__r">{chips.length} stamped</span></div>
+            <div className="pw-chips">
+              {chips.slice(-9).map((k) => (
+                <span key={`${k.text}-${k.t}`} className={`pw-chip ${fresh === k.text ? "is-new" : ""}`}>
+                  {k.text}<u>{k.t}</u>
+                </span>
+              ))}
             </div>
-
-            <div className="st-deadline">
-              <div>
-                <div className="st-deadline__t">Assignment · market study</div>
-                <div style={{ fontFamily: "var(--mono)", fontSize: 8, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--st-faint)", marginTop: 6 }}>
-                  12 dec · bba-301 · rubric 5 / 9
-                </div>
-              </div>
-              <span className="st-deadline__n">T–4</span>
+            <div className="pw-stamp">
+              <input
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") stamp(); }}
+                placeholder="stamp a keyword…"
+                aria-label="Stamp a keyword"
+              />
+              <button onClick={stamp} onMouseEnter={() => play("hover")} aria-label="Stamp">
+                <ArrowRight size={13} strokeWidth={2} />
+              </button>
             </div>
-            <div className="st-meter"><i style={{ width: "55%" }} /></div>
-          </aside>
-        </div>
+          </motion.div>
 
-        <footer className="st-foot">
-          <span>observation journal · {LECTURE.date} · {active.name}</span>
-          <span style={{ display: "flex", gap: 7 }}>
-            {[
-              ["kronos", "#b79cff"],
-              ["quill", "#8a6a2f"],
-              ["forge", "#ff5b21"],
-            ].map(([n, c]) => (
+          {/* 7 · field record */}
+          <motion.div className="pw-tile pw-tile--2" variants={TILE} initial="hidden" animate="show" custom={6}>
+            <div className="pw-label">
+              <i />field record · {LECTURE.topic.split(" ").slice(0, 3).join(" ")}
               <button
-                key={n}
-                className="st-port"
-                onClick={() => { play("transfer"); push(`record → ${n} · context bundled`, c); }}
+                className="pw-mini"
+                style={{ marginLeft: "auto", padding: "4px 9px" }}
+                onClick={rebuild}
                 onMouseEnter={() => play("hover")}
               >
-                {n}
+                <RotateCcw size={9} /> rebuild
               </button>
-            ))}
-          </span>
+            </div>
+            <div className="pw-rec">
+              {NOTE_LINES.slice(0, 5).map((n, i) => {
+                const ghost = i >= built;
+                const [a, b] = n.bold ? n.text.split(n.bold) : [n.text, ""];
+                return (
+                  <div key={n.text} className={`pw-line ${ghost ? "is-ghost" : ""}`}>
+                    <span className={`pw-line__a ${n.kind === "inf" ? "is-inf" : ""}`}>{n.anchor}</span>
+                    <span>
+                      {a}
+                      {n.bold && <b>{n.bold}</b>}
+                      {b}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="pw-sub" style={{ marginTop: 10 }}>
+              {built}/{NOTE_LINES.length} lines · every line keeps its anchor · inferred lines are marked, not hidden
+            </div>
+          </motion.div>
+
+          {/* 8 · card */}
+          <motion.div className="pw-tile" variants={TILE} initial="hidden" animate="show" custom={7}>
+            <div className="pw-label"><i />review<span className="pw-label__r">{card + 1}/{CARDS.length}</span></div>
+            <button
+              className={`pw-card ${flip ? "is-flip" : ""}`}
+              onClick={() => { setFlip((f) => !f); play("click"); }}
+              onMouseEnter={() => play("hover")}
+            >
+              <span className="pw-card__in">
+                <span className="pw-card__f">{CARDS[card].front}</span>
+                <span className="pw-card__b">{CARDS[card].back}</span>
+              </span>
+            </button>
+            <div className="pw-rates">
+              {["again", "hard", "good", "easy"].map((r) => (
+                <button key={r} className="pw-rate" onClick={() => rate(r)} onMouseEnter={() => play("hover")}>
+                  {rated[card] === r ? "✓" : r}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* 9 · week */}
+          <motion.div className="pw-tile" variants={TILE} initial="hidden" animate="show" custom={8}>
+            <div className="pw-label"><i />this week<span className="pw-label__r">sessions</span></div>
+            <div className="pw-num">{streak}<small>day streak</small></div>
+            <div className="pw-sub">6h 40m · {COURSES[course].lectures} lectures logged</div>
+            <div className="pw-bars" style={{ height: 44 }}>
+              {WEEK.map((v, i) => (
+                <i key={i} className={i === 3 ? "is-on" : "is-dim"} style={{ height: `${10 + v * 1.4}px` }} />
+              ))}
+            </div>
+          </motion.div>
+
+          {/* 10 · grounding */}
+          <motion.div className="pw-tile" variants={TILE} initial="hidden" animate="show" custom={9}>
+            <div className="pw-label"><i />grounding<span className="pw-label__r">{Math.round(COURSES[course].grounding * 100)}%</span></div>
+            <div className="pw-checks">
+              {checks.map((c) => (
+                <div key={c.label} className={`pw-check ${c.on ? "is-on" : ""}`}>
+                  <i>✓</i>
+                  {c.label}
+                  <span>{c.meta}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+
+        <footer className="pw-foot">
+          <span>study desk · lecture 14 · {LECTURE.course} · audio never leaves the device</span>
+          <div className="pw-ports">
+            <button className="pw-port" onClick={() => { play("transfer"); push("note → Forge · pdf, 4 pages", "#2b36ff"); }} onMouseEnter={() => play("hover")}>
+              pdf via forge <ArrowUpRight size={10} />
+            </button>
+            <button className="pw-port" onClick={() => { play("transfer"); push("38 cards → Kronos · slotted at 20:00", "#2b36ff"); }} onMouseEnter={() => play("hover")}>
+              cards → kronos <ArrowUpRight size={10} />
+            </button>
+          </div>
         </footer>
       </div>
-      <style>{`.st-spin{animation:st-spin 1s linear infinite}@keyframes st-spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 }
