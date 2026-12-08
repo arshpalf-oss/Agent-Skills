@@ -1,40 +1,25 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import { sound, type Voice } from "../audio/SoundEngine";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { sound, type Voice, type World } from "../audio/SoundEngine";
 
 type SoundCtx = {
   play: (v: Voice) => void;
+  world: World;
+  setWorld: (w: World) => void;
   enabled: boolean;
   setEnabled: (on: boolean) => void;
   ambient: boolean;
   toggleAmbient: () => void;
-  volume: number;
-  setVolume: (v: number) => void;
 };
 
 const Ctx = createContext<SoundCtx | null>(null);
 
-const STORE = "pantheon.sound";
-
 export function SoundProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabledState] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(STORE) !== "off";
-    } catch {
-      return true;
-    }
+    try { return localStorage.getItem("pantheon.sound") !== "off"; } catch { return true; }
   });
   const [ambient, setAmbient] = useState(false);
-  const [volume, setVolumeState] = useState(0.5);
+  const [world, setWorldState] = useState<World>("home");
 
-  // unlock the audio context on the first gesture (autoplay policy)
   useEffect(() => {
     const unlock = () => sound.init();
     window.addEventListener("pointerdown", unlock, { once: true });
@@ -47,34 +32,19 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     sound.setEnabled(enabled);
-    try {
-      localStorage.setItem(STORE, enabled ? "on" : "off");
-    } catch {
-      /* ignore */
-    }
+    try { localStorage.setItem("pantheon.sound", enabled ? "on" : "off"); } catch { /* ignore */ }
   }, [enabled]);
 
-  useEffect(() => {
-    sound.setVolume(volume);
-  }, [volume]);
-
   const play = useCallback((v: Voice) => sound.play(v), []);
-
-  const toggleAmbient = useCallback(() => {
-    setAmbient(sound.toggleAmbient());
+  const setWorld = useCallback((w: World) => {
+    sound.setWorld(w);
+    setWorldState(w);
   }, []);
+  const toggleAmbient = useCallback(() => setAmbient(sound.toggleAmbient()), []);
 
   const value = useMemo(
-    () => ({
-      play,
-      enabled,
-      setEnabled: setEnabledState,
-      ambient,
-      toggleAmbient,
-      volume,
-      setVolume: setVolumeState,
-    }),
-    [play, enabled, ambient, toggleAmbient, volume],
+    () => ({ play, world, setWorld, enabled, setEnabled: setEnabledState, ambient, toggleAmbient }),
+    [play, world, setWorld, enabled, ambient, toggleAmbient],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
