@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { Rail } from "./components/Rail";
-import { TopBar } from "./components/TopBar";
+import { motion } from "framer-motion";
+import { Portal } from "./components/Portal";
+import { Dock } from "./components/Dock";
 import { CommandPalette } from "./components/CommandPalette";
-import { DitherField } from "./components/DitherField";
 import { SoundProvider } from "./hooks/useSound";
 import { ToastProvider } from "./hooks/useToasts";
 import { Home } from "./pages/Home";
@@ -26,55 +25,38 @@ function Shell() {
         setCmdOpen((v) => !v);
       }
     };
+    const onOpen = () => setCmdOpen(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pantheon:palette", onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pantheon:palette", onOpen);
+    };
   }, []);
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-  }, [location.pathname]);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); }, [location.pathname]);
 
   return (
     <>
-      {/* atmosphere */}
-      <div className="bg-stack" aria-hidden="true">
-        <div className="bg-aurora" />
-        <DitherField />
-        <div className="bg-grid" />
-        <div className="bg-vignette" />
-        <div className="bg-grain" />
-      </div>
-
-      <div className="shell">
-        <Rail />
-        <span className="frame-rail frame-rail--l" aria-hidden="true" />
-        <div className="main">
-          <TopBar onCommand={() => setCmdOpen(true)} />
-          <main>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={location.pathname}
-                initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <Routes location={location}>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/scout" element={<Scout />} />
-                  <Route path="/quill" element={<Quill />} />
-                  <Route path="/forge" element={<Forge />} />
-                  <Route path="/kronos" element={<Kronos />} />
-                  <Route path="/study" element={<Study />} />
-                  <Route path="/atlas" element={<Atlas />} />
-                  <Route path="*" element={<Home />} />
-                </Routes>
-              </motion.div>
-            </AnimatePresence>
-          </main>
-        </div>
-      </div>
-
+      <Portal />
+      <motion.main
+        key={location.pathname}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.32, delay: 0.18, ease: "linear" }}
+      >
+        <Routes location={location}>
+          <Route path="/" element={<Home />} />
+          <Route path="/scout" element={<Scout />} />
+          <Route path="/quill" element={<Quill />} />
+          <Route path="/forge" element={<Forge />} />
+          <Route path="/kronos" element={<Kronos />} />
+          <Route path="/study" element={<Study />} />
+          <Route path="/atlas" element={<Atlas />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </motion.main>
+      <Dock />
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
     </>
   );

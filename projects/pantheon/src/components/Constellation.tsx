@@ -1,7 +1,17 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import * as THREE from "three";
-import { TOOLS } from "../data/mock";
+import { WORLDS } from "../lib/worlds";
+
+const COLORS: Record<string, string> = {
+  home: "#f4f1ea",
+  scout: "#8ff0ff",
+  quill: "#e8cfa0",
+  forge: "#ff5b21",
+  kronos: "#b79cff",
+  study: "#a8c49a",
+  atlas: "#d8b878",
+};
 
 /**
  * The Pantheon constellation — a real WebGL wireframe core with five orbiting
@@ -73,13 +83,13 @@ export function Constellation() {
     gctx.fillRect(0, 0, 64, 64);
     const glowTex = new THREE.CanvasTexture(glowCanvas);
 
-    // ── five tool nodes
+    // ── seven world nodes
     const nodes: THREE.Object3D[] = [];
-    const nodeWorld = TOOLS.map((tool, i) => {
-      const a = (i / TOOLS.length) * Math.PI * 2 - Math.PI / 2;
+    const nodeWorld = WORLDS.map((tool, i) => {
+      const a = (i / WORLDS.length) * Math.PI * 2 - Math.PI / 2;
       const v = new THREE.Vector3(Math.cos(a) * 2.16, Math.sin(a) * 0.5, Math.sin(a) * 1.32);
 
-      const color = new THREE.Color(tool.accent);
+      const color = new THREE.Color(COLORS[tool.id] ?? "#f4f1ea");
       const mesh = new THREE.Mesh(
         new THREE.IcosahedronGeometry(0.075, 0),
         new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 }),
@@ -135,7 +145,7 @@ export function Constellation() {
     let t = 0;
 
     const placeLabels = () => {
-      TOOLS.forEach((_, i) => {
+      WORLDS.forEach((_, i) => {
         const el = labels.current[i];
         if (!el) return;
         tmp.copy(nodeWorld[i]).applyMatrix4(root.matrixWorld).project(camera);
@@ -207,7 +217,7 @@ export function Constellation() {
 
   return (
     <div className="constellation" ref={mount}>
-      {TOOLS.map((tool, i) => (
+      {WORLDS.map((tool, i) => (
         <Link
           key={tool.id}
           to={tool.route}
@@ -215,7 +225,7 @@ export function Constellation() {
             labels.current[i] = el;
           }}
           className="orbit-label"
-          style={{ ["--node" as string]: tool.accent }}
+          style={{ ["--node" as string]: COLORS[tool.id] ?? "#f4f1ea" }}
           aria-label={`Open ${tool.name}`}
         >
           <b>{tool.name}</b>

@@ -1,15 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Columns2, FileText, Lock, Mic, Square, Wand2 } from "lucide-react";
-import { Chip, Meter, Micro, Panel } from "../components/Bits";
-import { Orb, OrbStatus } from "../components/Orb";
-import { TransferBar } from "../components/TransferBar";
-import { QUILL_DOC, QUILL_METRICS, STYLE_PACKS } from "../data/mock";
+import { ArrowUpRight, Mic, Square, Wand2 } from "lucide-react";
+import { QUILL_METRICS, STYLE_PACKS } from "../data/mock";
 import { useSound } from "../hooks/useSound";
 import { useToasts } from "../hooks/useToasts";
+import { Orb } from "../components/Orb";
+
+const DOC = [
+  "To: Dr. Nandini Rao, Course Coordinator",
+  "Subject: Extension request — Market Study (BBA-3, Marketing Management)",
+  "",
+  "Respected Ma'am,",
+  "",
+  "I am writing to request a four-day extension for the quick-commerce market study, currently due 12 December. Two of the primary sources cited in the brief were revised on 6 December, which changed the Tier-2 unit-economics section I had already drafted.",
+  "",
+  "I have attached the revised structure and the source list, along with the two revised figures. The remaining work is the regression on basket size, which I can complete by 16 December.",
+  "",
+  "I would be grateful for your consideration and am happy to submit the completed sections for review earlier if that helps.",
+  "",
+  "Yours sincerely,",
+  "Aarav Mehta",
+  "BBA · Semester 3",
+];
 
 const DICTATION = [
-  "So the point is", "that the channel margin", "stack transfers cost", "rather than creating value,", "and the dark store", "has to recover rent", "purely from delivery orders.", "That means density", "is the only lever", "that actually moves", "the unit economics.",
+  "The point is that the channel margin stack",
+  "transfers cost rather than creating value,",
+  "and the dark store has to recover rent",
+  "purely from delivery orders.",
+  "That means density is the only lever",
+  "that actually moves the unit economics.",
 ];
 
 type Tab = "write" | "diff" | "voice";
@@ -17,8 +37,8 @@ type Tab = "write" | "diff" | "voice";
 export function Quill() {
   const { play } = useSound();
   const { push } = useToasts();
-  const [pack, setPack] = useState("letter");
   const [tab, setTab] = useState<Tab>("write");
+  const [pack, setPack] = useState("letter");
   const [recording, setRecording] = useState(false);
   const [spoken, setSpoken] = useState<string[]>([]);
   const idx = useRef(0);
@@ -31,376 +51,303 @@ export function Quill() {
       if (!next) {
         setRecording(false);
         play("success");
-        push("Dictation captured · 41 words", "#ffb86b");
+        push("Dictation captured · 41 words, fillers intact", "#8a6a2f");
         return;
       }
       idx.current += 1;
       setSpoken((s) => [...s, next]);
       play("type");
-    }, 520);
-    return () => {
-      if (timer.current) window.clearInterval(timer.current);
-    };
+    }, 620);
+    return () => { if (timer.current) window.clearInterval(timer.current); };
   }, [recording, play, push]);
 
-  const activePack = STYLE_PACKS.find((p) => p.id === pack)!;
+  const active = STYLE_PACKS.find((p) => p.id === pack)!;
 
   return (
-    <div className="page" data-tool="quill">
-      <div className="page-head">
-        <div className="page-head__l">
-          <div className="kicker">
-            <span className="kicker__dot" />
-            Quill · writing desk · pack "{activePack.name}"
-          </div>
-          <h1 className="page-title">
-            The model is 10%. <em>Format</em> is the other 90.
-          </h1>
-          <p className="page-sub">
-            Registers are stored as packs — register, sentence length, hedging policy, banned words and
-            exemplars — not freetext prompts. Facts carried in from Scout are locked: a rewrite may
-            rephrase around them but never change a date, a name or a figure.
-          </p>
+    <div className="q-room">
+      <div className="q-wrap">
+        <div className="q-meta">
+          <span>Quill · the paper room · pack {String(STYLE_PACKS.findIndex((p) => p.id === pack) + 1).padStart(2, "0")}</span>
+          <span className="q-meta__r">
+            <span>fraunces · inter · jb mono</span>
+            <span>saved 2m ago</span>
+          </span>
         </div>
-        <div className="row gap-8">
-          <Chip tone="accent" accent="#ffb86b">
-            <Lock size={9} /> 5 fact locks
-          </Chip>
-          <Chip>grade {activePack.grade}</Chip>
-        </div>
-      </div>
 
-      <div className="quill-grid">
-        <div className="col gap-18" style={{ gap: 18 }}>
-          <Panel
-            head={
-              <span className="row gap-10">
-                <FileText size={12} style={{ color: "#ffb86b" }} />
-                extension-request.md
-                <span className="micro" style={{ color: "var(--ink-ghost)" }}>
-                  saved · 2m ago
-                </span>
-              </span>
-            }
-            right={
-              <div className="seg" role="tablist" aria-label="Writing views">
-                {(
-                  [
-                    ["write", "Write"],
-                    ["diff", "Diff"],
-                    ["voice", "Voice"],
-                  ] as [Tab, string][]
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    className={`seg__btn ${tab === id ? "is-on" : ""}`}
-                    onClick={() => {
-                      setTab(id);
-                      play("tick");
-                    }}
-                    role="tab"
-                    aria-selected={tab === id}
-                  >
-                    {label}
-                  </button>
-                ))}
+        <header className="q-masthead">
+          <div className="q-eyebrow">the writing desk</div>
+          <h1 className="q-title">
+            Extension
+            <br />
+            <em>request</em>
+          </h1>
+          <p className="q-dek">
+            Registers are objects here, not settings: each pack fixes a register, a sentence length,
+            a hedging policy and a list of banned words. Facts carried in from Scout are locked, and a
+            rewrite that moves one fails the diff.
+          </p>
+        </header>
+
+        <nav className="q-tabs" aria-label="Writing views">
+          {([["write", "Write"], ["diff", "Diff"], ["voice", "Voice"]] as [Tab, string][]).map(([id, label]) => (
+            <button
+              key={id}
+              className={`q-tab ${tab === id ? "is-on" : ""}`}
+              onClick={() => { setTab(id); play(id === "voice" ? "open" : "tick"); }}
+              aria-pressed={tab === id}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="q-folio">
+          {/* ── left page: the sheet ─────────────────────── */}
+          <section className="q-col">
+            <div className="q-sec-head">
+              <b>01</b>
+              <span>the sheet</span>
+              <span style={{ marginLeft: "auto" }}>{active.name.toLowerCase()}</span>
+            </div>
+
+            <article className="q-sheet">
+              <div className="q-seal" aria-hidden="true">❧</div>
+
+              <div className="q-sheet__head">
+                <div className="q-sheet__to">
+                  to <b>Dr. Nandini Rao</b><br />
+                  course <b>BBA-301 · Marketing Management</b>
+                </div>
+                <div className="q-sheet__to" style={{ textAlign: "right" }}>
+                  pack <b>{active.name}</b><br />
+                  grade <b>{active.grade}</b>
+                </div>
               </div>
-            }
-            flush
-          >
-            {tab === "write" && (
-              <>
+
+              {tab === "write" && (
                 <div
-                  className="editor"
+                  className="q-doc"
                   contentEditable
                   suppressContentEditableWarning
                   spellCheck={false}
+                  aria-label="Document"
                   onKeyDown={() => play("type")}
-                  aria-label="Document editor"
                 >
-                  {QUILL_DOC.split("\n").map((line, i) => (
-                    <div key={i} style={{ minHeight: line ? undefined : 12 }}>
-                      {line}
-                    </div>
-                  ))}
+                  {DOC.map((line, i) =>
+                    line === "" ? <p key={i}>&nbsp;</p> : (
+                      <p key={i}>
+                        {line.includes("12 December") ? (
+                          <>
+                            {line.split("12 December")[0]}
+                            <span className="lock">12 December</span>
+                            {line.split("12 December")[1]}
+                          </>
+                        ) : line.includes("6 December") ? (
+                          <>
+                            {line.split("6 December")[0]}
+                            <span className="lock">6 December</span>
+                            {line.split("6 December")[1]}
+                          </>
+                        ) : line.includes("16 December") ? (
+                          <>
+                            {line.split("16 December")[0]}
+                            <span className="lock">16 December</span>
+                            {line.split("16 December")[1]}
+                          </>
+                        ) : (
+                          line
+                        )}
+                      </p>
+                    ),
+                  )}
                 </div>
-                <div
-                  className="row between"
-                  style={{ padding: "10px 18px", borderTop: "1px solid var(--line)" }}
-                >
-                  <span className="row gap-10">
-                    <Micro>189 words · 1,240 chars</Micro>
-                    <Chip tone="accent" accent="#ffb86b">{activePack.name}</Chip>
-                  </span>
-                  <span className="row gap-6">
+              )}
+
+              {tab === "diff" && (
+                <div className="q-diff">
+                  <div>
+                    <div className="q-sec-head" style={{ border: 0, paddingBottom: 4 }}>before · draft</div>
+                    <p>
+                      I am writing to request a four-day extension for the quick-commerce market
+                      study. Two of the primary sources were revised on 6 December, which{" "}
+                      <span className="del">changed the section I had already drafted.</span>
+                    </p>
+                    <p>I would be grateful for your consideration.</p>
+                  </div>
+                  <div>
+                    <div className="q-sec-head" style={{ border: 0, paddingBottom: 4 }}>after · formal pack</div>
+                    <p>
+                      I request a four-day extension for the market study.{" "}
+                      <span className="add">Reason: two sources revised 6 Dec.</span> The revision
+                      changed the Tier-2 unit-economics section, already drafted.
+                    </p>
+                    <p>
+                      <span className="add">Remaining work: regression on basket size,</span> complete
+                      by 16 Dec.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {tab === "voice" && (
+                <div className="q-voice">
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                    <span className="q-sheet__to">dictation · en-in + hi-in · browser</span>
                     <button
-                      className="btn btn--sm"
+                      className="q-btn q-btn--quiet"
                       onClick={() => {
-                        play("success");
-                        push(`Rewritten in “${activePack.name}” · 4 sentences tightened`, "#ffb86b");
+                        if (recording) { setRecording(false); play("tick"); }
+                        else { idx.current = 0; setSpoken([]); setRecording(true); play("open"); }
                       }}
                     >
-                      <Wand2 size={12} /> Apply pack
+                      {recording ? <Square size={10} /> : <Mic size={10} />}
+                      {recording ? "stop" : "dictate"}
                     </button>
-                    <button
-                      className="btn btn--sm btn--ghost"
-                      onClick={() => {
-                        setTab("diff");
-                        play("open");
-                      }}
-                    >
-                      <Columns2 size={12} /> Compare
-                    </button>
-                  </span>
-                </div>
-              </>
-            )}
-
-            {tab === "diff" && (
-              <div style={{ padding: 18 }}>
-                <div className="row gap-10" style={{ marginBottom: 12 }}>
-                  <Chip tone="bad">− 3 clauses</Chip>
-                  <Chip tone="ok">+ 2 phrases</Chip>
-                  <Chip tone="warn">1 hedge removed</Chip>
-                  <span className="micro right" style={{ color: "var(--ink-ghost)" }}>
-                    meaning preserved · facts locked
-                  </span>
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-                  {[
-                    {
-                      title: "Before · original draft",
-                      tone: "var(--ink-faint)",
-                      lines: [
-                        ["I am writing to request", "a four-day extension", "for the quick-commerce market study."],
-                        ["Two of the primary sources", "were revised on 6 December,", "which changed", "the section I had already drafted."],
-                        ["I would be grateful", "for your consideration."],
-                      ],
-                    },
-                    {
-                      title: "After · formal letter pack",
-                      tone: "#ffb86b",
-                      lines: [
-                        ["I request", "a four-day extension", "for the market study.", "Reason: two sources revised 6 Dec."],
-                        ["The revision changed", "the Tier-2 unit-economics section,", "already drafted."],
-                        ["Remaining work:", "regression on basket size ·", "complete by 16 Dec."],
-                      ],
-                    },
-                  ].map((col) => (
-                    <div key={col.title}>
-                      <Micro>{col.title}</Micro>
-                      <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 10 }}>
-                        {col.lines.map((line, i) => (
-                          <p
-                            key={i}
-                            style={{
-                              fontFamily: "var(--serif)",
-                              fontSize: 12.5,
-                              lineHeight: 1.6,
-                              color: "var(--ink-dim)",
-                            }}
-                          >
-                            {line.map((chunk, j) => (
-                              <span
-                                key={j}
-                                style={
-                                  col.tone === "#ffb86b" && j % 2 === 0
-                                    ? {
-                                        background: "rgba(255,184,107,0.14)",
-                                        borderBottom: "1px solid rgba(255,184,107,0.4)",
-                                        padding: "0 2px",
-                                      }
-                                    : undefined
-                                }
-                              >
-                                {chunk}{" "}
-                              </span>
-                            ))}
-                          </p>
-                        ))}
-                      </div>
+                  </div>
+                  {recording && (
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10 }}>
+                      <Orb state="composing" size={20} ink="#2c241b" />
+                      <span style={{ fontFamily: "var(--mono)", fontSize: 8, letterSpacing: "0.2em", textTransform: "uppercase", color: "#8a7a5f" }}>
+                        composing · fillers stripped after stop
+                      </span>
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {tab === "voice" && (
-              <div style={{ padding: 22, minHeight: 420 }}>
-                <div className="row gap-12 between wrap">
-                  <OrbStatus
-                    state={recording ? "listening" : "shaping"}
-                    text={recording ? "dictating · en-IN + hi-IN" : "dictation idle · 2 languages armed"}
-                  />
-                  <button
-                    className={`btn ${recording ? "btn--accent" : ""}`}
-                    style={{ ["--accent" as string]: "#ffb86b" }}
-                    onClick={() => {
-                      if (recording) {
-                        setRecording(false);
-                        play("tick");
-                      } else {
-                        idx.current = 0;
-                        setSpoken([]);
-                        setRecording(true);
-                        play("chime");
-                      }
-                    }}
-                  >
-                    {recording ? <Square size={12} /> : <Mic size={13} />}
-                    {recording ? "Stop" : "Dictate"}
-                  </button>
-                </div>
-
-                <div style={{ margin: "18px 0" }}>
-                  <div className="wave-rec" style={{ height: 44 }}>
-                    {Array.from({ length: 48 }).map((_, i) => (
+                  )}
+                  <div className="q-wave" aria-hidden="true">
+                    {Array.from({ length: 56 }).map((_, i) => (
                       <motion.i
                         key={i}
-                        animate={
-                          recording
-                            ? { height: [4, 10 + ((i * 13) % 30), 4] }
-                            : { height: 3 + ((i * 7) % 8) }
-                        }
-                        transition={
-                          recording
-                            ? { duration: 0.6 + (i % 6) * 0.09, repeat: Infinity, ease: "easeInOut" }
-                            : { duration: 0.3 }
-                        }
-                        style={{ opacity: recording ? 0.7 : 0.2, background: "#ffb86b" }}
+                        animate={recording ? { height: [3, 10 + ((i * 11) % 30), 3] } : { height: 3 + ((i * 5) % 9) }}
+                        transition={recording ? { duration: 0.6 + (i % 5) * 0.09, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}
+                        style={{ opacity: recording ? 0.7 : 0.28 }}
                       />
                     ))}
                   </div>
-                </div>
-
-                <div
-                  className="editor"
-                  style={{ minHeight: 190, padding: 0, background: "transparent" }}
-                  aria-live="polite"
-                >
-                  {spoken.length === 0 ? (
-                    <span style={{ color: "var(--ink-ghost)" }}>
-                      Raw dictation lands here with fillers intact. Press Dictate — the cleanup pass
-                      runs after you stop, not while you speak.
-                    </span>
-                  ) : (
-                    spoken.join(" ")
-                  )}
-                  {recording && (
-                    <motion.span
-                      animate={{ opacity: [1, 0.2, 1] }}
-                      transition={{ duration: 1.1, repeat: Infinity }}
-                      style={{ color: "#ffb86b" }}
-                    >
-                      {" "}▍
-                    </motion.span>
-                  )}
-                </div>
-
-                <div className="row gap-6" style={{ marginTop: 14 }}>
+                  <div className="q-transcript" aria-live="polite">
+                    {spoken.length === 0 ? (
+                      <span style={{ fontStyle: "italic", color: "var(--q-muted)" }}>
+                        Raw dictation lands here with fillers intact. The cleanup pass runs after you
+                        stop, not while you speak.
+                      </span>
+                    ) : (
+                      spoken.join(" ")
+                    )}
+                  </div>
                   <button
-                    className="btn btn--sm"
-                    onClick={() => {
-                      play("transfer");
-                      push("Transcript → Quill draft · fillers stripped", "#ffb86b");
-                    }}
+                    className="q-btn"
+                    style={{ marginTop: 14 }}
+                    onClick={() => { play("transfer"); push("Transcript → draft · fillers stripped", "#8a6a2f"); }}
                   >
-                    <Wand2 size={11} /> Clean up into draft
+                    <Wand2 size={10} /> clean into draft
                   </button>
-                  <button className="btn btn--sm btn--ghost" onClick={() => play("tick")}>
-                    Keep verbatim
-                  </button>
-                  <span className="micro right" style={{ color: "var(--ink-ghost)" }}>
-                    browser dictation · no audio stored
-                  </span>
                 </div>
-              </div>
-            )}
-          </Panel>
+              )}
+            </article>
 
-          <TransferBar context="quill · letter" targets={["forge", "scout", "kronos"]} label="Send draft to" />
-        </div>
+            <div style={{ display: "flex", gap: 10, marginTop: 18, flexWrap: "wrap" }}>
+              <button
+                className="q-btn q-btn--solid"
+                onClick={() => { play("success"); push(`Rewritten in “${active.name}” · 4 sentences tightened`, "#8a6a2f"); }}
+              >
+                <Wand2 size={10} /> apply pack
+              </button>
+              <button className="q-btn q-btn--quiet" onClick={() => { setTab("diff"); play("open"); }}>
+                compare
+              </button>
+              <span style={{ marginLeft: "auto", alignSelf: "center", fontFamily: "var(--mono)", fontSize: 9, letterSpacing: "0.16em", color: "var(--q-muted)" }}>
+                189 words · 5 facts locked
+              </span>
+            </div>
+          </section>
 
-        <div className="col gap-18" style={{ gap: 18 }}>
-          <Panel head="Style packs" right={<Micro>{STYLE_PACKS.length} stored</Micro>}>
-            <div className="col gap-6">
-              {STYLE_PACKS.map((p) => (
+          {/* ── right page: marginalia ───────────────────── */}
+          <aside className="q-col q-col--r">
+            <div className="q-sec-head">
+              <b>02</b>
+              <span>registers</span>
+              <span style={{ marginLeft: "auto" }}>{STYLE_PACKS.length} stored</span>
+            </div>
+
+            <div className="q-packs">
+              {STYLE_PACKS.map((p, i) => (
                 <button
                   key={p.id}
-                  className={`pack ${pack === p.id ? "is-on" : ""}`}
-                  onClick={() => {
-                    setPack(p.id);
-                    play("tick");
-                  }}
+                  className={`q-pack ${pack === p.id ? "is-on" : ""}`}
+                  onClick={() => { setPack(p.id); play("tick"); }}
+                  onMouseEnter={() => play("hover")}
                   aria-pressed={pack === p.id}
                 >
-                  <span className="row between">
-                    <span className="pack__name">{p.name}</span>
-                    <span className="num" style={{ fontSize: 9, color: "var(--ink-faint)" }}>
-                      {p.grade}
-                    </span>
+                  <span className="q-pack__n">{String(i + 1).padStart(2, "0")}</span>
+                  <span>
+                    <span className="q-pack__name">{p.name}</span>
+                    <span className="q-pack__meta">{p.meta}</span>
                   </span>
-                  <span className="pack__meta">{p.meta}</span>
+                  <span className="q-pack__g">{p.grade}</span>
                 </button>
               ))}
             </div>
-            <button
-              className="btn btn--sm btn--rim"
-              style={{ ["--accent" as string]: "#ffb86b", width: "100%", marginTop: 10 }}
-              onClick={() => {
-                play("open");
-                push("New pack from an exemplar · drop a sample", "#ffb86b");
-              }}
-            >
-              <Wand2 size={11} /> New pack from exemplar
-            </button>
-          </Panel>
 
-          <Panel head="Readability" right={<Orb state="solving" size={20} />}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+            <div className="q-sec-head" style={{ marginTop: 30 }}>
+              <b>03</b>
+              <span>readability</span>
+            </div>
+
+            <div className="q-ledger">
               {QUILL_METRICS.map((m) => (
-                <div key={m.k} className="metric">
-                  <span className="metric__v">{m.v}</span>
-                  <Micro>{m.k}</Micro>
-                  <span style={{ fontSize: 10, color: "var(--ink-ghost)" }}>{m.d}</span>
+                <div key={m.k} className="q-ledger__row">
+                  <span>{m.k}</span>
+                  <span className="q-ledger__lead" />
+                  <span className="q-ledger__v">{m.v}</span>
                 </div>
               ))}
             </div>
-            <div style={{ marginTop: 14 }}>
-              <div className="row between" style={{ marginBottom: 4 }}>
-                <Micro>Target band 9–11</Micro>
-                <span className="num" style={{ fontSize: 10, color: "var(--ok)" }}>
-                  in band
-                </span>
-              </div>
-              <Meter value={0.62} tone="ok" />
-            </div>
-          </Panel>
 
-          <Panel head="Locked facts" right={<Chip tone="accent" accent="#ffb86b">from a1</Chip>}>
-            <div className="col gap-8">
+            <div className="q-sec-head" style={{ marginTop: 30 }}>
+              <b>04</b>
+              <span>locked by scout</span>
+            </div>
+
+            <div className="q-ledger">
               {[
-                ["Sources revised", "6 Dec 2026"],
-                ["Assignment due", "12 Dec"],
-                ["Extension requested", "4 days"],
-                ["Proposed completion", "16 Dec"],
-                ["Course code", "BBA-3"],
+                ["sources revised", "6 Dec 2026"],
+                ["assignment due", "12 Dec"],
+                ["extension", "4 days"],
+                ["new completion", "16 Dec"],
+                ["course", "BBA-301"],
               ].map(([k, v]) => (
-                <div key={k} className="row between" style={{ fontSize: 11.5 }}>
-                  <span className="row gap-6" style={{ color: "var(--ink-dim)" }}>
-                    <Lock size={9} style={{ color: "var(--brass)" }} />
-                    {k}
-                  </span>
-                  <span className="num" style={{ fontSize: 10, color: "var(--ink-2)" }}>{v}</span>
+                <div key={k} className="q-ledger__row">
+                  <span>{k}</span>
+                  <span className="q-ledger__lead" />
+                  <span className="q-ledger__v" style={{ fontSize: 13 }}>{v}</span>
                 </div>
               ))}
             </div>
-            <p style={{ fontSize: 10.5, color: "var(--ink-ghost)", marginTop: 12, lineHeight: 1.5 }}>
-              A rewrite that changes any locked value fails the diff check and returns with the
-              offending sentence marked.
+
+            <p className="q-note">
+              “A rewrite may rephrase around a locked fact but never change a date, a name or a
+              figure. The diff check returns the offending sentence marked.”
             </p>
-          </Panel>
+          </aside>
         </div>
+
+        <footer className="q-foot">
+          <span>quill · paper room · single user</span>
+          <div className="q-foot__ports">
+            {[
+              ["forge", "#ff5b21"],
+              ["scout", "#8ff0ff"],
+              ["kronos", "#b79cff"],
+            ].map(([name, c]) => (
+              <button
+                key={name}
+                className="q-btn q-btn--quiet"
+                onClick={() => { play("transfer"); push(`draft → ${name} · context bundled`, c); }}
+                onMouseEnter={() => play("hover")}
+              >
+                send to {name} <ArrowUpRight size={9} />
+              </button>
+            ))}
+          </div>
+        </footer>
       </div>
     </div>
   );

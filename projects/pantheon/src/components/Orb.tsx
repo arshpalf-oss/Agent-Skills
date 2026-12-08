@@ -9,24 +9,35 @@ export type OrbState = "working" | "searching" | "solving" | "listening" | "comp
 
 const DOTS = 26;
 
+const hexToRgb = (hex: string) => {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
+  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+};
+
 export function Orb({
   state = "working",
   size = 20,
   paused = false,
   label,
+  ink = "#f4f1ea",
   className,
 }: {
   state?: OrbState;
   size?: 20 | 64;
   paused?: boolean;
   label?: string;
+  /** dot colour — light worlds pass a dark ink */
+  ink?: string;
   className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef(state);
   const pausedRef = useRef(paused);
+  const inkRef = useRef(hexToRgb(ink));
   stateRef.current = state;
   pausedRef.current = paused;
+  inkRef.current = hexToRgb(ink);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -119,7 +130,7 @@ export function Orb({
 
         ctx.beginPath();
         ctx.arc(cx + x, cy + y, r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(244, 241, 234, ${a})`;
+        ctx.fillStyle = `rgba(${inkRef.current}, ${a})`;
         ctx.fill();
       }
       raf = requestAnimationFrame(draw);
@@ -141,20 +152,29 @@ export function Orb({
   );
 }
 
-/** Orb + status text, the pattern the skill recommends for real activity. */
+/** Orb + status text — the "real activity" pattern, no layout utility classes. */
 export function OrbStatus({
   state,
   text,
   size = 20,
+  ink,
 }: {
   state: OrbState;
   text: string;
   size?: 20 | 64;
+  ink?: string;
 }) {
   return (
-    <span className="row gap-8">
-      <Orb state={state} size={size} />
-      <span className="micro micro--bright" style={{ letterSpacing: "0.14em" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+      <Orb state={state} size={size} ink={ink} />
+      <span
+        style={{
+          fontFamily: "var(--mono)",
+          fontSize: 8.5,
+          letterSpacing: "0.18em",
+          textTransform: "uppercase",
+        }}
+      >
         {text}
       </span>
     </span>
