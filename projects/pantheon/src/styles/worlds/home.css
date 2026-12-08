@@ -195,9 +195,7 @@ body[data-world="home"] {
 
 /* ── tile materials ────────────────────────────────────────── */
 .h-tile[data-tile="scout"] .h-tile__prev {
-  background:
-    repeating-linear-gradient(0deg, rgba(140, 190, 205, 0.05) 0 1px, transparent 1px 4px),
-    #05070a;
+  background: radial-gradient(ellipse 100% 100% at 50% 100%, #c8e6ff 0%, #a3cae6 30%, #7eadcd 56%, #5799cf 78%, #3085d2 100%);
 }
 .h-tile[data-tile="quill"] .h-tile__prev {
   background:
@@ -214,10 +212,7 @@ body[data-world="home"] {
     linear-gradient(160deg, #150e2c, #0a0714);
 }
 .h-tile[data-tile="study"] .h-tile__prev {
-  background:
-    linear-gradient(90deg, #c9d2c0 1px, transparent 1px) 0 0 / 33.33% 100%,
-    linear-gradient(0deg, #d5ddca 1px, transparent 1px) 0 0 / 100% 42px,
-    #eef1e4;
+  background: #efece6;
 }
 .h-tile[data-tile="atlas"] .h-tile__prev {
   background:
@@ -236,28 +231,70 @@ body[data-world="home"] {
   font-family: var(--mono); font-size: 6.5px; letter-spacing: 0.18em; text-transform: uppercase;
 }
 
-/* scout mini */
-.h-mini--scout .d {
-  position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
-  width: 150px; height: 84px;
-  border: 1px solid rgba(140, 190, 205, 0.4);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+/* scout mini — sky + mossy log */
+.h-mini--scout .word {
+  position: absolute; left: 12px; top: 34px;
+  font-family: var(--inst-serif); font-style: italic;
+  font-size: 32px; line-height: 0.92; letter-spacing: -0.03em;
+  color: #fff; text-shadow: 0 2px 18px rgba(12, 48, 84, 0.35);
 }
-.h-mini--scout .d2 { width: 108px; height: 60px; top: 30%; border-color: rgba(143, 240, 255, 0.55); }
-.h-mini--scout .n {
-  position: absolute; width: 5px; height: 5px; border-radius: 50%;
-  background: #8ff0ff; box-shadow: 0 0 8px #8ff0ff;
+.h-mini--scout .word i { font-style: italic; }
+.h-mini--scout .log {
+  position: absolute; left: -10%; right: -10%; bottom: -18px; height: 78px;
+  border-radius: 46% 54% 30% 40% / 62% 58% 42% 38%;
+  background:
+    repeating-linear-gradient(6deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, #9a6f4c 0%, #6b4a30 46%, #3a2819 100%);
+  box-shadow: inset 0 7px 0 rgba(255,255,255,0.22), inset 0 -10px 20px rgba(0,0,0,0.4);
+  transform: rotate(-1.6deg);
 }
-.h-mini--scout .n1 { left: 32%; top: 48%; }
-.h-mini--scout .n2 { left: 62%; top: 60%; }
-.h-mini--scout .n3 { left: 48%; top: 34%; }
-.h-mini--scout .h-mini__label { color: rgba(143, 240, 255, 0.7); }
-.h-mini--scout .h-mini__cap { color: rgba(140, 190, 205, 0.45); }
+.h-mini--scout .moss {
+  position: absolute; left: -6%; right: -6%; bottom: 30px; height: 26px;
+  border-radius: 60% 40% 50% 50% / 70% 60% 40% 30%;
+  background:
+    radial-gradient(closest-side at 18% 60%, #cfe89a, transparent 70%),
+    radial-gradient(closest-side at 44% 40%, #9ccb62, transparent 72%),
+    radial-gradient(closest-side at 72% 66%, #b9e06a, transparent 70%),
+    radial-gradient(closest-side at 90% 40%, #7fae4a, transparent 72%);
+  filter: blur(0.4px);
+  opacity: 0.92;
+  animation: h-moss 6s ease-in-out infinite alternate;
+}
+@keyframes h-moss { from { transform: translateX(-4px) scaleY(0.94); } to { transform: translateX(4px) scaleY(1.06); } }
+.h-mini--scout .h-mini__label { color: rgba(23, 36, 43, 0.62); }
+.h-mini--scout .h-mini__cap { color: rgba(23, 36, 43, 0.6); }
 
-/* quill mini */
+/* study mini — paper widget grid */
+.h-mini--study .pt {
+  position: absolute;
+  background: #fdfcf9;
+  border-radius: 7px;
+  box-shadow: 0 1px 2px rgba(20, 18, 15, 0.07), 0 6px 14px -10px rgba(20, 18, 15, 0.3);
+}
+.h-mini--study .pt1 { left: 14px; top: 34px; width: 62px; height: 54px; }
+.h-mini--study .pt2 { left: 84px; top: 34px; width: 44px; height: 54px; }
+.h-mini--study .pt3 { left: 14px; top: 96px; width: 44px; height: 38px; }
+.h-mini--study .pt4 { left: 66px; top: 96px; width: 62px; height: 38px; }
+.h-mini--study .num {
+  position: absolute; right: 16px; top: 44px;
+  font-family: var(--geist); font-weight: 300; font-size: 21px;
+  letter-spacing: -0.04em; color: #14120f;
+  font-variant-numeric: tabular-nums;
+}
+.h-mini--study .dot {
+  position: absolute; right: 16px; top: 76px;
+  width: 8px; height: 8px; border-radius: 50%; background: #2b36ff;
+  box-shadow: 0 0 0 4px rgba(43, 54, 255, 0.12);
+  animation: h-dot 2.4s ease-in-out infinite alternate;
+}
+@keyframes h-dot { from { opacity: 0.55; } to { opacity: 1; } }
+.h-mini--study .h-mini__label { color: #8b857c; }
+.h-mini--study .h-mini__cap { color: #b4ada2; }
+
+/* quill mini — cream paper, brass seal */
 .h-mini--quill { display: grid; place-items: center; }
 .h-mini--quill .word {
-  font-family: var(--serif); font-style: italic; font-size: 30px; color: #2c241b;
+  font-family: var(--inst-serif); font-style: italic; font-size: 31px; color: #2c241b;
   letter-spacing: -0.02em; line-height: 1;
 }
 .h-mini--quill .rule {
@@ -304,23 +341,6 @@ body[data-world="home"] {
 }
 .h-mini--kronos .h-mini__label { color: rgba(201, 182, 255, 0.8); }
 .h-mini--kronos .h-mini__cap { color: rgba(201, 182, 255, 0.5); }
-
-/* study mini */
-.h-mini--study { display: grid; place-items: center; }
-.h-mini--study .word {
-  font-family: "Archivo Variable", var(--sans);
-  font-weight: 200; font-size: 30px; letter-spacing: -0.04em; color: #22301f;
-  line-height: 0.95;
-}
-.h-mini--study .rule {
-  position: absolute; left: 10px; right: 10px; top: 22px; height: 1px; background: #b9c9ac;
-}
-.h-mini--study .fig {
-  position: absolute; right: 10px; bottom: 8px;
-  font-family: var(--mono); font-size: 6.5px; letter-spacing: 0.2em; color: #7c8a76;
-}
-.h-mini--study .h-mini__label { color: #4f6b3a; }
-.h-mini--study .h-mini__cap { color: #7c8a76; }
 
 /* atlas mini */
 .h-mini--atlas { display: grid; place-items: center; }

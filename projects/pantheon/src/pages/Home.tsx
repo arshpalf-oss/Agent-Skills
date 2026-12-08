@@ -35,13 +35,11 @@ function TileArt({ id }: { id: string }) {
   if (id === "scout")
     return (
       <div className="h-mini h-mini--scout" aria-hidden="true">
-        <span className="h-mini__label">signal room</span>
-        <span className="d" />
-        <span className="d d2" />
-        <span className="n n1" />
-        <span className="n n2" />
-        <span className="n n3" />
-        <span className="h-mini__cap">node_a · node_c</span>
+        <span className="h-mini__label">proof field</span>
+        <span className="word">Every<br /><i>claim</i></span>
+        <span className="log" />
+        <span className="moss" />
+        <span className="h-mini__cap">7 sources · 5 claims</span>
       </div>
     );
   if (id === "quill")
@@ -75,10 +73,14 @@ function TileArt({ id }: { id: string }) {
   if (id === "study")
     return (
       <div className="h-mini h-mini--study" aria-hidden="true">
-        <span className="h-mini__label">field guide</span>
-        <span className="rule" />
-        <span className="word">Read the<br />lecture.</span>
-        <span className="fig">fig. 01</span>
+        <span className="h-mini__label">seven widgets</span>
+        <span className="pt pt1" />
+        <span className="pt pt2" />
+        <span className="pt pt3" />
+        <span className="pt pt4" />
+        <span className="num">24:13</span>
+        <span className="dot" />
+        <span className="h-mini__cap">one ultramarine accent</span>
       </div>
     );
   return (

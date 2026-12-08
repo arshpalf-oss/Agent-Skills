@@ -10,6 +10,12 @@
   --serif: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
+  /* two further families, each claimed by exactly one world */
+  --inst-serif: "Instrument Serif", "Fraunces Variable", Georgia, serif;
+  --inst-sans: "Instrument Sans Variable", "Instrument Sans", "Inter Variable", system-ui, sans-serif;
+  --geist: "Geist Variable", "Geist", "Inter Variable", system-ui, sans-serif;
+  --geist-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }

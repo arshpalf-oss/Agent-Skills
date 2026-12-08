@@ -45,6 +45,7 @@ Nothing is shared between them beyond `src/styles/base.css`: the dock, the porta
   Forge's hammer/hydraulic/metal ring, Kronos' ticks and gong, Study's pencil and marimba,
   Atlas' card flips and rustle, the Observatory's airy bells. Hovering a portal tile on `/`
   speaks in the *target* world's voice (`sound.preview(world, voice)`).
+- **Glass** — only Scout and Study Desk carry translucent surfaces: the sky ask pill, the paper ask band and the keyword stamp bar. Every other input in the app stays opaque, so glass reads as a material choice rather than a theme.
 - **Transfer** — every room ends in `derive → <world>` ports that fire the transfer voice and a
   world-tinted toast. That is the `POST /artifacts/:id/derive` gesture made visible.
 
@@ -63,6 +64,7 @@ src/
     Constellation.tsx      three.js orrery for the Observatory
   hooks/                   useSound (unlock + persisted mute), useToasts
   lib/worlds.ts            the world table: route, sigil, portal colour/ink/type, skills
+  lib/proofField.ts        Scout's canvas field — bare log + moss crown, torus-free, seeded
   pages/                   Home, Scout, Quill, Forge, Kronos, Study, Atlas
   styles/base.css          the only shared sheet — dock, portal, palette, toast
   styles/worlds/*.css      one complete stylesheet per room
@@ -71,6 +73,7 @@ src/
 scripts/
   build-skill-index.mjs    SKILL.md frontmatter → skills.json
   smoke.tsx                SSR-renders every route
+  render-field.ts          renders the Scout proof field to a PNG (needs @napi-rs/canvas)
 ```
 
 `tsc --noEmit` is clean and the build is warning-free.
