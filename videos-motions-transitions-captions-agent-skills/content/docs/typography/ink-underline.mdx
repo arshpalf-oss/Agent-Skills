@@ -1,0 +1,179 @@
+---
+title: Ink Underline
+description: "Hand-drawn ink underline for Remotion: a brush stroke drags itself under a handwritten headline, URL or stat in a few stop-motion steps, timed after the writing."
+component: ink-underline
+vibe: paper
+length: 120
+useWhen:
+  - "A hand-dragged ink underline belongs beneath a written headline, URL, or stat — pairs with `handwrite`, with `delay` set from `handwriteDuration`."
+  - "The scene already runs on the stop-motion clock and the stroke should arrive in the same discrete poses."
+avoidWhen:
+  - "You are painting a highlight behind a word inside a sentence — use `marker-highlight`."
+  - "You want to circle or strike through something: neither is this component."
+askedAs:
+  - "hand drawn underline stroke"
+  - "I want an ink line drawn under a headline"
+  - "underline for a URL or stat in a handmade scene"
+  - "stop motion pen stroke beneath text"
+  - "scribble underline"
+  - "ink stroke under word"
+  - "hand dragged ink underline drawn in stop motion steps"
+  - "underline that starts after the handwriting finishes"
+---
+
+In Remotion, Ink Underline adds a hand-dragged ink stroke that draws itself under a handwritten headline in a few stop-motion steps. Set its `delay` from `handwriteDuration()` and it starts right after the writing finishes; use it under a URL, a stat or a title in a paper or scrapbook scene.
+
+<ComponentPreview name="ink-underline" />
+
+<InstallBlock name="ink-underline" />
+
+## How to build this in Remotion
+
+You don't need `@remotion/paths`, `evolvePath()` or an SVG filter for this. Install the component:
+
+```bash
+npx shadcn@latest add @remocn/ink-underline
+```
+
+The stroke is an SVG brush ribbon sampled from a seeded curve, revealed on the remocn `stop-motion` clock in discrete poses, so it moves in the same choppy steps as `handwrite`. Its single schedule entry lives in `timeline.ts`: the drag starts at `delay` and lasts `durationSteps × step` frames.
+
+## Good to know
+
+- Length: 120 frames of motion at 30 fps (240 at 60 fps) with the default props. The stroke itself only takes `durationSteps × step` frames (15 with the defaults) after `delay`; the rest of the 120 is hold. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion` from npm, plus the remocn helpers `stop-motion`, `brush`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- No font: the stroke is drawn, not typed.
+- `delay`, `step` and `handwriteDuration()` all count 30 fps frames on the scene clock, so passing `handwriteDuration(text)` as `delay` lines up at any composition frame rate.
+- Width: the stroke is `width` pixels long and does not measure the text above it. Give the underline the same width as the box the headline sits in, as the Usage example does.
+
+## Usage
+
+The stroke renders in normal flow — a block of `width` by `thickness + 4` — so it
+stacks under text in a flex column. Pair it with `handwrite` and start the drag
+the moment the writing finishes:
+
+```tsx
+// src/Root.tsx
+import { AbsoluteFill, Composition } from "remotion";
+import { Handwrite, handwriteDuration } from "@/components/remocn/handwrite";
+import { InkUnderline } from "@/components/remocn/ink-underline";
+
+const url = "remocn.dev";
+
+const InkUnderlineScene = () => (
+  <AbsoluteFill
+    style={{
+      background: "#f1eee7",
+      alignItems: "center",
+      justifyContent: "center",
+      flexDirection: "column",
+      gap: 4,
+    }}
+  >
+    <div style={{ position: "relative", width: 420, height: 96 }}>
+      <Handwrite text={url} fontSize={64} />
+    </div>
+    <InkUnderline width={420} delay={handwriteDuration(url)} />
+  </AbsoluteFill>
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="InkUnderline"
+    component={InkUnderlineScene}
+    durationInFrames={120}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+`Handwrite` centres itself inside its nearest positioned ancestor, which is why
+it sits in a sized `position: relative` box here. The underline needs no such
+box — it is a block in the flow.
+
+The wobble in the stroke comes from `seed`: the same seed always draws the same
+curve, and changing it gives a different hand. `durationSteps` is how many
+stop-motion poses the drag takes, so the real length in frames is
+`durationSteps * step`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "width",
+      type: "number",
+      required: true,
+      description: "Stroke length in pixels",
+    },
+    {
+      name: "color",
+      type: "string",
+      default: "\"#6f7f35\"",
+      description: "Ink colour (any valid CSS color)",
+    },
+    {
+      name: "thickness",
+      type: "number",
+      default: "9",
+      description: "Brush width in pixels at full pressure",
+    },
+    {
+      name: "pressure",
+      type: "number",
+      default: "1",
+      description: "Weight the brush lands on, as a fraction of thickness",
+    },
+    {
+      name: "release",
+      type: "number",
+      default: "0.15",
+      description: "Weight the brush lifts off at; below pressure it thins into a dry tail",
+    },
+    {
+      name: "grain",
+      type: "number",
+      default: "1",
+      description: "Edge roughness; breaks the thin tail into dry-brush flecks, 0 gives clean edges",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames on the local clock before the drag begins",
+    },
+    {
+      name: "durationSteps",
+      type: "number",
+      default: "5",
+      description: "Stop-motion poses the drag takes",
+    },
+    {
+      name: "seed",
+      type: "string",
+      default: "\"ink\"",
+      description: "Seed for the curve wobble — same seed, same stroke",
+    },
+    {
+      name: "step",
+      type: "number",
+      default: "3",
+      description: "Frames per stop-motion pose — the tempo control",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I add a hand-drawn ink underline under a handwritten headline in Remotion?
+
+Install Ink Underline with `npx shadcn@latest add @remocn/ink-underline`, place it under the text in a flex column and set `delay={handwriteDuration(text)}` so the drag starts when the writing ends.
+
+### Is `handwriteDuration` in frames?
+
+Yes, in 30 fps frames on the scene clock, the same unit `delay` uses, so it fits any composition frame rate.
+
+## Related effects
+
+- [Marker Highlight](/docs/typography/marker-highlight): a marker block painted behind a phrase inside a sentence.
+- [Handwrite](/docs/typography/handwrite): pen-written text on the same stop-motion clock.
+- [Hand Count](/docs/typography/hand-count): a number rewritten by hand at each step.

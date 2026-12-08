@@ -1,0 +1,97 @@
+---
+title: Your brand
+description: Hand your brand to the agent once — every video after that comes out looking like yours
+---
+
+The recipes default to Remocn's look — a warm dark background and one lime accent. Your videos should look like your product instead. Do it once: write a brand brief, have your agent save it in the project, and reference it forever.
+
+<GuideBrandFrames />
+
+## The brand brief
+
+Fill this in and paste it to your agent:
+
+<GuideBrandBrief>
+
+<GuidePrompt copyLabel="Copy" highlight={false} wrap>
+
+```text
+Save this as BRAND.md in the project and use it for every video we make here:
+
+# Brand brief
+
+- Product: <NAME> — <one line on what it does>
+- Background: <HEX> (dark or light)
+- Text color: <HEX>
+- Accent color: <HEX> — use sparingly, one accented element per beat at most
+- Font mood: <e.g. clean and geometric / warm and rounded / mono and technical>
+- Logo: <FILE NAME in this folder, or — use the wordmark "NAME">
+- Copy tone: <e.g. plain and confident, no exclamation marks>
+```
+
+</GuidePrompt>
+
+</GuideBrandBrief>
+
+<GuideBrandLine>
+
+From then on, start every new video prompt with one line: **"Use the brand brief."**
+
+</GuideBrandLine>
+
+## Picking the values
+
+<GuideDefinitions>
+
+- **Background** — Your app's or landing page's background is usually right. Dark backgrounds forgive more.
+- **One accent, used sparingly** — If everything is accented, nothing is.
+- **Text color** — Off-white on dark, near-black on light. Pure white on pure black reads harsh on video.
+- **Font mood** — You don't have to name a font; describe the mood and your agent picks one. If you know your font's name, name it.
+- **Logo** — An SVG beats a PNG: it scales cleanly and can be drawn on.
+
+</GuideDefinitions>
+
+## Where the brief lands
+
+The launch-video pieces (typography, numbers, product scenes, logo stings, social and the rest of the Launch Pack) take the brief as the same props wherever they apply, so your agent sets them the same way on every scene:
+
+| Brief | Prop | Notes |
+|---|---|---|
+| Background | `background` | A hex, or `"transparent"`. On a scene with a gradient ground it replaces the ground. |
+| Text color | `ink` | The main copy. Muted lines keep the theme's tone. |
+| Accent color | `accent` | |
+| Font | `fontFamily` | Load the font first, for example with `@remotion/google-fonts`. |
+| Logo | `logo` | Any element, usually your SVG. Replaces the remocn mark where a scene draws one. |
+| Dark or light | `theme` | Picks the palette the other colors start from. |
+
+Two more help scenes sit together in one video: `scale` sizes a scene's content without touching its background, and `delay` holds the first frame for a number of frames before anything moves.
+
+```tsx
+import { loadFont } from "@remotion/google-fonts/Inter";
+import { NotYet } from "@/components/remocn/not-yet";
+
+const { fontFamily } = loadFont();
+
+<NotYet
+  theme="light"
+  background="#F6F4EF"
+  ink="#1B1B1F"
+  accent="#E5484D"
+  fontFamily={fontFamily}
+  scale={0.9}
+  delay={10}
+/>;
+```
+
+Each page's props table lists what the piece takes, and the **Customize** panel on the page lets you try the values before you write them down.
+
+## Staying on brand
+
+- Open every new video prompt with "Use the brand brief."
+- Rebranded? Ask your agent to update `BRAND.md` — every video after that follows.
+
+<GuideConsistency>
+
+Consistency compounds: three videos with one look read as a channel; three looks read as three experiments.
+
+</GuideConsistency>

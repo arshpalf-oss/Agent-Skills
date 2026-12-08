@@ -1,0 +1,157 @@
+---
+title: Script Cut
+description: "A one-line script is cut by little accent ticks into segments, and each piece flies up to fill the screen as a separate shot, like a behind-the-scenes storyboard."
+component: script-cut
+vibe: clean
+length: 176
+useWhen:
+  - "A how-we-made-it beat that shows one written line being split into separate shots."
+  - "A sequence of three or four phrases that should each get a full-frame moment in order."
+avoidWhen:
+  - "A cut should remove filler words from a transcript — use `filler-cut`."
+  - "You want a single word cut out of a line and replaced — use `scissors-cut`."
+  - "The phrases should build on one centered line instead of flying up — use `word-stream`."
+askedAs:
+  - "line split into shots"
+  - "script broken by ticks"
+  - "I want one written line sliced by marks into separate pieces that fly up"
+  - "how we made it beat turning a script into a sequence of shots"
+  - "show a script being cut into scenes"
+  - "viewer understands a sentence becomes a storyboard of clips"
+  - "script line cut by ticks into segments that fly up as shots"
+  - "behind the scenes beat turning one written line into separate shots"
+---
+
+In Remotion, Script Cut lays one line of script along the bottom, cuts it into segments with little accent ticks, and flies each piece up to fill the screen like a separate shot. Use it for a behind-the-scenes or how-we-made-it beat.
+
+<ComponentPreview name="script-cut" />
+
+<InstallBlock name="script-cut" />
+
+## How to cut a script line into shots in Remotion
+
+A single line of script cut by accent ticks into segments, each flying up to fill the screen in turn, is one component. You don't need `TransitionSeries` from `@remotion/transitions` or `fitText` to size each piece. Install it and pass the script as phrases:
+
+```bash
+npx shadcn@latest add @remocn/script-cut
+```
+
+- The whole script appears small along the bottom, then accent ticks drop in between the phrases of `shots`.
+- Each shot lights up in turn and its words fly up from the row (`stagger` frames apart) to fill the frame at large size, then exit for the next one. The last shot holds for `hold` frames.
+- Timing adapts to the composition length: the shots share the `durationInFrames` you give it, spaced 34 to 84 frames apart (30 fps).
+- Per-shot timing: the `timing` prop moves, trims or stretches the `row`, each `cut:<n>` and each `shot:<n>` by id, for example `timing={{ "shot:1": { stretch: 1.5 } }}` to hold the second shot longer.
+- Long phrases and many shots: the script row breaks over up to four lines and shrinks to fit the bottom of the frame, and each shot breaks over up to four balanced lines and shrinks to fill the area above the row. Three or four short phrases read best.
+
+To remove filler words from a transcript use [Filler Cut](/docs/typography/filler-cut); to cut one word out and replace it use [Scissors Cut](/docs/typography/scissors-cut).
+
+## Good to know
+
+- Length: 176 frames of motion at 30 fps (352 at 60 fps) with the three default shots in a 200-frame composition; since timing follows the composition length, check the pacing in the preview after you change `shots` or the duration. Props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project; nothing else is needed at runtime.
+- Font: loads Epilogue itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { ScriptCut } from "@/components/remocn/script-cut";
+
+const ScriptCutScene = () => (
+  <ScriptCut
+    shots={["We wrote the launch as one line,", "cut it twice,", "and every piece became a shot."]}
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="ScriptCut"
+    component={ScriptCutScene}
+    durationInFrames={400}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The whole script appears as a small line along the bottom, then accent ticks drop in to cut it into pieces. Each shot lights up in turn and its words fly up from the row to fill the frame at large size, then exit for the next. Pass `shots` as the script split into phrases; timing adapts to the composition length, and 176 frames assumes the three defaults in 200. It ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "shots",
+      type: "string[]",
+      default: "DEFAULT_SHOTS",
+      description: "Script pieces in order; together they form the small line below.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "32",
+      description: "Frames the last shot holds at the end.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "2",
+      description: "Frames between words as a shot flies up from the script.",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "500",
+      description: "Weight of the copy.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Color of the cut ticks and the lit shot.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Epilogue\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark palette.",
+    },
+    {
+      name: "timing",
+      type: "Timing<\"row\" | `cut:${number}` | `shot:${number}`>",
+      description: "Per-shot timing: moves, trims or stretches the script row, each cut and each shot by id, in 30 fps frames.",
+    },
+  ]}
+/>

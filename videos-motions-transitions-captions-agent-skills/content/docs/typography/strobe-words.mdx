@@ -1,0 +1,168 @@
+---
+title: Strobe Words
+description: "Launch video opener for Remotion: big verbs flash one after another on changing color backgrounds, the cuts speed up, then the last word lands on a poster with your logo."
+component: strobe-words
+vibe: premium
+length: 128
+useWhen:
+  - "A fast opener that cuts through a list of verbs, such as Plan, Write, Render, Ship."
+  - "A hype beat where words flash on accent, dark and light fields before the final word holds."
+  - "A launch sting that needs to end on the last word over a horizon glow with your logo."
+avoidWhen:
+  - "The words should blink at a fixed rhythm and then cut to the logo with a one-line tagline — use `blink-cut`."
+  - "Each word needs to slam in one at a time and stay on screen — use `full-bleed-type`."
+  - "The pace should be gentle and readable, not flashing — use `staggered-fade-up`."
+askedAs:
+  - "big verbs flashing on changing backgrounds"
+  - "strobe list of verbs with logo"
+  - "I want big words flashing on colored fields getting faster, ending on a poster"
+  - "hype opener cutting through plan, write, render, ship"
+  - "rhythmic verb montage that lands on the brand logo"
+  - "viewer feels an adrenaline build from flickering keywords"
+  - "quick word flashes that accelerate and land on a logo poster"
+  - "strobe word montage that speeds up and ends on the logo"
+---
+
+For a quick sequence of big verbs flashing on changing backgrounds that speeds up and then lands on a poster with the logo, use Strobe Words. Words such as Plan, Write, Render, Ship cut one after another on hard cuts across a purple glow, a near-black and an off-white field, each cut shorter than the last, then the final word holds over a rising horizon glow with your logo below. Use it as the hype opener of a launch video.
+
+<ComponentPreview name="strobe-words" />
+
+<InstallBlock name="strobe-words" />
+
+## How to build this in Remotion
+
+You don't need a `Series` or `TransitionSeries` of one-word scenes with hand-tuned `durationInFrames`. Install the component and pass your words:
+
+```bash
+npx shadcn@latest add @remocn/strobe-words
+```
+
+It is one scene. The schedule in `timeline.ts` turns `words` into a list of cuts: by default it repeats your words until there are at least `cuts` (13) cuts, and the cut lengths shrink evenly from `beat` (6 frames) to half of that, so the montage accelerates. Each frame looks up the current cut and paints its field and word; the background cycles glow, dark, light. After the last cut the poster holds the final word and the logo while the glow rises over 60 frames. The word size is fitted to the longest word, so a long verb never overflows.
+
+## Good to know
+
+- Length: 128 frames of motion at 30 fps (256 at 60 fps) with the default props: 68 frames of strobe cuts, then the poster with the last word and the logo, whose glow rises for 60 more frames. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Manrope and Sora itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- `logo` takes any React node, so a real asset works: `logo={<Img src={staticFile("logo.svg")} style={{ height: 64 }} />}`.
+- Rebranding: `accent` colors the trailing punctuation, `fontFamily` the words, `logo` the poster mark and `theme` picks a light or dark poster. The three strobe field colors and the glow gradient are not props: they are constants (`GLOW`, `INK`, `PAPER`) at the top of the copied file, so edit them there for your brand.
+- Custom rhythm: pass `rhythm` as a list of frames per cut, such as `[8, 8, 6, 6, 4, 4, 3, 3]`, to set every cut yourself.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { StrobeWords } from "@/components/remocn/strobe-words";
+
+const StrobeWordsScene = () => <StrobeWords words={["Plan.", "Write.", "Render.", "Ship."]} accent="#3B5BFD" />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="StrobeWords"
+    component={StrobeWordsScene}
+    durationInFrames={230}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The words cycle on hard cuts across glow, dark and light fields, with beats that start slow and tighten, then the last word holds as a poster with the logo below. Pass `words` and optionally `rhythm` (frames per cut) and `logo`; it ships light and dark through `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "words",
+      type: "string[]",
+      default: "[\"Plan.\", \"Write.\", \"Render.\", \"Ship.\"]",
+      description: "Words that strobe in order; the last one holds as the poster.",
+    },
+    {
+      name: "rhythm",
+      type: "number[]",
+      description: "Frames each cut holds. Defaults to a tightening beat.",
+    },
+    {
+      name: "beat",
+      type: "number",
+      default: "6",
+      description: "Frames of the first strobe cut when rhythm is unset; later cuts speed up to half that.",
+    },
+    {
+      name: "cuts",
+      type: "number",
+      default: "13",
+      description: "Fewest strobe cuts before the poster when rhythm is unset.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the default logo on the poster.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Color of trailing punctuation on the dark and light fields.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Sora\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark ground; ships both.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I flash big verbs on changing backgrounds that speed up and end on a logo?
+
+Install Strobe Words with `npx shadcn@latest add @remocn/strobe-words` and render `<StrobeWords words={["Plan.", "Write.", "Render.", "Ship."]} logo={<YourLogo />} />`. Budget at least 128 frames at 30 fps (256 at 60 fps).
+
+### Is it safe for viewers sensitive to flashing?
+
+The cuts alternate dark and light fields every 3 to 6 frames, which is a strobe. If that is a concern, use [Blink Cut](/docs/logo-stings/blink-cut) at a steadier rhythm or a calm entrance like [Staggered Fade Up](/docs/typography/staggered-fade-up).
+
+### Can the words stay on screen longer?
+
+Raise `beat` (frames of the first cut) or pass your own `rhythm`. For words that slam in and stay, use [Full Bleed Type](/docs/typography/full-bleed-type).
+
+## Related effects
+
+- [Blink Cut](/docs/logo-stings/blink-cut): words blink at a fixed rhythm, then cut to the logo with a tagline.
+- [Full Bleed Type](/docs/typography/full-bleed-type): huge condensed words slam in one at a time.
+- [Dot Type](/docs/typography/dot-type): words like Think, Make, Ship formed from flying dots.
+- [Tagline Justify](/docs/typography/tagline-justify): a closing tagline that locks up with the logo.

@@ -1,0 +1,162 @@
+---
+title: Week Shipped
+description: "Weekly changelog video for Remotion: Monday through Sunday roll in one at a time in chunky Unbounded type, each weekday followed by what shipped that day."
+component: week-shipped
+vibe: playful
+length: 116
+useWhen:
+  - "A weekly changelog video that recaps what shipped each day."
+  - "A sprint-review beat where each day maps to one deliverable."
+  - "A build-in-public recap that ends with a rest day or a final surprise."
+avoidWhen:
+  - "Each item needs a longer description or screenshot — use `changelog-scroll`."
+  - "The list is features, not days, and should show as chips — use `feature-chips-flow`."
+  - "You want a counted-down series rather than a week — use `nonstop`."
+askedAs:
+  - "weekly recap list"
+  - "what we shipped this week"
+  - "I want Monday to Friday listed with the thing shipped each day"
+  - "build-in-public weekly update in heavy bold type"
+  - "end-of-week summary video that rolls through each day's release"
+  - "show a sprint of daily launches stacked in a rolling list"
+  - "weekday changelog list in chunky type"
+  - "weekly changelog video listing each day of the week"
+---
+
+In Remotion, Week Shipped rolls a weekly recap day by day: each weekday arrives in heavy bold type, followed by what shipped that day. Use it for a weekly changelog video.
+
+<ComponentPreview name="week-shipped" />
+
+<InstallBlock name="week-shipped" />
+
+## How to build this in Remotion
+
+You don't need `TransitionSeries` or one `Sequence` per day. Install the component and pass your week:
+
+```bash
+npx shadcn@latest add @remocn/week-shipped
+```
+
+It is one scene. `entries` is a list of `{ day, item }`. The first day rises in, then each next entry rolls in as the one before rolls out, `beat` frames apart, and the gaps are fitted to the clip so the last day holds for `hold` frames. The type is Unbounded, a wide, heavy display face, loaded through `@remotion/google-fonts`. Each item is measured on a canvas and wrapped before the first frame. The schedule lives in `timeline.ts`.
+
+## Good to know
+
+- Length: 116 frames of motion at 30 fps (232 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Unbounded itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- Entries: seven by default, Monday to Sunday, ending on a joke (Sunday, we rested.). For a Monday-to-Friday week, pass five entries; any count works.
+- Days are shown one at a time, not as a list on screen. When the clip is short, the gaps between days shrink to fit (never under 8 frames).
+- A frame taller than it is wide gets a portrait layout; long items wrap, and the type is sized so the longest item fits in about three lines.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { WeekShipped } from "@/components/remocn/week-shipped";
+
+const WeekShippedScene = () => (
+  <WeekShipped entries={[{ day: "Monday,", item: "captions that keep up." }, { day: "Tuesday,", item: "shaders you can scrub." }]} />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="WeekShipped"
+    component={WeekShippedScene}
+    durationInFrames={300}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Each entry rolls in as a day name followed by its shipped item, stepping through the week at a fitted pace. Pass `entries` with `day` and `item` for each line. It ships in light and dark through the `theme` prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "entries",
+      type: "WeekShippedEntry[]",
+      default: "DEFAULT_ENTRIES",
+      description: "List of `{ day, item }` pairs, one per line.",
+    },
+    {
+      name: "beat",
+      type: "number",
+      default: "13",
+      description: "Frames between one day and the next.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "36",
+      description: "Frames the last day holds before the end.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Accent color override; falls back to the theme accent.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background color override; falls back to the theme background.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Unbounded\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark; picks the palette.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a weekly changelog video listing Monday through Friday, each followed by what shipped?
+
+Install Week Shipped with `npx shadcn@latest add @remocn/week-shipped` and pass `entries`, for example `[{ day: "Monday,", item: "captions that keep up." }, …]`. `beat` sets the frames between days and `hold` how long the last one stays.
+
+### Can I fill it from my changelog data?
+
+Yes. `entries` is a plain array, so you can build it in code from your release notes before rendering, like any other Remotion props.
+
+### Can I see the whole week on screen at once?
+
+No, one day replaces the next. For a scrolling list of release notes use [Changelog Scroll](/docs/typography/changelog-scroll); for shipped items as game-style lines, [Kill Feed](/docs/typography/kill-feed).
+
+## Related effects
+
+- [Changelog Scroll](/docs/typography/changelog-scroll): release notes scrolling by, with room for longer descriptions.
+- [Kill Feed](/docs/typography/kill-feed): shipped features as game kill-feed lines.
+- [Half Built](/docs/typography/half-built): a roadmap sentence whose verbs fill in as they ship.

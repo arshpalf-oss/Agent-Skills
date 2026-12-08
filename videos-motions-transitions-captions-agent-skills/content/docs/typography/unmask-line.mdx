@@ -1,0 +1,171 @@
+---
+title: Unmask Line
+description: "A monospace line is unmasked letter by letter from dots, with no typing caret, the last line in green: 'Out of stealth.'"
+component: unmask-line
+vibe: tech
+length: 77
+useWhen:
+  - "A tech or developer-tool announcement where a monospace line is unmasked letter by letter."
+  - "A status-style reveal, like going live, with the last line tinted green."
+avoidWhen:
+  - "You want a classic typing cursor — use `typewriter`."
+  - "You want the words to rise in softly — use `staggered-fade-up`."
+askedAs:
+  - "monospace letters revealed one by one"
+  - "out of stealth announcement"
+  - "I want a code-font line uncovered letter by letter with the last word in green"
+  - "developer tool announcement with a hacker-like decode"
+  - "status change like beta to live shown by decrypting text"
+  - "viewer sees hidden text unveiled in a terminal-like style"
+  - "dev tool announcement where a code-font line is unmasked and the final word turns green"
+  - "reveal text letter by letter without a cursor"
+---
+
+In Remotion, Unmask Line reveals monospace text such as "Out of stealth." letter by letter through a mask, with no typing cursor, and turns the last line green (by default the single word "stealth."). Use it for a tech or developer-tool announcement.
+
+<ComponentPreview name="unmask-line" />
+
+<InstallBlock name="unmask-line" />
+
+## How to build this in Remotion
+
+You don't need a `string.slice()` typewriter. Install the component and pass the lines:
+
+```bash
+npx shadcn@latest add @remocn/unmask-line
+```
+
+Each letter starts as a dot on a monospace grid. The dots breathe from frame 18, then from `openAt` (frame 38) each dot grows into a circular `clip-path` that uncovers its letter, `stagger` frames (2.2) apart. Letters sit on the grid by the font's advance width, so keep the font monospaced. The schedule lives in `timeline.ts`.
+
+## Good to know
+
+- Length: 77 frames of motion at 30 fps (154 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads IBM Plex Mono itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- Lines: each entry of `lines` is its own row, stacked and left-aligned. The default `["Out of", "stealth."]` renders on two rows.
+- Green: `highlight` tints a whole row, not a single word. The default green is `#00C805` on the dark theme and `#00873C` on light; pass `accent` for your brand green.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { UnmaskLine } from "@/components/remocn/unmask-line";
+
+const UnmaskLineScene = () => <UnmaskLine lines={["Out of", "stealth."]} highlight={-1} />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="UnmaskLine"
+    component={UnmaskLineScene}
+    durationInFrames={240}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Dots appear for each letter, breathe, then open into monospace characters line by line, with the chosen line tinted green. Pass `lines` and `highlight` (a line index; -1 means the last line); it ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "lines",
+      type: "string[]",
+      default: "[\"Out of\", \"stealth.\"]",
+      description: "Lines unmasked letter by letter.",
+    },
+    {
+      name: "highlight",
+      type: "number",
+      default: "-1",
+      description: "Index of the line tinted green; -1 is the last line.",
+    },
+    {
+      name: "openAt",
+      type: "number",
+      default: "38",
+      description: "Frame the dots start opening into letters.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "2.2",
+      description: "Frames between letters opening.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Accent colour (any CSS colour).",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Overrides the theme background colour.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"IBM Plex Mono\"",
+      description: "Typeface for the copy; keep it monospaced so letters sit on the dot grid. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier; above 1 plays faster.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Colour scheme; ships light and dark.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I unmask a monospace line letter by letter with the last word in green?
+
+Install Unmask Line with `npx shadcn@latest add @remocn/unmask-line` and put the last word on its own row: `lines={["Out of", "stealth."]}`. `highlight={-1}` tints the last row green.
+
+### Can it render on a single line?
+
+Yes, pass one entry in `lines`. The green then goes to that whole row, since `highlight` picks rows, not words.
+
+### Is there a typing cursor?
+
+No. Letters open from dots. For a classic caret, use [Typewriter](/docs/typography/typewriter).
+
+### Can only the last word be green on a single line?
+
+Not through props: `highlight` picks a row. Since the source is copied into your project, change the line `const color = li === hl ? green : fg;` in `unmask-line/index.tsx` so it also checks the character index `ci` (for example, green from the last space onward). Or keep the default two rows, `["Out of", "stealth."]`, which needs no edit.
+
+### Is this the same as a typewriter made with `text.slice(0, frame)`?
+
+It reveals one letter at a time like a sliced string, but nothing is typed: every letter's slot is already on screen as a dot, so the line keeps its width from the first frame and no cursor moves along it.
+
+## Related effects
+
+- [Typewriter](/docs/typography/typewriter): classic typing with a cursor.
+- [Matrix Decode](/docs/typography/matrix-decode): scrambled characters decode into text.
+- [Staggered Fade Up](/docs/typography/staggered-fade-up): words rise in softly.

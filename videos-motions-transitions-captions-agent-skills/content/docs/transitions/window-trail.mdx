@@ -1,0 +1,135 @@
+---
+title: Window Trail
+description: "An orange window sweeps up over the old line and drags the new line in behind it"
+component: window-trail
+vibe: clean
+length: 86
+useWhen:
+  - "A before-and-after beat such as an old look versus a new look, or a rename or rebrand."
+  - "A single replacement of one statement with another, with a short tagline following."
+  - "A punchy, graphic swap that works as a title card with no imagery."
+avoidWhen:
+  - "The old text should be visibly struck out rather than painted over — use `strikethrough-replace`."
+  - "You want a wipe that splits the frame between two scenes — use `diagonal-split`."
+  - "The new line should type in rather than sweep — use `typewriter`."
+askedAs:
+  - "orange block drags new line"
+  - "colour window sweeps up replacing text"
+  - "I want an orange panel to sweep over the old line and pull the new line behind it"
+  - "old look versus new look or rename rebrand reveal"
+  - "swap a single sentence for its replacement with a coloured wipe"
+  - "a coloured window rises over the text and trails the new text in"
+---
+
+<ComponentPreview name="window-trail" />
+
+<InstallBlock name="window-trail" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { WindowTrail } from "@/components/remocn/window-trail";
+
+const WindowTrailScene = () => (
+  <WindowTrail
+    from="Old look."
+    text="New look, same product."
+    tagline="Repainted in one render."
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="WindowTrail"
+    component={WindowTrailScene}
+    durationInFrames={240}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The `from` line sits on the field, then an orange window is thrown up over it, leaving a short trail of stamps. The `text` line is then dragged up from the bottom of the frame the same way, and the `tagline` rises in word by word underneath. Pass your own `from`, `text` and `tagline`; it ships light and dark, and the motion ends at frame 86 at speed 1.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "from",
+      type: "string",
+      default: "\"Old look.\"",
+      description: "Outgoing line swept away first; empty skips the exit",
+    },
+    {
+      name: "text",
+      type: "string",
+      default: "\"New look, same product.\"",
+      description: "Incoming line that replaces it",
+    },
+    {
+      name: "tagline",
+      type: "string",
+      default: "\"Repainted in one render.\"",
+      description: "Small line that rises in word by word under the text",
+    },
+    {
+      name: "slide",
+      type: "number",
+      default: "30",
+      description: "Frames the incoming line takes to slide up into place",
+    },
+    {
+      name: "tail",
+      type: "number",
+      default: "4",
+      description: "Copies left in the trail behind a moving line",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Window color; defaults to orange",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color on the field; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Field color; pass transparent to composite over footage",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Familjen Grotesk\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the copy around the frame's center; the field and window stay put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark palette",
+    },
+  ]}
+/>

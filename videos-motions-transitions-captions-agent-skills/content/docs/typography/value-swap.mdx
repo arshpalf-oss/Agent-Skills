@@ -1,0 +1,136 @@
+---
+title: Value Swap
+description: "A number, price or status slides out vertically and the new value slides in at an exact frame, holding its width so the layout never shifts."
+component: value-swap
+vibe: clean
+length: 100
+useWhen:
+  - "A value changes at a specific story beat — before/after price, status promotion, a hex/token flip."
+  - "You control the exact swap frames."
+avoidWhen:
+  - "Values should cycle continuously as a montage — use `rolodex-flip` with its own rhythm instead."
+  - "The value is a large pure number counting up — `rolling-number` or `number-wheel` reads as data."
+askedAs:
+  - "in place value slide swap"
+  - "before after price swap"
+  - "I want a number or label to swap vertically without shifting the layout"
+  - "status or token change at a specific story beat"
+  - "hex color or version updating inside a fixed sentence"
+  - "viewer sees a value change cleanly while everything around stays still"
+  - "number or status slides out vertically and the new one replaces it"
+  - "old price changes to the new price with a vertical slide"
+---
+
+In Remotion, Value Swap replaces a value in place, such as an old price with a new one, with a vertical slide, and holds the width of the longest value so nothing around it shifts. Use it inline inside your own text when a value changes at a specific story beat.
+
+<ComponentPreview name="value-swap" />
+
+<InstallBlock name="value-swap" />
+
+## How to build this in Remotion
+
+You don't need `AnimatePresence`, `@remotion/transitions` or two absolutely positioned spans. Install the component and drop it inside your own text:
+
+```bash
+npx shadcn@latest add @remocn/value-swap
+```
+
+It renders an inline `span` that inherits the surrounding typography. On each frame listed in `at`, the old value slides up by `distance` pixels and fades while the new one rides in from below over `duration` frames. An invisible sizer as wide as the longest value holds the line, so the words around it never move.
+
+## Good to know
+
+- Timing: each swap starts on a frame you list in `at` and slides for `duration` frames (10 by default), counted in 30 fps frames at any composition frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- It renders an inline `span` that inherits your typography, so it needs no font of its own. `direction` sets whether values roll `up` or `down`.
+
+## Usage
+
+`ValueSwap` renders an inline `span` that inherits the surrounding typography and swaps its content at the exact frames you pass in `at` — the outgoing value slides up and fades as the incoming one rides in from below, one continuous upward motion, while an invisible sizer holds the width of the longest value so the layout never shifts. It is the string analog of `rolling-number` for arbitrary text.
+
+```tsx
+import { ValueSwap } from "@/components/remocn/value-swap";
+
+export const MyScene = () => (
+  <span style={{ fontSize: 40, fontWeight: 600 }}>
+    <ValueSwap values={["$99", "$199"]} at={45} />
+  </span>
+);
+```
+
+Chain more than one swap by passing an array of frames, one per transition:
+
+```tsx
+<ValueSwap values={["Draft", "In review", "Shipped"]} at={[30, 60]} />
+```
+
+A tight before/after pair reads best with a snappier swap — try `duration={9} distance={9}`. `direction="down"` mirrors the motion for downward narratives — a price dropping, a rank falling.
+
+`rolodex-flip` is a 3D card flip with its own rhythm (`interval`) — reach for it when values cycle as a montage; `ValueSwap` is a flat vertical slide at explicit frames — reach for it for a point change (before → after, a status or price flip); `rolling-number` animates numeric digits individually.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "values",
+      type: "string[]",
+      default: "—",
+      description: "Values in order. Two or more.",
+    },
+    {
+      name: "at",
+      type: "number | number[]",
+      default: "—",
+      description: "Frame of each swap. A number for a pair, an array of length values.length - 1 for a chain.",
+    },
+    {
+      name: "duration",
+      type: "number",
+      default: "10",
+      description: "Frames per swap.",
+    },
+    {
+      name: "distance",
+      type: "number",
+      default: "12",
+      description: "Vertical travel in pixels.",
+    },
+    {
+      name: "direction",
+      type: '"up" | "down"',
+      default: '"up"',
+      description: "Direction of the through-motion.",
+    },
+    {
+      name: "className",
+      type: "string",
+      default: "—",
+      description: "Passed to the wrapper span.",
+    },
+    {
+      name: "style",
+      type: "CSSProperties",
+      default: "—",
+      description: "Merged onto the wrapper span.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I animate a number or status changing without moving the layout?
+
+Install Value Swap with `npx shadcn@latest add @remocn/value-swap`, pass `values` and the swap frame in `at`. The width of the longest value is reserved, so nothing shifts.
+
+### Can the value slide down instead of up?
+
+Yes, pass `direction="down"`, for example for a price drop.
+
+### Can I chain more than two values?
+
+Yes. Pass three or more `values` and one frame per swap in `at`.
+
+## Related effects
+
+- [Rolodex Flip](/docs/typography/rolodex-flip): values cycle as a 3D card flip.
+- [Rolling Number](/docs/typography/rolling-number): a number counts up digit by digit.
+- [Number Wheel](/docs/typography/number-wheel): digits roll on wheels.
+- [Inline Word Roll](/docs/typography/inline-word-roll): a rotating word after a fixed prefix.

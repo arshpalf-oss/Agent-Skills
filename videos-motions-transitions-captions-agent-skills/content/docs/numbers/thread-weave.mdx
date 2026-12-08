@@ -1,0 +1,171 @@
+---
+title: Thread Weave
+description: "A number or logo is hand-woven row by row on a loom of cream threads, then a caption settles."
+component: thread-weave
+vibe: paper
+length: 97
+useWhen:
+  - "A craft-flavoured beat where a figure should look built row by row."
+  - "A brand mark reveal, using `motif` set to mark."
+  - "A soft, paper-like stat with a short caption."
+avoidWhen:
+  - "You want a clean digital stat — use `compact-stat`."
+  - "You want a figure made of loose pixels — use `number-mosaic`."
+  - "You want a hand-drawn counting feel — use `tally-marks`."
+askedAs:
+  - "woven number loom"
+  - "knit logo reveal"
+  - "I want a figure woven row by row like fabric on a loom"
+  - "craft-flavoured stat that looks stitched together"
+  - "brand mark reveal made of cream-colored woven cells"
+  - "viewer sees a handmade textile feeling as the pattern builds"
+---
+
+<ComponentPreview name="thread-weave" />
+
+<InstallBlock name="thread-weave" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { ThreadWeave } from "@/components/remocn/thread-weave";
+
+const ThreadWeaveScene = () => (
+  <ThreadWeave value="24" caption="frames per second" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="ThreadWeave"
+    component={ThreadWeaveScene}
+    durationInFrames={350}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Warp threads set up the loom, then every row of the pattern is woven across in alternating directions until the figure appears in blue and orange cells. A caption settles under it. Pass `value` and `caption`, or set `motif` to `mark` to weave the Remocn mark; it ships light and dark through `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "value",
+      type: "string",
+      default: "\"24\"",
+      description: "Short figure to weave, as text.",
+    },
+    {
+      name: "motif",
+      type: "\"value\" | \"mark\"",
+      default: "\"value\"",
+      description: "Weave the value as text or the Remocn mark.",
+    },
+    {
+      name: "caption",
+      type: "string",
+      default: "\"frames per second\"",
+      description: "Small line that settles under the cloth.",
+    },
+    {
+      name: "weave",
+      type: "number",
+      default: "108",
+      description: "Longest the weave may take, in frames; dense motifs speed up to fit.",
+    },
+    {
+      name: "stats",
+      type: "boolean",
+      default: "true",
+      description: "Shows the ends × picks counter under the cloth.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Space Grotesk\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color for highlights and small marks.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Color theme, \"dark\" or \"light\".",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a number or logo look hand-woven row by row in Remotion?
+
+Install Thread Weave with `npx shadcn@latest add @remocn/thread-weave` and pass `value` and `caption`. Warp threads set up the loom, each row is woven across in turn until the figure appears, then the caption settles. It is plain SVG driven by `interpolate()`; you don't need `@remotion/paths` or `@remotion/noise`.
+
+### Which theme gives the cream-colored loom?
+
+`theme="dark"`, the default: cream threads `#ECE9E2` on a near-black background. `theme="light"` weaves dark threads on an off-white `#F5F4F0` background.
+
+### Can I change the figure colors?
+
+Only partly. In dark, the figure runs from deep blue `#1d2a8f` through `accent` (default `#3B5BFD`) to orange `#ff7a3d`. In light the gradient is fixed. There is no palette prop; edit `figureColor` in the copied file for other colors.
+
+### What can I weave?
+
+`value` uses a built-in 5×7 pixel font with the digits 0 to 9, `+`, `%`, `.`, `x`, `k` and a space; other characters are skipped. Set `motif="mark"` to weave the Remocn mark instead.
+
+### How long is it?
+
+For the default "24" the weave ends around frame 121 at 30 fps and the caption settles around frame 139, then the frame holds. The weave is capped at `weave` frames (default 108). The timing is the same at any frame rate: give a 60 fps composition at least 280 frames.
+
+## Related effects
+
+- [Compact Stat](/docs/numbers/compact-stat): a clean digital stat.
+- [Number Mosaic](/docs/numbers/number-mosaic): a figure made of loose pixels.
+- [Tally Marks](/docs/numbers/tally-marks): a hand-drawn counting feel.

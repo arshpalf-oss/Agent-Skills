@@ -1,0 +1,137 @@
+---
+title: Layout Swap
+description: "Headlines swap by shifting layout, each new line growing out of the one before."
+component: layout-swap
+vibe: clean
+length: 132
+useWhen:
+  - "A feature headline that builds from one noun to a full promise."
+  - "A launch hook where each version of the sentence adds to the last."
+  - "A multi-step message that should read as one growing sentence."
+avoidWhen:
+  - "Only one word changes inside a fixed sentence — use `pinned-word`."
+  - "The words flip order and meaning — use `turnabout`."
+  - "You want each swap triggered by an object crossing — use `pass-swap`."
+askedAs:
+  - "headline growing line by line"
+  - "I want each version of a sentence to grow out of the last"
+  - "feature headline building from one noun to a full promise"
+  - "launch hook where each rewrite adds a word"
+  - "text shifting layout"
+  - "expanding headline versions"
+---
+
+<ComponentPreview name="layout-swap" />
+
+<InstallBlock name="layout-swap" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { LayoutSwap } from "@/components/remocn/layout-swap";
+
+const LayoutSwapScene = () => (
+  <LayoutSwap headlines={["Animations.", "Animations, transitions, backgrounds."]} highlight="backgrounds." align="left" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="LayoutSwap"
+    component={LayoutSwapScene}
+    durationInFrames={340}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Each headline in `headlines` replaces the last by sliding its shared words into the new layout, and the `highlight` phrase lands in the accent color. Pass `headlines` and tune `hold` and `move` for pacing. It ships in light and dark through the `theme` prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "headlines",
+      type: "string[]",
+      description: "Headlines in order; each builds on the previous.",
+    },
+    {
+      name: "highlight",
+      type: "string",
+      default: "\"ready to install.\"",
+      description: "Phrase in the last headline lit in the accent color.",
+    },
+    {
+      name: "align",
+      type: "\"center\" | \"left\"",
+      default: "\"center\"",
+      description: "Text alignment of the headline block.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "28",
+      description: "Frames each headline holds before moving.",
+    },
+    {
+      name: "move",
+      type: "number",
+      default: "28",
+      description: "Frames the layout shift between headlines takes.",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "500",
+      description: "Weight of the headlines.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color override; falls back to the theme accent.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background color override; falls back to the theme background.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Inter Tight\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark; picks the palette.",
+    },
+  ]}
+/>

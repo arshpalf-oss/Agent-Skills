@@ -1,0 +1,161 @@
+---
+title: Stack Letters
+description: "The letters of one caps word fall, stack into a tower, topple and land into place with a squash on a warm gradient, a title card for a release or milestone."
+component: stack-letters
+vibe: clean
+length: 106
+useWhen:
+  - "A one-word title card for a release or milestone where the letters should physically land."
+  - "A playful, tactile reveal of a product or feature name over a warm gradient."
+  - "A cold open that needs a single heavy beat before the real content starts."
+avoidWhen:
+  - "The message is a full sentence or several words — use `word-stack` for a stacked poster."
+  - "You want a calm, polished word reveal with no physics — use `bottom-up-letters`."
+  - "You need the text to stay readable for a long hold while it animates — use `per-character-rise`."
+askedAs:
+  - "letters tumble and pile up"
+  - "caps word on warm gradient"
+  - "I want letters to fall and physically land to spell one word"
+  - "release or milestone title where letters physically land"
+  - "playful one-word card with tumbling blocks of type"
+  - "viewer smiles as letters drop in like toy blocks"
+  - "caps letters fall and land into place on a warm gradient"
+  - "letters drop with gravity and bounce on landing"
+---
+
+In Remotion, Stack Letters spells one caps word with capital letters that tumble down and stack into place: they drop one by one onto a stack, the tower rocks and topples, and each letter tumbles and lands into its place in a row with a small squash, on a warm gradient. Use it as a one-word title card for a release or milestone, like "SHIPPED".
+
+<ComponentPreview name="stack-letters" />
+
+<InstallBlock name="stack-letters" />
+
+## How to build this in Remotion
+
+You don't need a physics engine or hand-tuned `spring()` bounces. Install the component and pass the word:
+
+```bash
+npx shadcn@latest add @remocn/stack-letters
+```
+
+The motion is keyframed, not simulated, so every render is identical. The schedule in `timeline.ts` drops each letter `stagger` frames after the one before, holds the full stack for `hold` frames, rocks it and topples it; each landing gets a one-frame squash with a damped return and a tick on the ground rule in the `accent` color.
+
+## Good to know
+
+- Length: 106 frames of motion at 30 fps (212 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- The warm gradient is built in and differs per theme: on `dark`, a deep `#070505` ground lit by orange `#E0703B`, rust and peach; on `light`, a cream `#EFE8DC` ground lit by orange-red `#F2552C`, amber `#F7B23B` and pink `#E889B5`. There is no prop for its colors: `background` replaces the whole gradient with a flat fill or `"transparent"`, and the colors live in the copied file.
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Space Grotesk itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { StackLetters } from "@/components/remocn/stack-letters";
+
+const StackLettersScene = () => <StackLetters word="SHIPPED" accent="#3B5BFD" />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="StackLetters"
+    component={StackLettersScene}
+    durationInFrames={270}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Letters drop in one by one and stack into a tower, which rocks and topples; each letter then tumbles and lands in a row that spells the word, ticking a ground rule as it lands. Pass `word` (a short caps word works best) and `accent`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "word",
+      type: "string",
+      default: "\"STACK\"",
+      description: "The word to stack; short caps words fit best.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "8",
+      description: "Frames between letters dropping onto the stack.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "9",
+      description: "Frames the full stack stands before it rocks and topples.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Color of the landing ticks on the ground rule.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Space Grotesk\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Color scheme; ships dark and light.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make letters fall and land into place in Remotion?
+
+Install Stack Letters with `npx shadcn@latest add @remocn/stack-letters` and pass a short caps `word`, such as `"SHIPPED"`. `stagger` sets the frames between drops and `hold` how long the stack stands before it topples.
+
+### Does it use a physics engine?
+
+No. The drops, the topple and the landing squash are keyframed with eased curves, so the animation is deterministic and needs no extra package.
+
+## Related effects
+
+- [Word Stack](/docs/typography/word-stack): a stacked poster for a full sentence or several words.
+- [Bottom-Up Letters](/docs/typography/bottom-up-letters): a calm letter reveal with no physics.
+- [Per-Character Rise](/docs/typography/per-character-rise): letters that stay readable through a long hold.

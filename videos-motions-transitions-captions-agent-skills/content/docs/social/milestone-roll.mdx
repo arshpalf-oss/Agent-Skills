@@ -1,0 +1,142 @@
+---
+title: Milestone Roll
+description: "A counter races through milestones, flashing at each, and lands on a final milestone poster"
+component: milestone-roll
+vibe: social
+length: 150
+useWhen:
+  - "Celebrating growth (renders, users, downloads) as a counter that climbs through 1K, 10K, 100K, 1M."
+  - "A social-proof beat that should feel like a game scoreboard rather than a static stat."
+  - "A closing poster that states the biggest number with a unit and a brand sign-off."
+avoidWhen:
+  - "You need several unrelated stats shown at once — use `stat-sequence`."
+  - "One number should roll like an odometer instead of racing — use `number-wheel`."
+  - "The metric is repository stars or sponsors — use `github-stars`."
+askedAs:
+  - "growth counter 1K to 1M"
+  - "downloads milestone flash"
+  - "I want a number that climbs through 10K 100K and lands on 1M"
+  - "celebrate user count hitting big thresholds one after another"
+  - "brag about traction near the end of the launch video"
+  - "viewer should feel momentum as the count blasts past each round number"
+---
+
+<ComponentPreview name="milestone-roll" />
+
+<InstallBlock name="milestone-roll" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { MilestoneRoll } from "@/components/remocn/milestone-roll";
+
+const MilestoneRollScene = () => (
+  <MilestoneRoll milestones={[100, 1000, 10000, 50000]} unit="signups" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="MilestoneRoll"
+    component={MilestoneRollScene}
+    durationInFrames={360}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A big counter races up to each milestone in turn; every hit flashes, shakes and shrinks the ring behind it. On the last milestone the number becomes a poster with the `unit` in serif italic and a wordmark. Pass ascending `milestones` and a `unit`; it ships dark and light via `theme`. The closing wordmark is the Remocn logo, swap `RemocnLogo` in the copied file.
+
+The ground is a live gradients.sh shader (`GshGround`), installed with the component as `@remocn/gsh`. Pick another look with the `ground` preset prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "milestones",
+      type: "number[]",
+      default: "[1000, 10000, 100000, 1000000]",
+      description: "Milestones the counter races through, ascending. The last is the poster.",
+    },
+    {
+      name: "unit",
+      type: "string",
+      default: "\"renders\"",
+      description: "What is being counted; shown on the poster and in the top label.",
+    },
+    {
+      name: "run",
+      type: "number",
+      default: "15",
+      description: "Frames the counter races to each milestone.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "14",
+      description: "Frames each milestone holds before the next race.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Space Grotesk\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of the gradient ground; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Color scheme. Ships dark and light.",
+    },
+    {
+      name: "ground",
+      type: "GshPresetId",
+      description: "gradients.sh preset id for the animated ground.",
+    },
+    {
+      name: "groundParams",
+      type: "Partial<GradientParams>",
+      description: "Overrides for the ground shader parameters.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Accepted for API consistency; the color comes from the ground.",
+    },
+  ]}
+/>

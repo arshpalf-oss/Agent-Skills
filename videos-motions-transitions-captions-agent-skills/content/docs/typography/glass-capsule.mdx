@@ -1,0 +1,167 @@
+---
+title: Glass Capsule
+description: "Liquid glass magnifier for Remotion: a glass capsule slides over one key word in a two-line headline, magnifies it and turns it serif italic. For premium titles."
+component: glass-capsule
+vibe: premium
+length: 94
+useWhen:
+  - "A headline where one key word should be magnified and re-styled as the point."
+  - "A premium title with a glass lens effect drawing attention to a single word."
+avoidWhen:
+  - "You want a flat highlight instead of glass - use `marker-highlight`."
+  - "You want the whole line to change - use `blur-out-up`."
+  - "You want a simple underline - use `inline-highlight`."
+askedAs:
+  - "glass lens over a word"
+  - "I want a frosted capsule sliding over a key word and magnifying it"
+  - "headline where one word is enlarged in italic as the point"
+  - "premium title with a magnifier glass highlight"
+  - "glass pill magnify"
+  - "lens effect on keyword"
+  - "slide a glass capsule over one word to magnify it and switch it to italic"
+  - "liquid glass lens over a keyword in a headline"
+---
+
+In Remotion, Glass Capsule slides a glass capsule over one key word in a two-line headline, magnifies that word and switches it to a serif italic. Use it for a premium title or launch line where one word carries the point.
+
+<ComponentPreview name="glass-capsule" />
+
+<InstallBlock name="glass-capsule" />
+
+## How to build this in Remotion
+
+You don't need `backdrop-filter` or a hand-made SVG displacement filter. Install the component and name the word:
+
+```bash
+npx shadcn@latest add @remocn/glass-capsule
+```
+
+The lens is an SVG filter built into the component: `feDisplacementMap` bends the word under the capsule, so it renders the same in the preview and in `npx remotion render`. The lines rise and the capsule glides with `interpolate()` and `Easing`, and the text is measured on a canvas while `delayRender()` holds the first frame. It doesn't need `fitText()` or `measureText()` from `@remotion/layout-utils`.
+
+## Good to know
+
+- Length: 94 frames of motion at 30 fps (188 at 60 fps) with the default props. The demo plays 140 frames, which adds a hold: frames past the end of the motion hold the final frame. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Fonts: loads Instrument Sans (the lines) and Instrument Serif italic (the magnified word) itself through `@remotion/google-fonts`. `fontFamily` changes the lines only; the focus word always switches to Instrument Serif italic, so swap that `loadFont` call in the copied file for another italic face.
+- `focus` has to be a word that appears in `lines`. `magnify` (default `1.1`) sets how much the capsule enlarges it.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { GlassCapsule } from "@/components/remocn/glass-capsule";
+
+const GlassCapsuleScene = () => (
+  <GlassCapsule lines={["Launch films", "that move."]} focus="move" accent="#3B5BFD" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="GlassCapsule"
+    component={GlassCapsuleScene}
+    durationInFrames={280}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The two lines rise in, then a glass capsule glides over `focus`, magnifies it and swaps it to a serif italic while the capsule glows. Pass `lines` and `focus` (a word that appears in them); it ships light and dark through `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "lines",
+      type: "string[]",
+      default: "[\"Launch films\", \"that move.\"]",
+      description: "Headline lines, shown top to bottom",
+    },
+    {
+      name: "focus",
+      type: "string",
+      default: "\"move\"",
+      description: "Word the glass capsule magnifies; must appear in lines",
+    },
+    {
+      name: "magnify",
+      type: "number",
+      default: "1.1",
+      description: "How much the capsule magnifies the focus word once it rests.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color (any valid CSS color)",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Instrument Sans\"",
+      description: "Typeface for the copy. Instrument Sans loads by default; load any other face in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark palettes",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How can I slide a glass capsule over one word in Remotion so it magnifies it and switches it to italic?
+
+Install Glass Capsule with `npx shadcn@latest add @remocn/glass-capsule`, pass two `lines` and the `focus` word. The capsule glides over it, magnifies it and swaps it to a serif italic.
+
+### Can I change the italic font?
+
+Not with a prop. The italic is Instrument Serif, loaded in the copied file; edit that import to use another face.
+
+### How long should the composition be?
+
+At least 94 frames at 30 fps (188 at 60 fps). The demo uses 140 so the result holds.
+
+## Related effects
+
+- [Marker Highlight](/docs/typography/marker-highlight): a flat marker block behind the word instead of glass.
+- [Blur Out Up](/docs/typography/blur-out-up): the whole line changes, not one word.
+- [Inline Highlight](/docs/typography/inline-highlight): a color shift on one word, no lens.
+- [Pinned Word](/docs/typography/pinned-word): one italic keyword stays fixed while the words around it change.

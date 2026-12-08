@@ -1,0 +1,166 @@
+---
+title: Cut Off
+description: "Interrupted-sentence joke for Remotion: a long, boring explanation types in and is cut off mid-word by a white reply card with a short better answer."
+component: cut-off
+vibe: playful
+length: 110
+useWhen:
+  - "A joke where a long, tedious explanation is interrupted by a short, better answer."
+  - "A before-and-after beat showing a slow workflow cut short by a simple one."
+  - "A two-part message where the second half should land as a hard hit."
+avoidWhen:
+  - "The setup should be answered with a sheepish aside, not a hard cut — use `coy-denial`."
+  - "You want a hesitant start answered by a bold reply — use `no-buts`."
+  - "You need a shutter-style cut off of a line — use `peek-shut`."
+askedAs:
+  - "interrupted sentence joke"
+  - "I want a long line cut off by a short reply card"
+  - "show a tedious explanation interrupted by a better answer"
+  - "before and after where a slow way is cut short by the code"
+  - "reply bubble interrupting text"
+  - "text interrupted by white card"
+  - "long boring explanation cut off mid sentence by a white card"
+---
+
+In Remotion, Cut Off is a text joke where a long, boring explanation types in word by word and gets interrupted mid-word by a white card that answers it, for example "Or let the code cut it." Use it for a before-and-after beat where a slow workflow is cut short by a simple one.
+
+<ComponentPreview name="cut-off" />
+
+<InstallBlock name="cut-off" />
+
+## How to build this in Remotion
+
+You don't need a hand-built typewriter with `interpolate()` and `fitText`. Install the component and pass the two lines:
+
+```bash
+npx shadcn@latest add @remocn/cut-off
+```
+
+One scene with a schedule in `timeline.ts`: the words of `line` arrive at even gaps, the broken last word types per letter (`charFrames`), then the card cuts in and the reply lands. Motion uses `interpolate()` with `Easing` curves; text is measured on a canvas before the first frame, held with `delayRender`.
+
+## Good to know
+
+- Length: 110 frames of motion at 30 fps (220 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top (the demo plays 150 frames). The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Length stretch: the word gaps of `line` stretch to fit `durationInFrames`, so the setup reads slower in a longer composition.
+- Card color: in the dark theme the reply card is `#FFFFFF` with `#0A0A0A` text and the highlight is `#FF3EA5`; in the light theme the card is black. `replyBackground` overrides the card fill.
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Syne itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { CutOff } from "@/components/remocn/cut-off";
+
+const CutOffScene = () => <CutOff line="So first I export the clips, redo all the captions, then line up the mus" reply="Or let the code cut it." highlight="the code" />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="CutOff"
+    component={CutOffScene}
+    durationInFrames={300}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A line types in word by word and breaks off mid-word with a dash, then a card cuts in and the reply words land on it in a hard hit, with one phrase highlighted. Pass `line` (the sentence that gets cut off), `reply` and `highlight`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "line",
+      type: "string",
+      default: "\"So first I export the clips, redo all the captions, then line up the mus\"",
+      description: "The sentence that is cut off; its last word is broken mid-word.",
+    },
+    {
+      name: "reply",
+      type: "string",
+      default: "\"Or let the code cut it.\"",
+      description: "The words that land on the card after the cut.",
+    },
+    {
+      name: "highlight",
+      type: "string",
+      default: "\"the code\"",
+      description: "Phrase in the reply set in the accent color.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Color for the highlighted phrase; defaults to the theme accent.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Stage fill color; pass \"transparent\" to overlay your own footage.",
+    },
+    {
+      name: "replyBackground",
+      type: "string",
+      description: "Fill that cuts in behind the reply; overrides the theme.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Syne\"",
+      description: "Typeface for the copy. The default is loaded for you; load any other font in your project first.",
+    },
+    {
+      name: "charFrames",
+      type: "number",
+      default: "2",
+      description: "Frames per letter as the last word is typed.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Color scheme; ships dark and light.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a Remotion text joke where a long explanation is interrupted by a white card?
+
+Install Cut Off with `npx shadcn@latest add @remocn/cut-off`, pass the boring sentence as `line`, the answer as `reply` and the phrase to color as `highlight`.
+
+### Is the card white by default?
+
+Yes in the dark theme (`#FFFFFF`). In the light theme it is black; pass `replyBackground` to set it yourself.
+
+## Related effects
+
+- [Coy Denial](/docs/typography/coy-denial): a huge "Don't check the site at nine." with a sheepish "(Do.)" tucked into the corner.
+- [No Buts](/docs/typography/no-buts): a muted objection builds in the corner and a larger reply answers it, repeating, with the last reply in accent.
+- [Peek Shut](/docs/typography/peek-shut): a question sits above a thin line that opens on an image sliver, snaps shut, then a refusal lands.
+- [Deadpan Box](/docs/typography/deadpan-box): a flat quote sits in a blue box, then a small attribution line flips the joke and the brand signs off.

@@ -1,0 +1,154 @@
+---
+title: Round Slam
+description: "Fighting-game style round call: ROUND 1 slams in in two hits with camera shake, then a one-word finisher like SHIP! punches in and cracks open a red diagonal band."
+component: round-slam
+vibe: playful
+length: 66
+useWhen:
+  - "A game-style announcement beat: a round or level call followed by a one-word finisher."
+  - "A high-energy launch moment where two impact frames and camera shakes sell the hit."
+  - "A short hype sting that ends on the logo under a chrome speed-slash band."
+avoidWhen:
+  - "You want a count to ten before the verdict word — use `ko-count`."
+  - "The tone is quiet and editorial rather than loud — use `cool-down`."
+  - "You just need one big word to slam in without the game framing — use `full-bleed-type`."
+askedAs:
+  - "game round announcement"
+  - "slam text red band"
+  - "I want ROUND 1 slamming in twice then a one-word finisher over a red slash"
+  - "fighting game style level call followed by a single word"
+  - "high energy hype beat for a game-style reveal"
+  - "a punchy moment that feels like a boss fight intro before the product ships"
+  - "fighting game round call slamming in, then a one word finisher on a red band"
+  - "versus screen style announcement with impact frames and screen shake"
+---
+
+In Remotion, Round Slam is a fighting-game style announcement: the round call slams in twice with echoes and camera shake, then a one-word finisher punches in, cracks along a diagonal and opens a red slashed band behind it. Use it for a high-energy launch beat or a game-style level call.
+
+<ComponentPreview name="round-slam" />
+
+<InstallBlock name="round-slam" />
+
+## How to make a fighting-game round announcement in Remotion
+
+A round call that slams in, followed by a finisher word over a red diagonal band, is one component. You don't need to tune `spring()` overshoot by hand:
+
+```bash
+npx shadcn@latest add @remocn/round-slam
+```
+
+- `round` (ROUND 1) slams in in two hits: the word from 1.9x with two echo ghosts, then the number from 2.6x. The impact frame flashes inverted and the camera shakes.
+- After a short hold with a slow push, the round call ducks up into a label, and `call` (SHIP!) punches in from 2.8x with a second, bigger impact. The word splits along a diagonal crack and speed slashes open the band behind it.
+- The band is a red chrome gradient. Its color is not a prop: edit the band gradient in the copied file. `accent` colors one of the thin speed slashes, `shake` sets the camera shake (0 turns it off).
+- The remocn logo rises under the band at the end. Pass your own mark through `logo`, or `logo={<></>}` to show nothing there.
+
+For a count to ten before the verdict word use [KO Count](/docs/typography/ko-count).
+
+## Good to know
+
+- Length: 66 frames of motion at 30 fps (132 at 60 fps), ending when the logo has risen. The Usage example runs 220 frames at 60 fps, which adds a poster hold at the end. The timing is fixed: a longer composition only holds the last frame longer, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate` and `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Unbounded for the words and Manrope for the logo through `@remotion/google-fonts`. Pass `fontFamily` to use your own face for the words, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { RoundSlam } from "@/components/remocn/round-slam";
+
+const RoundSlamScene = () => <RoundSlam round="ROUND 2" call="DEPLOY!" />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="RoundSlam"
+    component={RoundSlamScene}
+    durationInFrames={220}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+'ROUND' then the number slam in with echoes and a shake, hold with a slow push, then the call ducks up to a label. The `call` word punches in bigger, cracks along a diagonal, and speed slashes open a band behind it before the logo rises. Pass `round` and `call`; it ships light and dark through `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "round",
+      type: "string",
+      default: "\"ROUND 1\"",
+      description: "The round call, slammed in first in two hits.",
+    },
+    {
+      name: "call",
+      type: "string",
+      default: "\"SHIP!\"",
+      description: "The finisher word, punched in bigger and cracked open by the slashes.",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "500",
+      description: "Weight of the round call and the call word.",
+    },
+    {
+      name: "shake",
+      type: "number",
+      default: "1",
+      description: "Strength of the camera shake on each hit; 0 turns it off.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Color of one of the thin speed slashes.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Unbounded\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark ground; ships both.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier.",
+    },
+  ]}
+/>

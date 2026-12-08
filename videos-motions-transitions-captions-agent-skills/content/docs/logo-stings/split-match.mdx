@@ -1,0 +1,137 @@
+---
+title: Split Match
+description: "Split-flap reels lock on each word in turn until the last word merges into a large logo."
+component: split-match
+vibe: premium
+length: 109
+useWhen:
+  - "A tagline made of a few short words, like build, ship, launch, that ends on the brand."
+  - "A feature list reduced to one word per beat before the name."
+  - "A mechanical, split-flap feel for a developer-tool launch."
+avoidWhen:
+  - "You want rapid full-frame word flashes — use `blink-cut`."
+  - "The words should sit in indexed brackets — use `bracket-index`."
+  - "Only one name needs to land — use `snap-click`."
+askedAs:
+  - "split-flap board tagline"
+  - "airport departure board words"
+  - "I want a few short words flipping on a mechanical board ending on our logo"
+  - "tagline like build, ship, launch that lands on the brand"
+  - "feature list beat where each word clicks into place then merges into a big mark"
+  - "flip clock text reveal"
+  - "solari board flipping through tagline words"
+---
+
+<ComponentPreview name="split-match" />
+
+<InstallBlock name="split-match" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { SplitMatch } from "@/components/remocn/split-match";
+
+const SplitMatchScene = () => (
+  <SplitMatch
+    words={["build", "ship", "launch", "remocn"]}
+    accent="#3B5BFD"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="SplitMatch"
+    component={SplitMatchScene}
+    durationInFrames={290}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Two reels slam in and lock on the first word, then step to each next word in turn until the last one, where the seam closes and the gradient floods into the large logo. Pass `words`; length grows by 25 frames per extra word, and the file exports `splitMatchDuration(wordCount)` for the composition length. Ships light and dark.
+
+## Good to know
+
+- **What it looks like:** split-flap reels, like an airport departure board or flip clock, locking onto each word of a tagline before the last word becomes the logo.
+- **Three words and a logo:** the last entry of `words` is the logo, so for "build, ship, launch" plus your brand pass four words. To end on "launch", make it the last word.
+- **The logo is text:** the last word is set in large type; only `"remocn"` is drawn as the R mark lockup. A logo image or SVG means editing the copied source.
+- **Dependencies:** `remotion` and `@remotion/google-fonts`, plus the `@remocn/glide`, `@remocn/frame-rate` and `@remocn/timeline` helpers, all installed by `npx shadcn@latest add @remocn/split-match`. No split-flap npm package.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "words",
+      type: "string[]",
+      default: "[\"build\", \"ship\", \"launch\", \"remocn\"]",
+      description: "Words in order; the last one becomes the poster logo.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent colour for the mark and highlights; any CSS colour.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Dark or light palette and ground.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "16",
+      description: "Frames each word stays locked before the reels move on.",
+    },
+    {
+      name: "step",
+      type: "number",
+      default: "9",
+      description: "Frames for the reels to travel from one word to the next.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Bricolage Grotesque\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline; 1 is normal speed.",
+    },
+  ]}
+/>

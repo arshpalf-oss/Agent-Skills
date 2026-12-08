@@ -1,0 +1,131 @@
+---
+title: Cue Word
+description: "Kinetic type lines where one cue word lands in color, then the whole line slides, drops, lifts or cuts away"
+component: cue-word
+vibe: playful
+length: 176
+useWhen:
+  - "A rapid run of short claims where each line needs its own move and one emphasized word."
+  - "A feature list told as sentences, with a different transition style for each beat."
+  - "Bold type on alternating dark and accent fields, with no imagery or UI behind it."
+avoidWhen:
+  - "The lines should hand a word from one to the next — use `baton-word`."
+  - "You only need a single sentence with a highlighted word — use `inline-highlight`."
+  - "You want a softer, non-directional change between lines — use `per-word-crossfade`."
+askedAs:
+  - "kinetic text one coloured word"
+  - "short claims each exits differently"
+  - "I want quick lines where one word pops in color then the line slides away"
+  - "feature list told in sentences with varied moves for each line"
+  - "fast run of punchy claims with a different exit each time"
+  - "each statement highlights a key word then drops lifts or cuts away"
+---
+
+<ComponentPreview name="cue-word" />
+
+<InstallBlock name="cue-word" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { CueWord } from "@/components/remocn/cue-word";
+
+const CueWordScene = () => (
+  <CueWord
+    scenes={[
+      { text: "This line slides left.", cue: "slides left", cut: "slide" },
+      { text: "The next one drops in.", cue: "drops in", cut: "drop" },
+      { text: "And this one cuts.", cue: "cuts", cut: "cut" },
+    ]}
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="CueWord"
+    component={CueWordScene}
+    durationInFrames={420}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Each entry in `scenes` fills the frame with large centered type. The words rise in, the `cue` words land in the accent color, and the line then leaves with its `cut`: slide, drop, lift or an instant cut. Lines alternate between the base field and an accent field. The timeline is 176 frames at speed 1 with the default four lines; it ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "scenes",
+      type: "CueWordScene[]",
+      default: "DEFAULT_SCENES",
+      description: "Lines to show; each has text, optional cue words and an exit cut",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Accent color for cue words and the accent field",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Base field color; pass transparent to composite over footage",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Syne\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "500",
+      description: "Weight of the lines; Syne is loaded at 400 and 500.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "3",
+      description: "Frames between words as the first line rises.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "36",
+      description: "Frames the last line holds at the end; the remaining time is split between the lines for reading.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark palette",
+    },
+  ]}
+/>

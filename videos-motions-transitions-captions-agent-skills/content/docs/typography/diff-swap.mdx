@@ -1,0 +1,171 @@
+---
+title: Diff Swap
+description: "Code-diff text animation for Remotion: an old painful line is marked as a deletion and rewritten into the new one, with the changed part highlighted."
+component: diff-swap
+vibe: tech
+length: 102
+useWhen:
+  - "A dev-tool beat showing the old painful way replaced by the new one."
+  - "A changelog scene presenting one line removed and one added."
+  - "A before-and-after claim that should look like a version-control change."
+avoidWhen:
+  - "The change is a single word inside a sentence — use `strikethrough-replace`."
+  - "Text should be selected then retyped like an editor — use `select-replace`."
+  - "The audience is non-technical and a diff would confuse — use `layout-swap`."
+askedAs:
+  - "code diff style edit"
+  - "I want an old line replaced by a new line like a git diff"
+  - "dev tool scene showing the painful old way swapped for the new"
+  - "changelog moment with one line removed and one added highlighted"
+  - "red and green line change"
+  - "before line rewritten to after"
+  - "code diff style edit with removed and added lines"
+---
+
+In Remotion, Diff Swap animates a code-diff style edit: the old, painful line is marked with a minus and struck as a deletion, the new line rises in as an addition with a plus, and the changed part is highlighted in the accent color. Use it in a dev-tool video to show the old way replaced by the new one.
+
+<ComponentPreview name="diff-swap" />
+
+<InstallBlock name="diff-swap" />
+
+## How to build this in Remotion
+
+You don't need Shiki, Code Hike or a diff library for a one-line rewrite. Install the component and pass both lines:
+
+```bash
+npx shadcn@latest add @remocn/diff-swap
+```
+
+One scene with a schedule in `timeline.ts`: the removed row is marked, the added row rises, and at `foldAt` the removed row folds away and the added one grows. Motion uses `interpolate()` with `Easing` curves; lines are measured before the first frame, held with `delayRender`.
+
+## Good to know
+
+- Length: 102 frames of motion at 30 fps (204 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top (the demo plays 125 frames). The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Only the `after` line gets the highlight; the `before` line is shown whole as the removed text.
+- The lines are set in Instrument Sans; Geist Mono is used only for the minus and plus signs, so the layout is not a monospace code block.
+- `foldAt` is a frame on the 30 fps scene timeline and plays faster or slower with `speed`, like every other timing in the scene.
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Instrument Sans and Geist Mono itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { DiffSwap } from "@/components/remocn/diff-swap";
+
+const DiffSwapScene = () => (
+  <DiffSwap before="Keyframe every frame by hand." after="Install the scene. Edit the props." highlight="Edit the props." />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="DiffSwap"
+    component={DiffSwapScene}
+    durationInFrames={250}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The `before` line is struck through as a deletion while the `after` line appears as an addition, with `highlight` marked in the accent color. Pass `before`, `after` and `highlight`. It ships in light and dark through the `theme` prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "before",
+      type: "string",
+      default: "\"Keyframe every frame by hand.\"",
+      description: "Line shown as the removed text.",
+    },
+    {
+      name: "after",
+      type: "string",
+      default: "\"Install the scene. Edit the props.\"",
+      description: "Line shown as the added text.",
+    },
+    {
+      name: "highlight",
+      type: "string",
+      default: "\"Edit the props.\"",
+      description: "Part of `after` marked in the accent color.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color override; falls back to the theme accent.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background color override; falls back to the theme background.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Instrument Sans\"",
+      description: "Typeface for the copy. The default is loaded for you; load any other font in your project first.",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "500",
+      description: "Weight of the lines.",
+    },
+    {
+      name: "foldAt",
+      type: "number",
+      default: "72",
+      description: "Frame the removed line folds away and the added one grows.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark; picks the palette.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I animate a code-diff style edit in Remotion?
+
+Install Diff Swap with `npx shadcn@latest add @remocn/diff-swap` and pass `before`, `after` and the `highlight` part of `after`.
+
+### I need to animate real code blocks, not one line.
+
+Use [Code Morph](/docs/ui-blocks/code-morph) for code that morphs between versions.
+
+## Related effects
+
+- [Strikethrough Replace](/docs/typography/strikethrough-replace): draws a strike line through the old text, then fades the new text in beneath it for an editorial correction.
+- [Code Morph](/docs/ui-blocks/code-morph): a code panel morphs between versions of a file, with surviving tokens gliding to their new line and column while removed code dissolves and new code fades in.
+- [Select Replace](/docs/typography/select-replace): a phrase is selected like text in an editor, deleted, and replaced with new styled words.
+- [Typo Fix](/docs/typography/typo-fix): a misspelled word is caught and corrected in place inside a short line.

@@ -1,0 +1,170 @@
+---
+title: Sparkline Thread
+description: "A small glowing sparkline climbs and ends on a dot while a +212% counter ticks up beside it"
+component: sparkline-thread
+vibe: data
+length: 116
+useWhen:
+  - "A compact growth beat where a glowing trend line ends on a point and a +% stat counts up."
+  - "A weekly or monthly usage trend with 8 to 16 data points and a single headline number."
+  - "A quiet analytics scene that should feel more like a dashboard than a full chart."
+avoidWhen:
+  - "You want a full chart with milestones and a big endpoint — use `growth-line`."
+  - "You want labeled bars rather than a line — use `spring-bars`."
+  - "You want the chart to reshape into something else — use `chart-morph`."
+askedAs:
+  - "glowing trend line"
+  - "plus 212 percent growth"
+  - "I want a glowing line climbing to a dot with a percent stat counting beside it"
+  - "compact growth beat with a thin trend line"
+  - "weekly or monthly growth shown as a little glowing chart"
+  - "viewer sees a trend end on a point and the gain tick up"
+---
+
+<ComponentPreview name="sparkline-thread" />
+
+<InstallBlock name="sparkline-thread" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { SparklineThread } from "@/components/remocn/sparkline-thread";
+
+const SparklineThreadScene = () => (
+  <SparklineThread
+    values={[20, 26, 24, 35, 34, 49, 56, 64, 77]}
+    metric="+212%"
+    label="weekly renders"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="SparklineThread"
+    component={SparklineThreadScene}
+    durationInFrames={300}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Data points pop in, a glowing thread draws through them and thickens into an area fill, then a bloom at the last point leads to the metric counting up with its label. Pass `values` (one number per point), `metric` and `label`. Ships dark and light via `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "values",
+      type: "number[]",
+      default: "DEFAULT_VALUES",
+      description: "Data points along the line, in order.",
+    },
+    {
+      name: "metric",
+      type: "string",
+      default: "\"+212%\"",
+      description: "The stat that counts up, such as +212%.",
+    },
+    {
+      name: "label",
+      type: "string",
+      default: "\"weekly renders\"",
+      description: "Line under the metric.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "2",
+      description: "Frames between data points as they pop in.",
+    },
+    {
+      name: "drawDuration",
+      type: "number",
+      default: "42",
+      description: "Frames the thread takes to run through the points; the thickening and the landing follow it.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color for the hero element.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Geist\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Dark or light palette.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a small glowing sparkline that ends on a dot with a counter in Remotion?
+
+Install Sparkline Thread with `npx shadcn@latest add @remocn/sparkline-thread` and pass `values` (one number per point), `metric` and `label`. A glowing line draws through the points, blooms on the last one, and the metric counts up beside it. The line is plain SVG; you don't need `@remotion/paths`, `@remotion/shapes` or `d3-shape`.
+
+### Does the counter work for formats other than percent?
+
+Yes. The first number in `metric` counts up from zero and everything around it is kept: `"+212%"`, `"$1.2M"` and `"3x"` all work, with the same number of decimals as you typed and thousands separators if the number had a comma. A metric with no number is shown as static text.
+
+### How many data points can I pass?
+
+At least two; there is no upper limit. The line is scaled to the lowest and highest value. Eight to sixteen points read best.
+
+### How long is it at 30 fps and at 60 fps?
+
+The label lands at frame 116 at 30 fps, then the frame holds. Timing is counted on a 30 fps scale at any frame rate, so a 60 fps composition needs at least 232 frames; the usage example's 300 frames includes a hold.
+
+### Does it work in portrait?
+
+It is laid out for 16:9, with the chart on the left and the metric on the right.
+
+## Related effects
+
+- [Growth Line](/docs/numbers/growth-line): a full chart with milestones and a big endpoint.
+- [Spring Bars](/docs/numbers/spring-bars): labeled bars instead of a line.
+- [Chart Morph](/docs/numbers/chart-morph): a chart that reshapes into something else.

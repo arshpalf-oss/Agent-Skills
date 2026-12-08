@@ -1,0 +1,12 @@
+{
+  "title": "Templates",
+  "icon": "PlaySquareIcon",
+  "collapsible": false,
+  "pages": [
+    "release-teaser",
+    "brand-guidelines",
+    "workflow-console",
+    "launch-anything",
+    "fomo-limit-orders"
+  ]
+}

@@ -1,0 +1,172 @@
+---
+title: Feature Chips Flow
+description: "Feature pills animation for Remotion: rows of feature chips stream across the screen, then snap into a cluster around the product logo, for a feature overview."
+component: feature-chips-flow
+vibe: playful
+length: 108
+useWhen:
+  - "A feature overview where rows of pills stream past and then snap into a cluster around the product logo."
+  - "A closing montage that shows breadth: many small capabilities converging on the brand."
+avoidWhen:
+  - "You only have three features to show properly — use `feature-trio`."
+  - "You want features as a list that scrolls — use `index-list`."
+askedAs:
+  - "feature pills streaming"
+  - "I want rows of tag pills scrolling then clustering around the logo"
+  - "feature overview montage ending on the product logo"
+  - "show how many capabilities the product has in a flowing wall of chips"
+  - "pill tags around logo"
+  - "streaming badges cluster"
+  - "rows of feature pills stream by then cluster around a logo"
+---
+
+In Remotion, Feature Chips Flow animates rows of feature pills streaming across the screen, then snaps the first ones into a cluster around the product logo while the rest dissolve. Use it for a feature overview in a launch or product video.
+
+<ComponentPreview name="feature-chips-flow" />
+
+<InstallBlock name="feature-chips-flow" />
+
+## How to build this in Remotion
+
+You don't need d3-force, a marquee or `measureText` for this. Install the component and pass your features:
+
+```bash
+npx shadcn@latest add @remocn/feature-chips-flow
+```
+
+One scene with a schedule in `timeline.ts`: the rows stream, the headliners peel out at `converge`, and the name lands 38 frames later. The cluster snaps with `spring()`; the stream uses `interpolate()` with `Easing.bezier` curves.
+
+## Good to know
+
+- Length: 108 frames of motion at 30 fps (216 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top (the demo plays 170 frames). The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- `features` takes strings or `FeatureChip` objects: `{ label, icon?, variant? }`, where `variant` is `neutral`, `accent` or `outline` and `icon` is one of the built-in names (captions, export, transitions, palette, grid, spring, wave, type, sun, layers, cursor, phone, camera, code, moon, clock, terminal, play, image, chart).
+- The center shows the remocn logo by default. For your brand pass `name` and a `logo` node; the logo sits before the name. There is no logo-only mode: to drop the text, edit the copied file.
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Geist and Manrope itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { FeatureChipsFlow } from "@/components/remocn/feature-chips-flow";
+
+const FeatureChipsFlowScene = () => (
+  <FeatureChipsFlow features={["Captions", "Transitions", "Templates", "Export"]} name="Acme" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="FeatureChipsFlow"
+    component={FeatureChipsFlowScene}
+    durationInFrames={340}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Rows of feature chips stream across the frame, the first ones converge and snap into a cluster around the logo, and the rest dissolve. Pass `features` (strings or chips with icon and variant), `name` and your own `logo`; it ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "features",
+      type: "(string | FeatureChip)[]",
+      default: "DEFAULT_FEATURES",
+      description: "The first ~22 land in the cluster; the rest stream by and dissolve.",
+    },
+    {
+      name: "name",
+      type: "string",
+      default: "\"remocn\"",
+      description: "\"remocn\" (default) renders the real remocn.dev logo; anything else is set as type.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Shown before a custom `name` (ignored for the built-in logo).",
+    },
+    {
+      name: "converge",
+      type: "number",
+      default: "58",
+      description: "Frame the headliners peel out of the stream; the name lands 38 frames later.",
+    },
+    {
+      name: "push",
+      type: "number",
+      default: "0.045",
+      description: "How far the cluster pushes in over the hold, as a share of its size.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent colour (any CSS colour).",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of the gradient ground; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Geist\"",
+      description: "Typeface for the copy. The default is loaded for you; load any other font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier; above 1 plays faster.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Colour scheme; ships light and dark.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I animate feature pills streaming across the screen and snapping around the product logo?
+
+Install Feature Chips Flow with `npx shadcn@latest add @remocn/feature-chips-flow` and pass `features`, `name` and `logo`.
+
+### How many features land in the cluster?
+
+About the first 22; the rest stream by and dissolve.
+
+## Related effects
+
+- [Feature Trio](/docs/typography/feature-trio): three feature words, 'Fast. Composable. Open source.', rise from masks with progress ticks and notes.
+- [Logo Enter](/docs/social/logo-enter): a stacked group of round brand chips that spring in one-by-one, then hold.
+- [Word Stack](/docs/typography/word-stack): caps words push up into a tight poster stack, and the last one turns into a serif gradient italic.

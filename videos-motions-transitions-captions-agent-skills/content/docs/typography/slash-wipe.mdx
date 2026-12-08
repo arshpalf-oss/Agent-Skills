@@ -1,0 +1,168 @@
+---
+title: Slash Wipe
+description: "A glowing gradient diagonal slash sweeps across the frame and uncovers a large section title with a one-line sub, a title card for each product area."
+component: slash-wipe
+vibe: premium
+length: 60
+useWhen:
+  - "A section title card where a bright slash wipes across and reveals a big title with a one-line sub."
+  - "A tour of product areas, one title per slash, each with a short description."
+avoidWhen:
+  - "You need a single headline with no wipe between sections — use `scan-reveal`."
+  - "The titles should scroll as a list — use `index-list`."
+askedAs:
+  - "bright slash reveals title"
+  - "gradient diagonal wipe heading"
+  - "I want a glowing slash sweeping across to reveal a big title with a subline"
+  - "section title card for a docs or feature category"
+  - "chapter heading that appears as a diagonal light cut crosses the screen"
+  - "viewer sees a new section announced with a dramatic stroke"
+  - "glowing diagonal slash uncovers a heading"
+  - "section divider card with an angled light sweep"
+---
+
+In Remotion, Slash Wipe sweeps a glowing gradient diagonal slash across the frame to uncover a large section title with a one-line sub. Use it for section title cards, one per product area.
+
+<ComponentPreview name="slash-wipe" />
+
+<InstallBlock name="slash-wipe" />
+
+## How to make a glowing diagonal slash uncover a title
+
+A section title card where a glowing diagonal slash sweeps across and uncovers a big title plus a one-line sub is one component:
+
+```bash
+npx shadcn@latest add @remocn/slash-wipe
+```
+
+- Pass `sections` as `{ title, sub? }` objects, up to five. Write the title without a leading `/`: the slash before it is drawn by the component as an SVG shape.
+- The first section rises in on its own. Each next one arrives with a wipe: the gradient slash stretches to full height, sweeps across, and the new title slides in 12 frames after the wipe starts. `every` (56) is the gap between wipes.
+- One section works too: `sections={[{ title: "captions", sub: "Styles that follow every word." }]}` plays only the rise-in, done at frame 24.
+- Length in 30 fps frames: 24 for one section; for two or more, 60 + (sections − 2) × `every`.
+
+For a single headline with no wipe use [Scan Reveal](/docs/typography/scan-reveal); for titles that scroll as a list, [Index List](/docs/typography/index-list).
+
+## Good to know
+
+- Length: 60 frames of motion at 30 fps (120 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames (`delay`, stagger, hold) stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Bricolage Grotesque and Manrope itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { SlashWipe } from "@/components/remocn/slash-wipe";
+
+const SlashWipeScene = () => (
+  <SlashWipe sections={[{ title: "captions", sub: "Styles that follow every word." }, { title: "transitions", sub: "Cuts that land on the beat." }]} />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="SlashWipe"
+    component={SlashWipeScene}
+    durationInFrames={220}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A gradient slash sweeps across the frame and reveals the first title, then another slash wipes in the next, each with a one-line sub. Pass `sections` (title and optional sub) and your own `logo`; it ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "sections",
+      type: "SlashSection[]",
+      default: "DEFAULT_SECTIONS",
+      description: "Titles with optional sub, each revealed by a slash.",
+    },
+    {
+      name: "every",
+      type: "number",
+      default: "56",
+      description: "Frames between one section and the next.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Custom logo node shown in place of the built-in mark.",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "500",
+      description: "Weight of the section titles.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent colour (any CSS colour).",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Overrides the theme background colour.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Bricolage Grotesque\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier; above 1 plays faster.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Colour scheme; ships light and dark.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I build a section title card where a gradient slash wipes across and reveals a title in Remotion?
+
+Install Slash Wipe with `npx shadcn@latest add @remocn/slash-wipe` and pass `sections`, for example `[{ title: "captions", sub: "Styles that follow every word." }, { title: "transitions", sub: "Cuts that land on the beat." }]`. The bright gradient slash wipes across between sections and reveals each big title with its one-line subtitle. Write `transitions`, not `/transitions`: the leading slash is drawn for you.
+
+### Why doesn't the slash wipe play with one section?
+
+The full-frame wipe is the hand-off from one section to the next, so the first section has nothing to wipe away: it rises in while the small slash glyph before its title draws in, done at frame 24. For a visible wipe onto a single title, put a short section before it, for example the name of the previous chapter, and start your `Sequence` at that one.
+
+### How is the slash drawn?
+
+As an SVG shape, not a text character. The glyph before each title is a slanted parallelogram filled with a gradient in the `accent` color, sized to the title. During a wipe, the same slash stretches to the full frame height and sweeps across, and the region behind it shows the next section.
+
+## Related effects
+
+- [Scan Reveal](/docs/typography/scan-reveal): a single section heading revealed by a horizontal scan line.
+- [Index List](/docs/typography/index-list): section titles as a list that highlights row by row.
+- [Split Word](/docs/typography/split-word): a giant word splits open to reveal a second word.

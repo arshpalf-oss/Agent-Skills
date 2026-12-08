@@ -1,0 +1,168 @@
+---
+title: Block Swap
+description: "Block swap text rewrite for Remotion: solid blocks wipe over each word and morph into the next line, rewriting one statement into another and ending on a highlighted pill word."
+component: block-swap
+vibe: clean
+length: 120
+useWhen:
+  - "A beat that rewrites one statement into another, such as a problem line replaced by the answer."
+  - "A two-step message where the final line needs one word called out on a gradient pill."
+avoidWhen:
+  - "You only have a single line to reveal - use `mask-reveal-up`."
+  - "You want the old text struck out and replaced in place - use `strikethrough-replace`."
+  - "You need a soft crossfade between lines rather than a block wipe - use `per-word-crossfade`."
+askedAs:
+  - "solid block wipes line replaced"
+  - "problem line replaced by answer"
+  - "I want a coloured block to cover each line and the next line to take its place"
+  - "rewrite a statement into a better one with a pill highlight at end"
+  - "two step message from problem to solution text"
+  - "block slides across the text and new text appears with a highlighted word"
+  - "solid block wipes over each line and replaces it with new text"
+  - "rewrite one statement into another ending on a highlighted pill"
+---
+
+In Remotion, Block Swap rewrites one statement into another: a solid block wipes over each word, morphs into the shape of the next line's words and uncovers the new text, finishing with one highlighted word on a gradient pill. Use it for a beat where a problem line is replaced by the answer.
+
+<ComponentPreview name="block-swap" />
+
+<InstallBlock name="block-swap" />
+
+## How to build this in Remotion
+
+You don't need to build this from clip-path wipes and `measureText`. Install the component and pass your lines:
+
+```bash
+npx shadcn@latest add @remocn/block-swap
+```
+
+Words are measured on a canvas before the first frame (held with `delayRender`), then each block covers, morphs and wipes with `interpolate()` on `Easing.bezier` curves; colors cross with `interpolateColors()`. The swaps are scheduled per line in `timeline.ts`.
+
+## Good to know
+
+- Length: 120 frames of motion at 30 fps (240 at 60 fps) with the default props; the demo plays 150 frames, which adds a hold. The length grows with the number of lines and words and with `hold`, the frames between swaps. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Space Grotesk itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- `highlight` must match a whole word of the last line. The match ignores case and trailing punctuation; if nothing matches, there is no pill.
+- The pill gradient runs from `accent` (default `#3B5BFD`) through `#2F7BFF` to `#FF7A3D`. Only `accent` is a prop; the other stops are constants in the copied file.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { BlockSwap } from "@/components/remocn/block-swap";
+
+const BlockSwapScene = () => (
+  <BlockSwap
+    lines={["Pick the beats you need.", "Render the launch."]}
+    highlight="launch"
+    accent="#3B5BFD"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="BlockSwap"
+    component={BlockSwapScene}
+    durationInFrames={300}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Each word of the first line is covered by a block that morphs into the next line, then uncovers the new words. The last line keeps `highlight` on a gradient pill. Pass `lines` as an array of sentences and `highlight` as the word to call out; it ships light and dark through `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "lines",
+      type: "string[]",
+      default: "DEFAULT_LINES",
+      description: "Sentences shown in order; each one overwrites the previous",
+    },
+    {
+      name: "highlight",
+      type: "string",
+      default: "\"launch\"",
+      description: "Word in the last line that lands on the gradient pill",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color (any valid CSS color)",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text and block color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Overrides the theme's stage color",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Space Grotesk\"",
+      description: "Typeface for the copy. Space Grotesk loads by default; load any other face in your project first.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "14",
+      description: "Frames each line holds before the blocks cover it.",
+    },
+    {
+      name: "radius",
+      type: "number",
+      default: "0.2",
+      description: "Corner radius of the blocks, in em of the line size.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark palettes",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How can I rewrite one statement into another in Remotion by wiping a solid block over each line?
+
+Install Block Swap with `npx shadcn@latest add @remocn/block-swap`, pass `lines` as an array of sentences and `highlight` as the word on the last line to put on the pill.
+
+### Does highlight need to match exactly?
+
+It must be a whole word of the last line; case and trailing punctuation are ignored.
+
+## Related effects
+
+- [Mask Reveal Up](/docs/typography/mask-reveal-up): a single line revealed from a mask.
+- [Rewrite Bars](/docs/typography/rewrite-bars): bars sweep across a headline and rewrite it.
+- [Strikethrough Replace](/docs/typography/strikethrough-replace): a line struck through and replaced.
+- [Select Replace](/docs/typography/select-replace): an editor-style selection replaced with new words.

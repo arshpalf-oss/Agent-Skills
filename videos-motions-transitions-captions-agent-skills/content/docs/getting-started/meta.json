@@ -1,0 +1,13 @@
+{
+  "title": "Getting Started",
+  "defaultOpen": true,
+  "pages": [
+    "introduction",
+    "installation",
+    "agent-skill",
+    "plugin",
+    "mcp-server",
+    "webmcp"
+  ],
+  "icon": "Rocket01Icon"
+}

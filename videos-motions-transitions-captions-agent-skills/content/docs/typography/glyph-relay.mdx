@@ -1,0 +1,183 @@
+---
+title: Glyph Relay
+description: "Setup-and-twist text for Remotion: a phrase like Building a product hands off between lines until a giant question mark resolves into Launching it?"
+component: glyph-relay
+vibe: premium
+length: 114
+useWhen:
+  - "A setup-and-twist story beat where a phrase hands off between lines and ends on a giant question mark."
+  - "A rhetorical question that resolves into the product pitch."
+avoidWhen:
+  - "You only need a simple question and answer swap — use `hook-uncurl`."
+  - "You want a straight sequence of lines — use `slide-doors`."
+askedAs:
+  - "question mark twist line"
+  - "I want a phrase handing off between lines ending on a giant question mark"
+  - "setup and twist story like building a product then launching it"
+  - "rhetorical question reveal that resolves into the answer"
+  - "text handoff giant question mark"
+  - "building vs launching twist"
+  - "phrase hands off between lines until a giant question mark resolves the twist"
+  - "building a product then launching it question twist"
+---
+
+In Remotion, Glyph Relay hands a phrase such as "Building a product" off between lines, piece by piece, until a giant question mark resolves into the twist, "Launching it?". Use it for a setup-and-twist story beat or a rhetorical question that turns into the pitch.
+
+<ComponentPreview name="glyph-relay" />
+
+<InstallBlock name="glyph-relay" />
+
+## How to build this in Remotion
+
+You don't need a `TransitionSeries` of three slides. Install the component and write the three lines:
+
+```bash
+npx shadcn@latest add @remocn/glyph-relay
+```
+
+It is one scene: the hand-offs, the question mark's growth and its drop run on `spring()` and `interpolate()` with timings from `timeline.ts`, and colors change with `interpolateColors()`. The ground is a live gradients.sh shader (`GshGround`), installed with the component as `@remocn/gsh`. It doesn't need `fitText()` or `measureText()` from `@remotion/layout-utils`.
+
+## Good to know
+
+- Length: 114 frames of motion at 30 fps (228 at 60 fps) with the default props. The demo plays 146 frames, which adds a hold: frames past the end of the motion hold the final frame. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `gsh`, `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Fonts: loads Onest and Instrument Serif italic itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- The story has three parts: `line1` and `line2` are each a pair of text parts (defaults `["Building a", "product"]` and `["is", "easy."]`), and `line3` is the twist. The middle line is part of the hand-off, so write one for your story.
+- Pass `background` (a color or `"transparent"`) to replace the shader ground with a solid fill.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { GlyphRelay } from "@/components/remocn/glyph-relay";
+
+const GlyphRelayScene = () => (
+  <GlyphRelay line1={["Building a", "product"]} line2={["is", "easy."]} line3="Launching it?" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="GlyphRelay"
+    component={GlyphRelayScene}
+    durationInFrames={292}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A phrase is handed off glyph by glyph between lines until a giant question mark resolves into the final line. Pass `line1`, `line2` (each a pair of text parts) and `line3`; it ships light and dark, over a gradient ground you can change with `ground`.
+
+The ground is a live gradients.sh shader (`GshGround`), installed with the component as `@remocn/gsh`. Pick another look with the `ground` preset prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Colour scheme; ships light and dark.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent colour (any CSS colour).",
+    },
+    {
+      name: "line1",
+      type: "[string, string]",
+      default: "[\"Building a\", \"product\"]",
+      description: "First line as a pair of text parts.",
+    },
+    {
+      name: "line2",
+      type: "[string, string]",
+      default: "[\"is\", \"easy.\"]",
+      description: "Second line as a pair of text parts.",
+    },
+    {
+      name: "line3",
+      type: "string",
+      default: "\"Launching it?\"",
+      description: "Final line the question mark resolves into.",
+    },
+    {
+      name: "push",
+      type: "number",
+      default: "0.045",
+      description: "How far the scene pushes in over its length, as a share of its size.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of the gradient ground; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Onest\"",
+      description: "Typeface for the copy. Onest loads by default; load any other face in your project first.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "ground",
+      type: "GshPresetId",
+      description: "Gradient preset used for the backdrop.",
+    },
+    {
+      name: "groundParams",
+      type: "Partial<GradientParams>",
+      description: "Overrides for the gradient preset parameters.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I animate a phrase handing off between lines until a giant question mark resolves into the twist?
+
+Install Glyph Relay with `npx shadcn@latest add @remocn/glyph-relay` and pass `line1`, `line2` and `line3`, for example "Building a product", "is easy." and "Launching it?".
+
+### Can I drop the shader background?
+
+Yes. Pass `background` with a solid color, or `"transparent"` to composite it over your own layer.
+
+### How long should it run?
+
+At least 114 frames at 30 fps (228 at 60 fps). The demo uses 146 for a hold on the last line.
+
+## Related effects
+
+- [Hook Uncurl](/docs/typography/hook-uncurl): a simple question-and-answer swap in stacked caps.
+- [Slide Doors](/docs/typography/slide-doors): a straight sequence of three lines.
+- [Answer First](/docs/typography/answer-first): the answer lands before the question.

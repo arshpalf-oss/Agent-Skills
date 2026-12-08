@@ -1,0 +1,200 @@
+---
+title: Stretch In
+description: "Bold title entrance for Remotion: letters rush in from outside the frame with a horizontal smear, crossbars stretch long while vertical stems keep their width, then snap crisp."
+component: stretch-in
+vibe: playful
+length: 48
+useWhen:
+  - "A heavy display word needs a fast, physical entrance where the letterforms visibly deform — bars stretch long while stems keep their exact width."
+  - "You want per-letter rhythm: each letter enters on its own beat and snaps to rest crisp (tune `entryStagger` and `travelFrames`)."
+  - "Any text and any font should work — glyph contours are extracted from a real font file at runtime via `opentype.js`."
+avoidWhen:
+  - "The type is small or body-size — the smear reads at display sizes; use `per-character-rise` for smaller text."
+  - "You can't ship or reach a font file URL — the deformation needs real glyph outlines; use `short-slide-right` for a plain slide-in."
+  - "The look should be soft or blurred rather than elastic — use `soft-blur-in`."
+askedAs:
+  - "letters smear in horizontally"
+  - "letters rush in from off frame with horizontal smear"
+  - "I want letters flying in from off screen and stretching sideways as they travel"
+  - "fast physical entrance for a heavy display word"
+  - "letterforms deform with speed like rubber before locking"
+  - "viewer feels velocity from stretched type slamming in"
+  - "crossbars stretch but vertical stems stay the same width"
+  - "glyph outline smear deformation, not a scale, for a display word"
+---
+
+To make the letters of a bold title rush in from outside the frame with a horizontal smear, where crossbars stretch but vertical stems stay the same width, use Stretch In. It flies a heavy display word in from the right letter by letter, deforms the real glyph outlines on the way and snaps each letter back crisp. It is not a `scaleX` or motion blur, so stems never get fatter.
+
+<ComponentPreview name="stretch-in" />
+
+<InstallBlock name="stretch-in" />
+
+## How to build this in Remotion
+
+You don't have to write the `opentype.js` glyph parsing and per-vertex deformation yourself. Install the component and pass the word:
+
+```bash
+npx shadcn@latest add @remocn/stretch-in
+```
+
+It fetches the font file at `fontUrl` under `delayRender`, parses the outlines with `opentype.js` and draws each letter as an SVG `<path>`. Every point of a letter travels from off-canvas to rest with `interpolate()` on an ease-out bezier, but each point starts later in proportion to its distance from the letter's leading edge, up to `vertexLagFrames`. Horizontal strokes, whose points are spread along x, get pulled long; vertical stems, whose points share an x, move together and keep their width. Letters enter `entryStagger` frames apart, each over `travelFrames`.
+
+## Good to know
+
+- Length: 48 frames of motion at 30 fps (96 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `opentype.js` from npm, plus the remocn helpers `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- The letters are drawn from the font's outlines with `opentype.js`, loaded from `fontUrl` (Anton from Google Fonts' CDN by default). For offline or locked-down renders, put the `.ttf` in `public/` and pass `fontUrl={staticFile("Anton.ttf")}`.
+- The word enters from the right.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { StretchIn } from "@/components/remocn/stretch-in";
+
+const StretchInScene = () => <StretchIn text="REMOCN" />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="StretchIn"
+    component={StretchInScene}
+    durationInFrames={120}
+    fps={60}
+    width={1920}
+    height={1080}
+  />
+);
+```
+
+The letters are geometry, not text: glyph contours are parsed out of the font
+file (`opentype.js`), so the animation can reach inside the letterforms. Each
+vertex starts its travel late in proportion to how far it sits from the
+letter's leading edge — the leading edge lands first, the trailing edge catches
+up, and the letter smears without its stems changing width. Counters (the holes
+in P, O, R) go through the same deformation, so they never detach.
+
+`fontUrl` defaults to Anton served from Google Fonts' static CDN, so it works
+out of the box; point it at any `.ttf`/`.otf` URL to change the face. The
+render is held until the font file has loaded.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "text",
+      type: "string",
+      default: "\"REMOCN\"",
+      description: "The text to fly in — short display words read best",
+    },
+    {
+      name: "fontUrl",
+      type: "string",
+      default: "Anton (gstatic ttf)",
+      description: "URL of a .ttf/.otf font file the glyph outlines are parsed from",
+    },
+    {
+      name: "fontSize",
+      type: "number",
+      default: "510",
+      description: "Font size in comp pixels",
+    },
+    {
+      name: "letterSpacing",
+      type: "number",
+      default: "0",
+      description: "Extra spacing between letters in comp pixels",
+    },
+    {
+      name: "fill",
+      type: "string",
+      default: "\"#ffffff\"",
+      description: "Fill of the letterforms",
+    },
+    {
+      name: "strokeWidth / stroke",
+      type: "number / string",
+      default: "0 / \"#ffffff\"",
+      description: "Set `fill` to \"none\" and `strokeWidth` to 2 for the wireframe authoring view",
+    },
+    {
+      name: "width / height",
+      type: "number",
+      default: "1920 / 1080",
+      description: "Coordinate space of the composition. The word centers horizontally",
+    },
+    {
+      name: "baselineY",
+      type: "number",
+      default: "vertically centered",
+      description: "Baseline of the word in comp pixels",
+    },
+    {
+      name: "entryStart",
+      type: "number",
+      default: "0",
+      description: "Frame the first letter starts its travel",
+    },
+    {
+      name: "entryStagger",
+      type: "number",
+      default: "3",
+      description: "Frames between consecutive letters' entries",
+    },
+    {
+      name: "travelFrames",
+      type: "number",
+      default: "33",
+      description: "Frames one letter takes from off-canvas to rest",
+    },
+    {
+      name: "travelDistance",
+      type: "number",
+      default: "1500",
+      description: "How far off-canvas right the letters start, in comp pixels",
+    },
+    {
+      name: "vertexLagFrames",
+      type: "number",
+      default: "3.5",
+      description: "Frames the trailing edge lags the leading edge. This is the smear",
+    },
+    {
+      name: "curveSteps",
+      type: "number",
+      default: "8",
+      description: "Line segments each glyph curve is sampled into — every vertex must take part in the deformation",
+    },
+    {
+      name: "className",
+      type: "string",
+      description: "Optional className passed to the wrapper",
+    },
+  ]}
+/>
+
+Inspired by [Stretched Type In After Effects](https://www.youtube.com/watch?v=H_z6XJ-b9bE) by Ben Marriott.
+
+## Common questions
+
+### How do I make letters rush in from off screen with a horizontal smear in Remotion?
+
+Install Stretch In with `npx shadcn@latest add @remocn/stretch-in` and render `<StretchIn text="REMOCN" />`. The smear comes from the outlines themselves, so it works with any `.ttf` or `.otf` you point `fontUrl` at.
+
+### Why do the vertical stems keep their width?
+
+The deformation delays each outline point by its horizontal position inside the letter. Points on a vertical stem share the same position, so they move as one; crossbars and bowls are spread out, so they stretch.
+
+### Can the smear be longer or shorter?
+
+Yes. `vertexLagFrames` is the lag between the leading and trailing edge, 3.5 frames by default. Raise it for a longer smear, lower it for a tighter one. `travelDistance` sets how far right of the frame the letters start.
+
+### Does it work for small text?
+
+It reads at display sizes. For body-size text use [Per-Character Rise](/docs/typography/per-character-rise).
+
+## Related effects
+
+- [Short Slide Right](/docs/typography/short-slide-right): a plain slide-in when you can't load a font file.
+- [Italic Speed](/docs/typography/italic-speed): a slanted caps word rides in on speed lines.
+- [Kinetic Warp](/docs/typography/kinetic-warp): a heavy word bends and snaps through a mesh warp.
+- [Full Bleed Type](/docs/typography/full-bleed-type): huge condensed words slam in one at a time.

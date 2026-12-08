@@ -1,0 +1,192 @@
+---
+title: Intelligence Glow
+description: "AI prompt scene for Remotion: a question rises under a breathing edge glow, the glow collapses into a line, and a serif-led answer resolves word by word."
+component: intelligence-glow
+vibe: premium
+length: 148
+useWhen:
+  - "An AI feature beat that shows a prompt and its one-line answer, like a generated result."
+  - "A reveal where the answer should feel produced on demand, with the light settling under it."
+avoidWhen:
+  - "You want the answer typed out with a visible cursor and no glow — use `typewriter`."
+  - "The question and answer are plain type with no light effects — use `answer-first`."
+  - "You only need a soft blurred word reveal — use `soft-blur-in`."
+askedAs:
+  - "AI prompt and answer"
+  - "I want a question under a breathing glow then a serif answer"
+  - "AI feature beat showing a generated result"
+  - "glowing edge light then answer resolves like Apple Intelligence"
+  - "ai glow text"
+  - "prompt response reveal"
+  - "AI style prompt with breathing edge glow and a resolving answer"
+  - "question under a glowing border, then a serif answer appears"
+---
+
+In Remotion, Intelligence Glow builds an AI-style prompt scene: a question rises in under a breathing edge glow, the glow collapses into a line, and an answer led by a serif italic word resolves word by word. Use it for an AI feature beat that shows a prompt and its one-line result.
+
+<ComponentPreview name="intelligence-glow" />
+
+<InstallBlock name="intelligence-glow" />
+
+## How to build this in Remotion
+
+You don't need `@remotion/noise`, a typewriter helper or your own font loading. Install the component and pass the question and answer:
+
+```bash
+npx shadcn@latest add @remocn/intelligence-glow
+```
+
+The intro, the thinking glow, the squeeze into a line and the answer words are elements in `timeline.ts`; everything moves with `interpolate()` over `Easing` curves, and the glow is CSS radial gradients drifting across the frame.
+
+## Good to know
+
+- Length: 148 frames of motion at 30 fps (296 at 60 fps) with the default props; the demo plays 180 frames, which adds a hold. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Fonts: loads Instrument Sans for the copy, Instrument Serif italic for the answer's lead word, and Manrope itself, through `@remotion/google-fonts`. `fontFamily` changes the question and answer; the serif lead face is not a prop, so change it in the copied file.
+- Glow colors come from the theme (dark `#FFF4EC`, `#FFB36B`, `#E2457A`; light `#FFC83D`, `#FF8A3D`, `#FF3D9A`, `#7A5CFF`); `intensity` scales the glow.
+- `background="transparent"` drops the stage fill, and the glow still draws on top, so it can sit over other footage.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { IntelligenceGlow } from "@/components/remocn/intelligence-glow";
+
+const IntelligenceGlowScene = () => (
+  <IntelligenceGlow
+    question="Cut a teaser for Friday?"
+    answerLead="Done."
+    answer="9 shots, timed to the beat."
+    showLogo={false}
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="IntelligenceGlow"
+    component={IntelligenceGlowScene}
+    durationInFrames={360}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The question rises in word by word while a colored light breathes around the frame edge, shimmers through the words as it thinks, then collapses into a thin rule. The `answerLead` word resolves in serif italic, followed by the rest of the `answer`, and the logo fades in last. It ships light and dark; `accent` tints the glow on dark only.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "question",
+      type: "string",
+      default: "\"Make a launch film for Friday?\"",
+      description: "Asked while the edge glow breathes.",
+    },
+    {
+      name: "answerLead",
+      type: "string",
+      default: "\"Done.\"",
+      description: "First word of the answer, set in a serif italic.",
+    },
+    {
+      name: "answer",
+      type: "string",
+      default: "\"14 shots, cut to the beat.\"",
+      description: "Rest of the answer, resolves word by word after the lead.",
+    },
+    {
+      name: "showLogo",
+      type: "boolean",
+      default: "true",
+      description: "Show the Remocn logo under the answer on the poster frame.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "4",
+      description: "Frames between answer words as they resolve.",
+    },
+    {
+      name: "intensity",
+      type: "number",
+      default: "1",
+      description: "Strength of the edge glow; 1 is the default light.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Replaces one glow color in the dark theme; unused in light.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Instrument Sans\"",
+      description: "Typeface for the question and answer. Instrument Sans loads itself; load any other face in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark palette.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make an AI prompt scene in Remotion with a glowing edge and a resolving answer?
+
+Install Intelligence Glow with `npx shadcn@latest add @remocn/intelligence-glow` and pass `question`, `answerLead` and `answer`.
+
+### Can I change the serif face of the answer's first word?
+
+Not through a prop: it is Instrument Serif italic. Swap the font in the copied file.
+
+## Related effects
+
+- [Typewriter](/docs/typography/typewriter): the answer typed out with a cursor and no glow.
+- [Answer First](/docs/typography/answer-first): the answer lands before the question.
+- [Soft Blur In](/docs/typography/soft-blur-in): a calm letter-by-letter blur entrance.
+- [Prompt Restyle](/docs/typography/prompt-restyle): typed instructions restyle a headline.

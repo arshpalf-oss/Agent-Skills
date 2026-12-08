@@ -1,0 +1,162 @@
+---
+title: Scan Reveal
+description: "A horizontal scan line moves down a section heading and reveals it over an underline, then rises and parks while a small subtitle fades in below."
+component: scan-reveal
+vibe: premium
+length: 107
+useWhen:
+  - "A section title where a scan line sweeps down and reveals the headline over an underline."
+  - "A short opener with a headline and one-line subtitle, in a precise, technical tone."
+avoidWhen:
+  - "You need several headlines in sequence — use `rewrite-bars`."
+  - "You want a soft blurred entrance instead of a scan — use `focus-blur-resolve`."
+askedAs:
+  - "scan line reveals title"
+  - "headline over underline subtitle"
+  - "I want a thin bar sweeping down to uncover a section title"
+  - "section opener with a scanner effect and small subtitle below"
+  - "tech feel title reveal using a laser line"
+  - "viewer sees a new chapter begin as a scanner exposes the heading"
+  - "heading revealed by a horizontal scan line moving down"
+  - "section title uncovered by a scanner bar with an underline and subtitle"
+---
+
+In Remotion, Scan Reveal uncovers a section heading with a horizontal scan line moving down, over an underline, then parks the line while a small subtitle fades in below. Use it for a chapter or section title with a precise, technical tone.
+
+<ComponentPreview name="scan-reveal" />
+
+<InstallBlock name="scan-reveal" />
+
+## How to reveal a heading with a horizontal scan line in Remotion
+
+A section title revealed by a scan line sweeping down, with an underline and a little subtitle, is one component. You don't need to animate a `clipPath` with `interpolate()` yourself. Install it and pass the two lines:
+
+```bash
+npx shadcn@latest add @remocn/scan-reveal
+```
+
+- Guide marks appear first, then the scan line travels down over `scan` frames (56 by default) and reveals the `title` above it. After the sweep it moves back up and parks while the `subtitle` fades in beneath the underline.
+- The underline is the scan line itself: once the sweep is done it parks under the headline and stretches across the frame into a thin rule. Its color is `accent` (`#3B5BFD` by default); there is no separate underline width or style prop, so edit the copied file for that.
+- Before the line passes, the headline is a halftone dot pattern in `ink`; above the line it develops into a solid fill with a soft silk gradient (peach to violet on dark, blue to violet on light) that drifts slightly during the hold.
+- Final frame: the gradient headline, the accent rule under it, and the subtitle in a muted gray below; the guides have faded out.
+- `guides` toggles the baseline guides and dot grid, `grain` the film grain.
+- Each phase is an element in `timeline.ts`, so the `timing` prop can move or stretch it by id.
+
+For several headlines in a row use [Rewrite Bars](/docs/typography/rewrite-bars); for a soft blurred entrance use [Focus Blur Resolve](/docs/typography/focus-blur-resolve).
+
+## Good to know
+
+- Length: 107 frames of motion at 30 fps (214 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition with a hold, so its `durationInFrames` is longer than twice the motion. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `frame-rate`, `timeline`. The shadcn CLI copies the source into your project; nothing else is needed at runtime.
+- Font: loads Space Grotesk itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { ScanReveal } from "@/components/remocn/scan-reveal";
+
+const ScanRevealScene = () => (
+  <ScanReveal title="Built frame by frame" subtitle="Launch films from components you own." />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="ScanReveal"
+    component={ScanRevealScene}
+    durationInFrames={284}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Guide marks appear, a scan line travels down to reveal the headline, then it moves up and parks while the subtitle fades in beneath. Pass `title` and `subtitle`; it ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "title",
+      type: "string",
+      default: "\"Built frame by frame\"",
+      description: "The headline revealed by the scan.",
+    },
+    {
+      name: "subtitle",
+      type: "string",
+      default: "\"Launch films from components you own.\"",
+      description: "One-line subtitle under the headline.",
+    },
+    {
+      name: "scan",
+      type: "number",
+      default: "56",
+      description: "Frames the scan line takes to sweep down the title.",
+    },
+    {
+      name: "guides",
+      type: "boolean",
+      default: "true",
+      description: "Baseline guides and dot grid behind the type.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent colour (any CSS colour).",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Color of the halftone title before it develops; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Space Grotesk\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Colour scheme; ships light and dark.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier; above 1 plays faster.",
+    },
+    {
+      name: "timing",
+      type: "Timing<`guide:${number}` | \"line\" | \"down\" | \"up\" | \"park\">",
+      description: "Moves, trims or stretches each guide, the line drawing in, the sweep down, the rise back up and the park into the underline, in 30 fps frames.",
+    },
+  ]}
+/>

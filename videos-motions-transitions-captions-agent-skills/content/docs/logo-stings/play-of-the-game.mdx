@@ -1,0 +1,148 @@
+---
+title: Play of the Game
+description: "A banner slices in, the logo slams in as the player, then a stat plate flashes with a gradient highlight."
+component: play-of-the-game
+vibe: playful
+length: 58
+useWhen:
+  - "A playful recap or hero-stat beat for a solo-builder launch, like shipped in 6 hours."
+  - "A gaming-flavoured social clip that celebrates a milestone."
+  - "A credit for a person or product with one number worth bragging about."
+avoidWhen:
+  - "You need a calm, premium brand reveal — use `introducing`."
+  - "A single large numeral should be the hero — use `sequel-numeral`."
+  - "You want fast rhythmic word cuts instead of a banner — use `blink-cut`."
+askedAs:
+  - "overwatch style highlight"
+  - "gaming recap logo and stat plate"
+  - "I want a game highlight banner slicing in with our logo as the player"
+  - "playful solo-builder beat like shipped in 6 hours with a flashing stat card"
+  - "funny hero-stat moment in a launch video with esports energy"
+  - "video game replay title card"
+---
+
+<ComponentPreview name="play-of-the-game" />
+
+<InstallBlock name="play-of-the-game" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { PlayOfTheGame } from "@/components/remocn/play-of-the-game";
+
+const PlayOfTheGameScene = () => (
+  <PlayOfTheGame
+    title="Play of the game"
+    role="Solo builder"
+    stat="Shipped in 6 hours"
+    highlight="6 hours"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="PlayOfTheGame"
+    component={PlayOfTheGameScene}
+    durationInFrames={200}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A banner with `title` slices in over the Remocn logo, which slams in as the player with a `role` label beneath. Then `stat` flashes on its own plate with `highlight` filled in the accent gradient and a final sweep. The player is always the Remocn logo. Ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "title",
+      type: "string",
+      default: "\"Play of the game\"",
+      description: "Banner call that slices in first.",
+    },
+    {
+      name: "role",
+      type: "string",
+      default: "\"Solo builder\"",
+      description: "Small role label under the player.",
+    },
+    {
+      name: "stat",
+      type: "string",
+      default: "\"Shipped in 6 hours\"",
+      description: "Highlight stat flashed on its own plate.",
+    },
+    {
+      name: "highlight",
+      type: "string",
+      default: "\"6 hours\"",
+      description: "Part of the stat filled with the gradient; must appear in stat.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Colour of the role tick and gradient.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Saira\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "impact",
+      type: "number",
+      default: "14",
+      description: "Camera shake on impact, in pixels at 720p; 0 turns it off.",
+    },
+    {
+      name: "badge",
+      type: "boolean",
+      default: "true",
+      description: "Shows the hexagon role badge next to the player.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Dark or light palette and ground.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline; 1 is normal speed.",
+    },
+  ]}
+/>

@@ -1,0 +1,55 @@
+---
+title: Introduction
+description: Pixel-level treatments you hold over a whole scene, built on the experimental html-in-canvas browser API
+---
+
+<FiltersHero filterLabel="<VhsFilter>" tags={["Sustained, no progress"]} />
+
+<HowItWorks
+  steps={[
+    {
+      title: "Wrap the scene",
+      body: "Put your scene inside the filter. No progress to drive, no second scene, no state to pass.",
+    },
+    {
+      title: "It holds, never drifts",
+      body: "Motion inside is a pure function of the frame. Frame 600 looks like frame 60, detail elsewhere.",
+    },
+    {
+      title: "Nest to stack looks",
+      body: "The innermost filter runs first. Keep the one that bends geometry outermost.",
+    },
+  ]}
+>
+
+## How it works
+
+A filter wraps a scene and re-reads its pixels every frame. Put your scene inside one and it comes out as tape footage, as a CRT display, as halftone print, for as long as the scene runs.
+
+</HowItWorks>
+
+<InstallBlock name="vhs-filter" />
+
+```tsx title="scene.tsx"
+import { VhsFilter } from "@/components/remocn/vhs-filter";
+
+export const Scene = () => (
+  <VhsFilter>
+    <YourScene />
+  </VhsFilter>
+);
+```
+
+<Note title="Filters are not transitions">
+A transition covers a cut: it has a progress, runs between two scenes and is over in a dozen frames. A filter has no progress and no second scene. It is a look, and it lasts exactly as long as the scene it wraps, which is what `length: sustained` means in the docs metadata. Reach for a filter when the effect is the scene's material.
+</Note>
+
+<CanvasFilterNote />
+
+<LibraryGallery kind="filter">
+
+## All filters
+
+Every tile is the same frame, run through a different filter.
+
+</LibraryGallery>

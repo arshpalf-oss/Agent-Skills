@@ -1,0 +1,158 @@
+---
+title: Word Gap Media
+description: "A video tile slots into the gap between \"Launch all\" and \"of this\""
+component: word-gap-media
+vibe: premium
+length: 142
+useWhen:
+  - "A beat where media tiles slot into a gap inside a sentence, such as showing the screens behind the claim."
+  - "A product showcase that cycles three or four images with captions inside the headline."
+avoidWhen:
+  - "You only need a headline with no imagery — use `staggered-fade-up`."
+  - "You want one giant word with the camera pulling back — use `word-pullback`."
+askedAs:
+  - "video inside a sentence"
+  - "footage placed between words"
+  - "I want a clip sitting in the gap of a headline like a word replaced by a picture"
+  - "text with a moving image tile slotted into the line"
+  - "hero statement where visuals become part of the sentence"
+  - "show product footage embedded mid-phrase in a bold tagline"
+  - "media tile slides into a gap in the middle of a sentence"
+  - "image card inside a headline between two words"
+---
+
+In Remotion, Word Gap Media opens a gap in the middle of a headline, for example between Launch all and of this, and slides a media tile into it that cycles through images with captions. Use it to show the screens behind a claim inside the sentence.
+
+<ComponentPreview name="word-gap-media" />
+
+<InstallBlock name="word-gap-media" />
+
+## Good to know
+
+- Length: 142 frames of motion at 30 fps (284 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `gsh`, `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Instrument Sans itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- The tile cycles still images from `images`; it does not play video. Set `background` to a solid color to drop the shader ground.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { WordGapMedia } from "@/components/remocn/word-gap-media";
+
+const WordGapMediaScene = () => (
+  <WordGapMedia before="Launch all" after="of this" images={["/shots/hero.jpg", "/shots/gallery.jpg"]} aspects={[0.8, 1.36]} captions={["Hero", "Gallery"]} />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="WordGapMedia"
+    component={WordGapMediaScene}
+    durationInFrames={336}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A sentence is split around a gap and a media tile opens inside it, cycling through your images with progress bars and captions. By default it uses `staticFile` images that only exist in the Remocn repo, so pass your own `images` (public paths or full URLs). It ships light and dark.
+
+The ground is a live gradients.sh shader (`GshGround`), installed with the component as `@remocn/gsh`. Pick another look with the `ground` preset prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "before",
+      type: "string",
+      default: "\"Launch all\"",
+      description: "Text before the gap.",
+    },
+    {
+      name: "after",
+      type: "string",
+      default: "\"of this\"",
+      description: "Text after the gap.",
+    },
+    {
+      name: "images",
+      type: "string[]",
+      default: "DEFAULT_IMAGES",
+      description: "Image paths or URLs cycled through the tile.",
+    },
+    {
+      name: "aspects",
+      type: "number[]",
+      default: "DEFAULT_ASPECTS",
+      description: "Aspect ratio (width over height) for each image.",
+    },
+    {
+      name: "captions",
+      type: "string[]",
+      default: "DEFAULT_CAPTIONS",
+      description: "Label shown for each image.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "3",
+      description: "Frames between words as each side builds.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Accent colour (any CSS colour).",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text colour (any CSS colour).",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of the gradient ground; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Instrument Sans\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Colour scheme; ships light and dark.",
+    },
+    {
+      name: "ground",
+      type: "GshPresetId",
+      description: "Gradient preset used for the backdrop.",
+    },
+    {
+      name: "groundParams",
+      type: "Partial<GradientParams>",
+      description: "Overrides for the gradient preset parameters.",
+    },
+  ]}
+/>

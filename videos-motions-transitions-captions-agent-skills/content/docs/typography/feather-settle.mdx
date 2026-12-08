@@ -1,0 +1,178 @@
+---
+title: Feather Settle
+description: "Floating feather text for Remotion: words drift down, sway side to side and settle into a sentence with one phrase highlighted, for a calm sign-off or soft landing."
+component: feather-settle
+vibe: clean
+length: 111
+useWhen:
+  - "A calm, reassuring closing line such as a soft landing or a gentle sign-off."
+  - "A beat where words should arrive slowly and organically rather than snap in."
+avoidWhen:
+  - "You need a fast, energetic entrance - use `rush-type`."
+  - "You want words to drop and bounce rather than float - use `baseline-drop`."
+  - "You want a controlled blur reveal - use `soft-blur-in`."
+askedAs:
+  - "words floating down softly"
+  - "I want words drifting like feathers into a sentence"
+  - "calm reassuring closing line with a gentle landing"
+  - "slow soft sign off that feels light and safe"
+  - "swaying falling words"
+  - "gentle drifting text arrival"
+  - "words float down and sway like feathers, then form a sentence"
+  - "calm sign off where falling words settle and one phrase is highlighted"
+---
+
+In Remotion, Feather Settle makes words drift down and sway like feathers before settling into a sentence, with one phrase highlighted in an accent color. Use it for a calm sign-off, a reassuring closing line or a soft landing at the end of a launch video.
+
+<ComponentPreview name="feather-settle" />
+
+<InstallBlock name="feather-settle" />
+
+## How to build this in Remotion
+
+You don't need `@remotion/noise` or a per-word `spring()` for the drift. Install the component and pass your line:
+
+```bash
+npx shadcn@latest add @remocn/feather-settle
+```
+
+Each word falls on its own schedule from `timeline.ts`: its drop, sway and tilt are `interpolate()` curves with `Easing`, so the motion is exact on every frame. Word widths are measured on a canvas before the first frame, held with `delayRender`, so the settled sentence sits centered without a layout jump.
+
+## Good to know
+
+- Length: 111 frames of motion at 30 fps (222 at 60 fps) with the default props. Each word starts `stagger` frames after the previous one and falls for `fall` frames, so the length is 4 + (words − 1) × `stagger` + `fall`. The demo plays 150 frames. Nothing exits: once settled, the sentence holds until the end of a longer composition. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Lexend itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- Default colors: dark theme `#3A2F25` ground, `#EFE6D8` ink and `#9DBF9E` accent for the highlight; light theme `#EFE6D8`, `#3A2F25` and `#5E8B60`.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { FeatherSettle } from "@/components/remocn/feather-settle";
+
+const FeatherSettleScene = () => (
+  <FeatherSettle text="Your launch, landing softly." highlight="softly" stagger={13} />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="FeatherSettle"
+    component={FeatherSettleScene}
+    durationInFrames={300}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Each word falls from above with a gentle side-to-side sway and tilt, staggered in order, and settles into the sentence; `highlight` is set in the accent. Pass `text`, `stagger`, `fall` and `sway` to tune the drift; it ships light and dark through `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "text",
+      type: "string",
+      default: "\"Your launch, landing softly.\"",
+      description: "Sentence whose words fall in one by one",
+    },
+    {
+      name: "highlight",
+      type: "string",
+      default: "\"softly\"",
+      description: "Word or phrase shown in the accent color",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "13",
+      description: "Frames between words starting to fall",
+    },
+    {
+      name: "fall",
+      type: "number",
+      default: "68",
+      description: "Frames each word takes to fall into place",
+    },
+    {
+      name: "sway",
+      type: "number",
+      default: "1",
+      description: "Side-to-side drift multiplier; 0 falls straight",
+    },
+    {
+      name: "tilt",
+      type: "number",
+      default: "7",
+      description: "Peak rock of a falling word, in degrees.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Accent color (any valid CSS color)",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Overrides the theme's stage color",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Lexend\"",
+      description: "Typeface for the copy. Lexend loads by default; load any other face in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark palettes",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make words drift down like feathers and settle into a sentence in Remotion?
+
+Install Feather Settle with `npx shadcn@latest add @remocn/feather-settle`, pass `text` and the `highlight` phrase. Each word falls with a gentle sway and tilt and lands in place.
+
+### Does the sentence stay on screen after it settles?
+
+Yes. There is no exit, so the settled sentence holds for the rest of the composition.
+
+### Do I need to load a font?
+
+No, it loads Lexend itself. Only a custom `fontFamily` needs loading in your project.
+
+## Related effects
+
+- [Rush Type](/docs/typography/rush-type): a fast, forceful word-by-word entrance.
+- [Baseline Drop](/docs/typography/baseline-drop): words drop and land on a shared baseline instead of floating.
+- [Soft Blur In](/docs/typography/soft-blur-in): a controlled letter-by-letter blur reveal.
+- [Staggered Fade Up](/docs/typography/staggered-fade-up): a neutral word-by-word rise.

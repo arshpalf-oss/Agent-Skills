@@ -1,0 +1,162 @@
+---
+title: Answer First
+description: "Q&A gag for Remotion: the big answer lands first, then slides up as the question that explains it appears below, like A pull request. then Who made this video?"
+component: answer-first
+vibe: playful
+length: 72
+useWhen:
+  - "A Q&A beat where the punchy answer should land before the question that explains it."
+  - "A product claim like a founder's one-line answer to a common question."
+  - "A short hook near the start of a launch video."
+avoidWhen:
+  - "You need a back-and-forth between two speakers — use `overheard`."
+  - "The answer is a sheepish aside rather than a headline — use `coy-denial`."
+  - "You want a series of objections each answered in turn — use `exactly`."
+askedAs:
+  - "answer before question text"
+  - "who made this video a pull request"
+  - "I want a big answer to appear first and then the question that explains it"
+  - "punchy Q and A where the reply lands before the question"
+  - "founder style claim like a pull request made it"
+  - "show the surprising answer then reveal what was asked"
+  - "big answer lands first then the question shows up to explain it"
+  - "answer before the question gag for a launch video hook"
+---
+
+In Remotion, Answer First is a Q&A gag where the big answer, such as "A pull request.", lands first, then slides up and shrinks as the question that explains it, "Who made this video?", shows up below. Use it as a punchy hook near the start of a launch video.
+
+<ComponentPreview name="answer-first" />
+
+<InstallBlock name="answer-first" />
+
+## How to build this in Remotion
+
+You don't need `@remotion/transitions` or `fitText` for this. Install the component and pass the two lines:
+
+```bash
+npx shadcn@latest add @remocn/answer-first
+```
+
+It is one scene: the answer rises word by word and moves up with `interpolate()` on `Easing.bezier` curves, then the question rises in. Text is measured on a canvas before the first frame (held with `delayRender`), so both lines fit the frame width.
+
+## Good to know
+
+- Length: 72 frames of motion at 30 fps (144 at 60 fps) with the default props; the demo plays 120 frames, which adds a hold. If the composition is too short, it shrinks every start and length to fit (down to 55%); a longer one holds the final frame. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Outfit itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- `moveAt` is in 30 fps frames at any composition frame rate, like every frame count in remocn props. It defaults to 34.
+- Default colors, dark theme: blue ground `#2445E5`, white text, pink accent `#FF8FB1`.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { AnswerFirst } from "@/components/remocn/answer-first";
+
+const AnswerFirstScene = () => <AnswerFirst answer="A pull request." question="Who made this video?" />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="AnswerFirst"
+    component={AnswerFirstScene}
+    durationInFrames={240}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A big answer rises word by word first, then slides up and shrinks as the question types in below it, so the reader sees the answer before the question. Pass `answer` and `question`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "answer",
+      type: "string",
+      default: "\"A pull request.\"",
+      description: "The big answer line shown first.",
+    },
+    {
+      name: "question",
+      type: "string",
+      default: "\"Who made this video?\"",
+      description: "The question that types in beneath the answer.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Color of the question text; defaults to the theme accent.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Stage fill color; pass \"transparent\" to overlay your own footage.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Outfit\"",
+      description: "Typeface for the copy. Outfit loads by default; load any other face in your project first.",
+    },
+    {
+      name: "moveAt",
+      type: "number",
+      default: "34",
+      description: "Frame the answer starts shrinking into the corner; the question follows it.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "4",
+      description: "Frames between words of the question.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Color scheme; ships dark and light.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I do a Q&A gag in Remotion where the answer lands first and the question shows up to explain it?
+
+Install Answer First with `npx shadcn@latest add @remocn/answer-first` and pass `answer="A pull request."` and `question="Who made this video?"`.
+
+### Is moveAt counted at the composition fps?
+
+No. It is counted in 30 fps frames, so the move happens at the same moment in seconds at 30 or 60 fps.
+
+## Related effects
+
+- [Overheard](/docs/typography/overheard): a back-and-forth between two speakers.
+- [Coy Denial](/docs/typography/coy-denial): a big line undone by a sheepish aside.
+- [Exactly](/docs/typography/exactly): objections answered one after another.
+- [Double Take](/docs/typography/double-take): a surprising claim that asks for a second look.

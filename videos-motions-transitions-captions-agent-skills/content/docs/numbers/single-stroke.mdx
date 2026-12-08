@@ -1,0 +1,163 @@
+---
+title: Single Stroke
+description: "A giant number such as the date 27 is drawn in one continuous pen stroke on a teal field beside a coral month panel and a demo-day line"
+component: single-stroke
+vibe: playful
+length: 94
+useWhen:
+  - "A date or number reveal where a giant numeral is drawn in a single pen stroke on a teal field beside a coloured panel."
+  - "A demo-day or event announcement with a big day number, a short month panel and a one-line caption."
+  - "A portrait or landscape beat that wants a hand-drawn, poster-like number instead of a counted figure."
+avoidWhen:
+  - "You want a full calendar drawn and the launch day highlighted — use `launch-date`."
+  - "You want the number to count up rather than be drawn — use `compact-stat`."
+  - "You want a sports-broadcast or arcade feel for the figure — use `high-score`."
+askedAs:
+  - "hand drawn giant numeral"
+  - "date on teal panel"
+  - "I want a huge number drawn in one continuous pen line"
+  - "demo day date reveal with a coral month panel"
+  - "a date or number reveal that feels sketched in a single stroke"
+  - "viewer sees a loose hand-lettered 27 next to the event info"
+---
+
+<ComponentPreview name="single-stroke" />
+
+<InstallBlock name="single-stroke" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { SingleStroke } from "@/components/remocn/single-stroke";
+
+const SingleStrokeScene = () => (
+  <SingleStroke
+    value="27"
+    unit="Mar"
+    label="Demo day. Every team shows a film."
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="SingleStroke"
+    component={SingleStrokeScene}
+    durationInFrames={240}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A coloured panel slides in and the number is drawn as one continuous stroke with a bright pen tip. As the stroke finishes, the unit text appears on the panel and the label fades in word by word. Pass `value` as digits only, plus `unit` and `label`. It ships light and dark through the `theme` prop; `accent` recolours the panel in dark and the stroke in light.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "value",
+      type: "string",
+      default: "\"27\"",
+      description: "The number to draw. Digits only; other characters are skipped.",
+    },
+    {
+      name: "unit",
+      type: "string",
+      default: "\"Mar\"",
+      description: "Short word on the panel, such as a month abbreviation.",
+    },
+    {
+      name: "label",
+      type: "string",
+      default: "\"Demo day. Every team shows a film.\"",
+      description: "Caption under the unit; words fade in one by one.",
+    },
+    {
+      name: "drawDuration",
+      type: "number",
+      default: "46",
+      description: "Frames the stroke takes to write the number.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "3",
+      description: "Frames between label words.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Overrides the panel colour in dark, or the stroke colour in light.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Overrides the background colour of the stage.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Archivo\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the number and of the panel copy, each around its own center; the background and panel stay put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier; 1 is the designed pace.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I draw a giant number in a single pen stroke in Remotion?
+
+Install Single Stroke with `npx shadcn@latest add @remocn/single-stroke` and pass the digits as `value`, for example `"27"`. It ships its own single-stroke paths for the digits 0 to 9, joins them into one continuous line and draws it with a bright pen tip, measured with `getLength()` and `getPointAtLength()` from `@remotion/paths`. You don't need to trace a font with Potrace, AutoTrace, Figma or Inkscape.
+
+### Which theme gives the teal field with the coral panel?
+
+`theme="dark"`, the default: a teal field `#0E4D4A`, a coral panel `#FF6B4A` and a yellow stroke `#FFC93C`. `theme="light"` swaps to a cream field `#F4E9D8`, a teal panel and a coral stroke. `accent` recolors the panel in dark and the stroke in light.
+
+### Can the number contain letters or punctuation?
+
+No. Only the digits 0 to 9 are drawn; any other character in `value` is skipped. Put the month or other text in `unit` (shown on the panel) and `label` (the one-line caption).
+
+### Does it work in portrait?
+
+Yes. When the frame is taller than it is wide, the field takes the top of the frame and the panel sits below it. Square frames use the landscape layout.
+
+### How long is it?
+
+The stroke draws from frame 16 to frame 62 at 30 fps (`drawDuration`, default 46), and with the default seven-word label the last word lands at frame 94. The timing is the same at any frame rate, so a 60 fps composition needs at least 188 frames; the rest holds.
+
+## Related effects
+
+- [Launch Date](/docs/numbers/launch-date): a full calendar drawn with the launch day highlighted.
+- [Compact Stat](/docs/numbers/compact-stat): the number counts up instead of being drawn.
+- [High Score](/docs/numbers/high-score): an arcade or broadcast feel for the figure.

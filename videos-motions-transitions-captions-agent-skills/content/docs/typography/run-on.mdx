@@ -1,0 +1,165 @@
+---
+title: Run on
+description: "A breathless run-on sentence types in faster and faster and scrolls away, then a full stop drops in to end it and a short reassuring promise line appears."
+component: run-on
+vibe: clean
+length: 188
+useWhen:
+  - "A pain-point beat that shows a tedious workflow as one exhausting sentence before the fix."
+  - "A before and after moment where the long version should feel endless and the answer one short line."
+avoidWhen:
+  - "The pain is a repeating loop of short steps rather than one sentence — use `loop-break`."
+  - "You want the chore list to be crossed out, not scrolled away — use `filler-cut`."
+  - "You only need the short answer with a highlighted phrase — use `answer-first`."
+askedAs:
+  - "long breathless sentence scrolls"
+  - "exhausting workflow one sentence"
+  - "I want a never-ending run-on line of chores that speeds off then a short promise"
+  - "pain point beat listing tedious steps in one breath"
+  - "before the fix, show how tiring the old process is, then a full stop"
+  - "viewer feels overwhelmed then relieved when a short line drops in"
+  - "accelerating run-on sentence ended by a full stop"
+  - "endless sentence speeds up and scrolls off, then a calm short line"
+---
+
+In Remotion, Run On writes one exhausting run-on sentence that accelerates and scrolls away, then a full stop drops in to end it and a short reassuring line takes its place. Use it for a pain-point beat before the fix.
+
+<ComponentPreview name="run-on" />
+
+<InstallBlock name="run-on" />
+
+## How to animate an accelerating run-on sentence that ends with a full stop in Remotion
+
+A pain-point beat where one long sentence speeds up, scrolls off, and is cut short by a full stop is one component. You don't need to measure the text with `@remotion/layout-utils` or hand-tune `Easing.in` curves for the acceleration. Install it and pass your sentence and the answer:
+
+```bash
+npx shadcn@latest add @remocn/run-on
+```
+
+- The `text` runs in word by word at an accelerating pace and scrolls up as it fills the frame; `joiners` (and, then by default) are dimmed so the sentence reads as one breath.
+- An accent full stop slams in and holds for `hold` frames, the wall of text drains away, and the stop slides down to end the short `promise` line, whose `highlight` phrase lights up.
+- Pass `text` without its final period; the component adds the stop.
+- Word widths are measured on a canvas before the first frame (held with `delayRender`), so nothing reflows while it scrolls.
+
+If the pain is a repeating loop of short steps, use [Loop Break](/docs/typography/loop-break); to cross a chore list out instead, use [Filler Cut](/docs/typography/filler-cut).
+
+## Good to know
+
+- Length: 188 frames of motion at 30 fps (376 at 60 fps) with the default props. A longer `text` takes longer. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition with a hold, so its `durationInFrames` is longer than twice the motion. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project; nothing else is needed at runtime.
+- Font: loads DM Sans itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { RunOn } from "@/components/remocn/run-on";
+
+const RunOnScene = () => (
+  <RunOn
+    text="Open the old project and relink the fonts and nudge every keyframe and render and spot a typo and render it all again"
+    promise="Or change one line."
+    highlight="one line"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="RunOn"
+    component={RunOnScene}
+    durationInFrames={400}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The `text` runs in word by word at an accelerating pace, joiner words like and dimmed, and scrolls up as it fills the frame. A final accent full stop slams in, the wall drains away, and the stop slides down to end the `promise` line, whose `highlight` phrase lights up. Pass a long `text` without its final period, plus `promise` and `highlight`. It ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "text",
+      type: "string",
+      default: "\"Open last year’s project and relink the fonts and nudge every keyframe and render and spot a typo and render it all again\"",
+      description: "Long sentence to run on; its trailing punctuation is removed.",
+    },
+    {
+      name: "promise",
+      type: "string",
+      default: "\"Or change one line.\"",
+      description: "Short line that follows once the long sentence drains away.",
+    },
+    {
+      name: "highlight",
+      type: "string",
+      default: "\"one line\"",
+      description: "Phrase inside promise that turns accent-colored.",
+    },
+    {
+      name: "joiners",
+      type: "string[]",
+      default: "[\"and\", \"then\"]",
+      description: "Words dimmed within the run-on, such as and or then.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "16",
+      description: "Frames the full stop holds before the sentence drains away.",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "500",
+      description: "Weight of the copy.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Color of the full stop and highlight; overrides the theme accent.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"DM Sans\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark palette.",
+    },
+  ]}
+/>

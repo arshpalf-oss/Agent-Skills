@@ -1,0 +1,19 @@
+{
+  "title": "Effects",
+  "defaultOpen": true,
+  "pages": [
+    "index",
+    "keystroke",
+    "cursor-gravity",
+    "radial-burst",
+    "tv-power-off",
+    "confetti",
+    "paper-wobble",
+    "ink-arrow",
+    "scribble-circle",
+    "crumple-toss",
+    "simulated-cursor",
+    "glass-lens"
+  ],
+  "icon": "SparklesIcon"
+}

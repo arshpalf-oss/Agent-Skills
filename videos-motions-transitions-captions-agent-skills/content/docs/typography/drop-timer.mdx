@@ -1,0 +1,191 @@
+---
+title: Drop Timer
+description: "Product drop countdown for Remotion: a clock counts down and smashes into a huge full-bleed gradient LIVE NOW with your logo and URL, for a launch teaser."
+component: drop-timer
+vibe: playful
+length: 111
+useWhen:
+  - "A product drop or launch teaser that counts down and smashes into a huge LIVE NOW payoff."
+  - "A release-day video that ends on a URL and your logo."
+avoidWhen:
+  - "You want an escalating word sequence instead of a clock — use `escalate-cards`."
+  - "You want a rolling number, not a countdown — use `rolling-number`."
+askedAs:
+  - "product drop countdown"
+  - "I want a countdown that ends in a huge live now banner"
+  - "release day teaser smashing into a URL and logo"
+  - "build hype before a launch then reveal it is live"
+  - "countdown to live now"
+  - "launch day timer payoff"
+  - "countdown clock slams into a huge gradient live now"
+---
+
+In Remotion, Drop Timer is a product-drop teaser: a clock counts down, holds on 00:00:00, then slams into a huge full-bleed gradient "LIVE NOW" with your logo and URL. Use it for a launch countdown or a drop announcement in a social or teaser video.
+
+<ComponentPreview name="drop-timer" />
+
+<InstallBlock name="drop-timer" />
+
+## How to build this in Remotion
+
+You don't need `@remotion/motion-blur`, `@remotion/shapes` or `TransitionSeries` for this. Install the component and pass your labels:
+
+```bash
+npx shadcn@latest add @remocn/drop-timer
+```
+
+One scene with a schedule in `timeline.ts`: one tick per counted second, a hold on zero, then the smash, the payoff word, the brand and the URL. Everything runs on `interpolate()` with `Easing` curves, so frames render the same at any concurrency.
+
+## Good to know
+
+- Length: 111 frames of motion at 30 fps (222 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top (the demo plays 140 frames). The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Duration: 33 + `from` × `tick` + `hold` frames at 30 fps. The defaults (5 × 14 + 8) give 111; `from={10}` gives 181.
+- Payoff gradient: dark uses `#1d2a8f`, `#2f7bff`, `#ff7a3d`, `#ffe2c4`; light uses `#ff3d9a`, `#ff8a3d`, `#ffc83d`, `#7a5cff`. They are not props: `background` swaps in a solid fill, `accent` only colors the live dot.
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Big Shoulders, Geist Mono and Manrope itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { DropTimer } from "@/components/remocn/drop-timer";
+
+const DropTimerScene = () => (
+  <DropTimer label="DROPS IN" from={5} live="LIVE NOW" url="acme.dev" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="DropTimer"
+    component={DropTimerScene}
+    durationInFrames={280}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A clock counts down from `from` seconds, one film second per `tick` frames, and at zero it smashes into a full-bleed gradient payoff with your name, URL and a live dot. Pass `label`, `from`, `live`, `name` and `url`; it ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "label",
+      type: "string",
+      default: "\"DROPS IN\"",
+      description: "Small line over the countdown.",
+    },
+    {
+      name: "from",
+      type: "number",
+      default: "5",
+      description: "Seconds on the clock when the shot opens; it counts down to zero.",
+    },
+    {
+      name: "tick",
+      type: "number",
+      default: "14",
+      description: "Frames per counted second (a film second, not a real one).",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "8",
+      description: "Frames 00:00:00 holds before the smash.",
+    },
+    {
+      name: "units",
+      type: "[string, string, string]",
+      default: "[\"HRS\", \"MIN\", \"SEC\"]",
+      description: "Unit captions under the three digit pairs.",
+    },
+    {
+      name: "live",
+      type: "string",
+      default: "\"LIVE NOW\"",
+      description: "What the clock smashes into at zero, set full-bleed.",
+    },
+    {
+      name: "name",
+      type: "string",
+      default: "\"remocn\"",
+      description: "Brand over the payoff; \"remocn\" renders the real logo.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the logo / name over the payoff.",
+    },
+    {
+      name: "url",
+      type: "string",
+      default: "\"remocn.dev\"",
+      description: "Line under the payoff.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "The small \"live\" dot beside the url.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color of the payoff and the label at zero; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of the colour-cut grounds; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Big Shoulders\"",
+      description: "Typeface for the copy. The default is loaded for you; load any other font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Colour scheme; ships light and dark.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier; above 1 plays faster.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a countdown that slams into a gradient 'LIVE NOW' in Remotion?
+
+Install Drop Timer with `npx shadcn@latest add @remocn/drop-timer` and pass `label`, `from`, `live`, `name` and `url`.
+
+### How long should the composition be?
+
+At least 33 + from × tick + hold frames at 30 fps (111 by default), doubled at 60 fps. Add a hold for the payoff.
+
+## Related effects
+
+- [Escalate Cards](/docs/typography/escalate-cards): cards flash one word each, accelerating until the last word fills the frame over a date.
+- [Ko Count](/docs/typography/ko-count): a ten-count of hard-cut numerals ends in a full-frame gradient word slam with a serif subline.
+- [Sold Out](/docs/typography/sold-out): a stock counter races to zero, then a tilted chrome 'SOLD OUT' band slams across.
+- [Landing Confirmed](/docs/typography/landing-confirmed): an altitude readout counts down to a hard stop, then a slammed confirmation gives way to a gradient title.

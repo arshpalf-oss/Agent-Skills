@@ -1,0 +1,191 @@
+---
+title: Landing Confirmed
+description: "Ship-day landing intro for Remotion: an altitude readout counts down to zero, a touchdown confirmed message slams in, then a big gradient title resolves."
+component: landing-confirmed
+vibe: premium
+length: 114
+useWhen:
+  - "A ship-day beat that treats the release like a landing: countdown, impact, then the big word."
+  - "A closing card for a launch film that needs a punchy gradient title, a serif subline and a logo."
+avoidWhen:
+  - "You want a countdown that ends on a live URL rather than a landing — use `drop-timer`."
+  - "You only need one bold word with no telemetry or countdown — use `full-bleed-type`."
+  - "The tone is a fighting-game knockout rather than a mission landing — use `ko-count`."
+askedAs:
+  - "altitude countdown landing"
+  - "I want a descent readout stopping hard then a confirmation"
+  - "ship day beat treated like a spacecraft landing"
+  - "closing card with impact then a gradient title"
+  - "touchdown confirmed"
+  - "landing countdown text"
+  - "altitude counts down to zero, then a landing message slams in"
+  - "ship day intro like a landing with a big gradient title"
+---
+
+In Remotion, Landing Confirmed treats a release like a landing: an altitude readout counts down to zero, a "Touchdown confirmed" message slams in with a flash, then a big gradient title such as "Shipped." appears with a subtitle. Use it for a ship-day intro or a launch announcement.
+
+<ComponentPreview name="landing-confirmed" />
+
+<InstallBlock name="landing-confirmed" />
+
+## How to build this in Remotion
+
+You don't need `spring()`, `Sequence` or a font loader of your own. Install the component and set the copy:
+
+```bash
+npx shadcn@latest add @remocn/landing-confirmed
+```
+
+The descent, flash, slam, resolve and title are elements in `timeline.ts`; the readout and every phase run on `interpolate()` over `Easing` curves inside one scene.
+
+## Good to know
+
+- Length: 114 frames of motion at 30 fps (228 at 60 fps) with the default props; the demo plays 160 frames, which adds a hold. With the default `descent` of 50: the readout falls over frames 0–50, the flash fires at 56, the confirm message slams from 58 to 88, the resolve runs 88–102, the title rises from 93, the subtitle from 97 and the logo from 102. A longer `descent` shifts everything after it. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Fonts: loads Space Grotesk, Instrument Serif and Manrope itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face for the copy, and load that font in your project.
+- Title gradient: the aurora fill (`#EFFFF7` → `#A0F0C8` → `#3FB5A3` → `#9C93F0` in dark) is part of the theme, not a prop; `accent` only colors small marks. Change `THEMES` in the copied file for other stops.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { LandingConfirmed } from "@/components/remocn/landing-confirmed";
+
+const LandingConfirmedScene = () => (
+  <LandingConfirmed
+    from={800}
+    confirm="Release confirmed"
+    title="Live."
+    subtitle="Version 2.0 is out."
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="LandingConfirmed"
+    component={LandingConfirmedScene}
+    durationInFrames={320}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A giant altitude number counts down from `from` metres beside a gauge and a velocity readout, hard-stops at zero, flashes, and slams `confirm` across the frame. That line shrinks into a small label as `title` slams in as a gradient headline, with `subtitle` in serif italic and a logo beneath. The default logo is the Remocn wordmark, so pass your own through `logo`. It ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "from",
+      type: "number",
+      default: "1200",
+      description: "Altitude the descent starts from, in metres.",
+    },
+    {
+      name: "descent",
+      type: "number",
+      default: "50",
+      description: "Frames the altitude takes to count down to the pad.",
+    },
+    {
+      name: "confirm",
+      type: "string",
+      default: "\"Touchdown confirmed\"",
+      description: "The slam at touchdown. Two words read best (one per line).",
+    },
+    {
+      name: "title",
+      type: "string",
+      default: "\"Shipped.\"",
+      description: "The first resolve line, set big in caps.",
+    },
+    {
+      name: "subtitle",
+      type: "string",
+      default: "\"Nailed the landing.\"",
+      description: "The second resolve line, set in a serif italic.",
+    },
+    {
+      name: "altitudeLabel",
+      type: "string",
+      default: "\"Altitude\"",
+      description: "Label over the altitude readout.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the Remocn logo under the resolve.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Gauge marker and small marks.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill in place of the theme stage and aurora; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Space Grotesk\"",
+      description: "Typeface for the copy. Space Grotesk loads itself; load any other face in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark palette.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I build a ship-day intro in Remotion where altitude counts down to zero and a big title appears?
+
+Install Landing Confirmed with `npx shadcn@latest add @remocn/landing-confirmed` and set `from`, `confirm`, `title` and `subtitle`.
+
+### When does each phase happen?
+
+Descent 0–50, flash at 56, slam 58–88, then the title from 93, at 30 fps with the defaults. Change `descent` to move the rest.
+
+## Related effects
+
+- [Drop Timer](/docs/typography/drop-timer): a countdown that ends on a live URL.
+- [Full Bleed Type](/docs/typography/full-bleed-type): huge condensed words slam in one at a time.
+- [Ko Count](/docs/typography/ko-count): a quick count to ten before a verdict word.
+- [Lights Out](/docs/typography/lights-out): five lights go out, then the name slams in.

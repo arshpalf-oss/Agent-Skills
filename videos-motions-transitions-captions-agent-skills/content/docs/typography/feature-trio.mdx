@@ -1,0 +1,154 @@
+---
+title: Feature Trio
+description: "Three-benefit text beat for Remotion: words like Fast. Composable. Open source. rise from masks with progress ticks and notes, then resolve into one row."
+component: feature-trio
+vibe: clean
+length: 133
+useWhen:
+  - "A three-benefit summary beat for a product, one short word per benefit."
+  - "A features recap near the end of a launch video that resolves into a tidy row."
+  - "A list of two to four benefits where each needs a one-line note."
+avoidWhen:
+  - "Each feature needs a screenshot or UI view — use `feature-headline`."
+  - "The benefits are a numbered how-it-works flow — use `three-steps`."
+  - "You want a numbered index of features with hairline rows — use `index-list`."
+askedAs:
+  - "three benefits in a row"
+  - "I want three short words like Fast Composable Open source"
+  - "features recap near the end of a launch video"
+  - "list of three selling points rising from masks with small notes"
+  - "three word tagline"
+  - "benefit summary with progress ticks"
+  - "three benefit words rise from masks with progress ticks and small notes"
+  - "Fast Composable Open source feature summary beat"
+---
+
+In Remotion, Feature Trio shows three benefit words like "Fast. Composable. Open source." rising from masks one at a time, with little progress ticks and a note under each, then resolves them into a compact row. Use it as the three-benefit summary beat of a product or launch video.
+
+<ComponentPreview name="feature-trio" />
+
+<InstallBlock name="feature-trio" />
+
+## How to build this in Remotion
+
+You don't need a staggered `Sequence` with `overflow: hidden` masks and `spring()`. Install the component and pass your items:
+
+```bash
+npx shadcn@latest add @remocn/feature-trio
+```
+
+The schedule in `timeline.ts` gives each item a slot of 22 to 40 frames, sized to fit the composition length, then plays the resolve into a row. Each rise, tick and fade is `interpolate()` with `Easing`, clamped at both ends.
+
+## Good to know
+
+- Length: 133 frames of motion at 30 fps (266 at 60 fps) with the default props. The demo plays 165 frames; item slots shrink or grow (22 to 40 frames each) to fit the composition and still keep the `hold` at the end. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Bricolage Grotesque and Geist itself through `@remotion/google-fonts`, so nothing is missing at render. Pass `fontFamily` to use your own face, and load that font in your project.
+- The default `items` are exactly "Fast.", "Composable." and "Open source.", with the notes "Drop in a scene and render it in minutes.", "Every piece is a React component you can remix." and "MIT licensed. The code lands in your repo." Pass your own `{ title, description }` objects; up to four are shown.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { FeatureTrio } from "@/components/remocn/feature-trio";
+
+const FeatureTrioScene = () => <FeatureTrio items={[{ title: "Fast.", description: "Drop in a scene and render it in minutes." }, { title: "Composable.", description: "Every piece is a React component you can remix." }]} />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="FeatureTrio"
+    component={FeatureTrioScene}
+    durationInFrames={330}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Each feature title rises from a mask with a note beneath it while progress ticks advance, and at the end all titles resolve into a compact row with their descriptions. Pass `items` (two to four title and description pairs); it spaces the beats to fit the composition length.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "items",
+      type: "FeatureTrioItem[]",
+      default: "DEFAULT_ITEMS",
+      description: "2–4 short benefits.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "36",
+      description: "Frames the finished row holds at the end; each item's slot shrinks to make room.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Color of the progress ticks and highlights.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Stage fill. \"transparent\" drops the stage and its glow.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Bricolage Grotesque\"",
+      description: "Typeface for the copy. Bricolage Grotesque loads by default; load any other face in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Color scheme; ships dark and light.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### What's the best way in Remotion to show three benefit words like Fast. Composable. Open source.?
+
+Install Feature Trio with `npx shadcn@latest add @remocn/feature-trio`. Its defaults are those three words; pass `items` with your own titles and notes.
+
+### How many items can it show?
+
+Two to four. Extra items past the fourth are not drawn.
+
+### How is the font loaded?
+
+The component loads Bricolage Grotesque and Geist itself. Only a custom `fontFamily` needs loading in your project.
+
+## Related effects
+
+- [Feature Headline](/docs/typography/feature-headline): one feature with a tag, headline and subhead.
+- [Three Steps](/docs/typography/three-steps): a how-it-works scene with three numbered steps.
+- [Index List](/docs/typography/index-list): a numbered feature list with a highlight band.
+- [Factor Out](/docs/typography/factor-out): several actions sharing one place.

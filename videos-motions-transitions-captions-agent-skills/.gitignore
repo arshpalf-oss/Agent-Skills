@@ -1,0 +1,71 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules/
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+.next/
+out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# fumadocs generated source
+.source/
+
+# preview bundle (scripts/previews/build.mts)
+/public/_previews/
+
+# semantic search index + embedding model (bun run search:build)
+.search/
+
+.omc
+
+articles
+
+# agent tooling — local only, never committed
+/.claude/
+/.agents/
+/agent/
+/plans/
+/skills-lock.json
+
+# plugin eval runs
+evals/results/
+
+# customizer report (bun run report:customizer -- --out report.md)
+/report.md
+
+# describe presets: the batch being generated (bun run presets:build)
+/.presets-batch.json
+/.describe/

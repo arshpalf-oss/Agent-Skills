@@ -1,0 +1,192 @@
+---
+title: Sold Out
+description: "A remaining-stock number races to zero with a LOW STOCK flash, then a slanted metallic chrome SOLD OUT banner slams over it, a scarcity beat for a product drop."
+component: sold-out
+vibe: playful
+length: 122
+useWhen:
+  - "A scarcity beat for a limited drop, showing stock draining before a sold-out stamp."
+  - "A launch moment where a number should create urgency with a low-stock warning flash."
+  - "A teaser that ends on a one-line subline about the next release."
+avoidWhen:
+  - "You count down to a live time rather than draining stock — use `drop-timer`."
+  - "You just need a number to change smoothly to a target — use `number-wheel`."
+  - "The number should climb up as a positive stat — use `rolling-number`."
+askedAs:
+  - "stock countdown to zero sold out"
+  - "scarcity stamp"
+  - "I want a stock counter draining fast and then a SOLD OUT band slamming across"
+  - "limited drop launch moment with chrome stamp"
+  - "create urgency that supply is running out"
+  - "viewer should feel fear of missing out as the number hits zero"
+  - "inventory number drops to zero then sold out banner"
+  - "limited stock counter runs out with a stamp across it"
+---
+
+In Remotion, Sold Out races a remaining-stock number down to zero, then slams a slanted metallic SOLD OUT banner over it. Use it for a scarcity beat in a product drop or limited-release video.
+
+<ComponentPreview name="sold-out" />
+
+<InstallBlock name="sold-out" />
+
+## How to race a stock number to zero, then slam a sold out banner
+
+A remaining-stock counter that races to zero, followed by a tilted chrome SOLD OUT band slamming across it, is one component:
+
+```bash
+npx shadcn@latest add @remocn/sold-out
+```
+
+- The counter punches in at `stock` with its `unit`, rolls fast down to ten, then ticks down one by one in red with the `warning` tag flashing. At zero it holds `hold` frames before the band slams in at `angle` (-11°) with the `stamp` text, and a subline of `lead` plus `tail` rises.
+- The band uses a fixed chrome gradient; `accent` does not change it. Edit the gradient in the copied file for another color.
+- There is no prop to hide the warning tag. Pass empty `lead` and `tail` to leave the subline blank, and remove the tag in the copied file if you do not want it.
+- `speed` changes how fast the whole beat plays (122 frames at 1, about 61 at 2). Frame counts stay in 30 fps frames at any composition frame rate.
+
+To count down to a live time use [Drop Timer](/docs/typography/drop-timer); for a number that simply eases to a target, [Number Wheel](/docs/typography/number-wheel).
+
+## Good to know
+
+- Length: 122 frames of motion at 30 fps (244 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames (`delay`, stagger, hold) stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Archivo and Instrument Serif itself through `@remotion/google-fonts`. Pass `fontFamily` to replace Archivo, and load that font in your project; the serif italic accent stays.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { SoldOut } from "@/components/remocn/sold-out";
+
+const SoldOutScene = () => <SoldOut stock={64} unit="LEFT" stamp="SOLD OUT" tail="every launch." />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="SoldOut"
+    component={SoldOutScene}
+    durationInFrames={310}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+'128 LEFT' punches in, the reels race down to ten, then tick down hard with a LOW STOCK flash and red figures. At zero the diagonal band slams across with the stamp, and a subline rises. Pass `stock`, `unit`, `stamp`, `lead` and `tail`; it ships light and dark through `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "stock",
+      type: "number",
+      default: "128",
+      description: "Stock when the shot opens; it races down to zero.",
+    },
+    {
+      name: "unit",
+      type: "string",
+      default: "\"LEFT\"",
+      description: "Word after the counter.",
+    },
+    {
+      name: "warning",
+      type: "string",
+      default: "\"LOW STOCK\"",
+      description: "Tag that flashes once the stock hits ten.",
+    },
+    {
+      name: "stamp",
+      type: "string",
+      default: "\"SOLD OUT\"",
+      description: "Set huge on the diagonal band at zero.",
+    },
+    {
+      name: "lead",
+      type: "string",
+      default: "\"Restocking:\"",
+      description: "Subline lead, in the grotesk.",
+    },
+    {
+      name: "tail",
+      type: "string",
+      default: "\"every launch.\"",
+      description: "Subline accent, in the serif italic.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "6",
+      description: "Frames \"0\" holds before the band slams in.",
+    },
+    {
+      name: "angle",
+      type: "number",
+      default: "-11",
+      description: "Tilt of the band, in degrees.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark ground; ships both.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Unused; kept for API parity, the band uses a fixed chrome gradient.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color of the counter and subline; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Archivo\"",
+      description: "Typeface for the counter, stamp and subline lead; the subline accent keeps its serif. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I animate a stock counter draining to zero, then a SOLD OUT band slamming across, in Remotion?
+
+Install Sold Out with `npx shadcn@latest add @remocn/sold-out` and render `<SoldOut stock={64} unit="LEFT" stamp="SOLD OUT" />`. The counter races down to ten, ticks down to zero in red with a LOW STOCK flash, then a tilted chrome SOLD OUT band slams across the screen. No `@remotion/motion-blur` or hand-written `interpolate()` curves are needed.
+
+### Can I hide the LOW STOCK tag or recolor the chrome band?
+
+Not with a prop. The tag is the `warning` text and the band uses a fixed chrome gradient; `accent` does not change it. Remove the tag or edit the gradient in the copied file.
+
+### Can I change the angle of the band or the stamp text?
+
+Yes. `angle` sets the tilt in degrees (-11 by default) and `stamp` the text on the band, for example `stamp="GONE"`.
+
+## Related effects
+
+- [Drop Timer](/docs/typography/drop-timer): a countdown to a live time.
+- [Number Wheel](/docs/typography/number-wheel): a number that eases to a target.
+- [Rolling Number](/docs/typography/rolling-number): a number that climbs up as a positive stat.

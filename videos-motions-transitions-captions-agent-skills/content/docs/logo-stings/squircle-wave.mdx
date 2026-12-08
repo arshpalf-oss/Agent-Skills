@@ -1,0 +1,121 @@
+---
+title: Squircle Wave
+description: "A wave of squircle cells sweeps across a dot grid and leaves the R mark behind."
+component: squircle-wave
+vibe: premium
+length: 72
+useWhen:
+  - "A text-free logo reveal where a wave of motion ends on the mark alone."
+  - "An opener for a design-system or UI-kit product, where the grid is on brand."
+  - "A short wordless sting that fits under a voice-over."
+avoidWhen:
+  - "You want the name shown beside the mark — use `ripple-mark`."
+  - "The mark should refine from large pixel squares — use `quadtree-mark`."
+  - "A tagline must accompany the reveal — use `first-light`."
+askedAs:
+  - "wave of rounded squares reveals logo"
+  - "text-free logo reveal"
+  - "I want a motion wave across a dot grid that leaves only our mark"
+  - "design-system opener with no words, just the symbol"
+  - "app icon style cells sweeping to form the logo"
+  - "squircle grid logo intro"
+  - "rounded tiles ripple across a dotted backdrop and leave only the symbol"
+---
+
+<ComponentPreview name="squircle-wave" />
+
+<InstallBlock name="squircle-wave" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { SquircleWave } from "@/components/remocn/squircle-wave";
+
+const SquircleWaveScene = () => (
+  <SquircleWave
+    accent="#3B5BFD"
+    theme="dark"
+    speed={1}
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="SquircleWave"
+    component={SquircleWaveScene}
+    durationInFrames={240}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A dot grid fades up, then a diagonal wave of squircle cells sweeps across it and the cells inside the R mark lock in solid as the crest passes, leaving only the mark. There is no text prop and the mark is the baked-in Remocn R. Pass `accent` for the wake colour. Ships light and dark.
+
+## Good to know
+
+- **What it looks like:** a text-free logo reveal: a squircle wave crosses a dot grid and leaves the mark.
+- **Your own logo:** there is no logo prop. The cells that stay solid are the ones inside the R outline in the copied file; replacing that outline with your own path is a source edit.
+- **Dependencies:** only `remotion`, plus the `@remocn/frame-rate` and `@remocn/timeline` helpers that `npx shadcn@latest add @remocn/squircle-wave` installs. The squircles are drawn by the component, no `figma-squircle`.
+- **Length:** 72 frames at 30 fps is the wave's own motion. The example's 240 frames is the 120-frame docs preview doubled for a 60 fps composition, which adds a hold on the finished mark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Colour of the wave's leading edge behind the crest.",
+    },
+    {
+      name: "sweep",
+      type: "number",
+      default: "70",
+      description: "Frames for the wave to cross the frame.",
+    },
+    {
+      name: "angle",
+      type: "number",
+      default: "16",
+      description: "Tilt of the wave front in degrees.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline; 1 is normal speed.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Dark or light palette and ground.",
+    },
+  ]}
+/>

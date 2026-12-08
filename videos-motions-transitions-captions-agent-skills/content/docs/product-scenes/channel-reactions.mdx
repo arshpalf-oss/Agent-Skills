@@ -1,0 +1,190 @@
+---
+title: Channel Reactions
+description: "A team chat channel where a launch message collects emoji reactions and replies"
+component: channel-reactions
+vibe: social
+length: 220
+useWhen:
+  - "A social-proof beat where a launch announcement in a team chat collects emoji reactions and replies."
+  - "A collaboration product demo showing how a message gets noticed and discussed in a channel."
+  - "A launch-day video that needs the celebration moment inside a workspace app."
+avoidWhen:
+  - "You want several collaborators moving around a shared canvas — use `multiplayer-cursors`."
+  - "The beat is a video call with participants and controls — use `video-call`."
+  - "You want a hero stat or leaderboard moment instead of chat — use `leaderboard-climb`."
+askedAs:
+  - "slack message with emoji"
+  - "team chat reactions"
+  - "I want a launch announcement in a chat channel collecting emoji and replies"
+  - "social proof from teammates reacting to the news"
+  - "internal announcement getting celebrated"
+  - "viewer sees excitement in a workspace as reactions pile up"
+---
+
+<ComponentPreview name="channel-reactions" />
+
+<InstallBlock name="channel-reactions" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { ChannelReactions } from "@/components/remocn/channel-reactions";
+
+const ChannelReactionsScene = () => (
+  <ChannelReactions workspace="remocn" channel="launch" message="We just shipped v2. Take it for a spin." />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="ChannelReactions"
+    component={ChannelReactionsScene}
+    durationInFrames={440}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A channel window opens, a launch message with a link preview appears, a cursor opens the emoji picker and reactions pop in one by one, then a thread opens and replies arrive. Pass `author`, `message`, `link`, `reactions`, `replies`, `workspace` and `channel` to make it yours, and `image` with your own picture for the link preview (the default file only exists in the Remocn repo). It ships light and dark through `theme`.
+
+The ground is a live gradients.sh shader (`GshGround`), installed with the component as `@remocn/gsh`. Pick another look with the `ground` preset prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "author",
+      type: "ChannelAuthor",
+      default: "PEOPLE.maya",
+      description: "Name and avatar color of the message author.",
+    },
+    {
+      name: "message",
+      type: "string",
+      default: "\"remocn v2 is live. Thirty new components, a captions tab, and a studio that renders right in your browser. Take it for a spin:\"",
+      description: "Text of the launch message.",
+    },
+    {
+      name: "link",
+      type: "{ url: string; title: string; description: string; site: string }",
+      description: "Link preview card: url, title, description and site.",
+    },
+    {
+      name: "image",
+      type: "string",
+      description: "Link preview image URL; the default ships with Remocn only.",
+    },
+    {
+      name: "reactions",
+      type: "ChannelReaction[]",
+      default: "DEFAULT_REACTIONS",
+      description: "Emoji reactions with their final counts.",
+    },
+    {
+      name: "replies",
+      type: "ChannelReply[]",
+      default: "DEFAULT_REPLIES",
+      description: "Thread replies, each with an author and text.",
+    },
+    {
+      name: "replyCount",
+      type: "number",
+      default: "14",
+      description: "Final reply count shown on the thread line.",
+    },
+    {
+      name: "workspace",
+      type: "string",
+      default: "\"remocn\"",
+      description: "Workspace name in the sidebar.",
+    },
+    {
+      name: "channel",
+      type: "string",
+      default: "\"launch\"",
+      description: "Channel name in the header.",
+    },
+    {
+      name: "headline",
+      type: "string",
+      default: "\"Launch day, live\"",
+      description: "Large line above the window in the 9:16 layout.",
+    },
+    {
+      name: "time",
+      type: "string",
+      default: "\"10:30 AM\"",
+      description: "Timestamp on the launch message.",
+    },
+    {
+      name: "lastReplyLabel",
+      type: "string",
+      default: "\"Last reply just now\"",
+      description: "Muted note after the reply count on the thread line (16:9 only).",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "6",
+      description: "Frames between reaction chips popping in.",
+    },
+    {
+      name: "theme",
+      type: "\"light\" | \"dark\"",
+      default: "\"light\"",
+      description: "Visual theme; ships light and dark.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color for highlights and controls.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Onest\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "ground",
+      type: "GshPresetId",
+      description: "Preset id for the gradients.sh background shader.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of the gradient ground; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "groundParams",
+      type: "Partial<GradientParams>",
+      description: "Overrides for the shader parameters of the chosen ground.",
+    },
+  ]}
+/>

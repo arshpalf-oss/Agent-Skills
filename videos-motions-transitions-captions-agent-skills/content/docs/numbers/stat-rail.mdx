@@ -1,0 +1,157 @@
+---
+title: Stat Rail
+description: "A headline card shrinks over scenery while a rail of stats steps through on the left."
+component: stat-rail
+vibe: clean
+length: 110
+useWhen:
+  - "A proof beat with up to four stats stepping through next to a headline and a photo."
+  - "A launch recap that needs a scenic backdrop behind the figures."
+  - "A closing stats beat where the last stat should get the payoff chip."
+avoidWhen:
+  - "Each stat should count up big, one per beat — use `stat-sequence`."
+  - "Only one headline number is needed — use `compact-stat`."
+  - "You have no image and want a plain table — use `spec-sheet`."
+askedAs:
+  - "headline with stats sidebar"
+  - "proof stats beside photo"
+  - "I want a headline card shrinking over a photo while stats step in on the side"
+  - "launch recap with up to four proof numbers"
+  - "a proof beat where numbers step through next to the message"
+  - "viewer sees scenery behind and a column of numbers listing results"
+---
+
+<ComponentPreview name="stat-rail" />
+
+<InstallBlock name="stat-rail" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition, staticFile } from "remotion";
+import { StatRail } from "@/components/remocn/stat-rail";
+
+const StatRailScene = () => (
+  <StatRail image={staticFile("hero.jpg")} tagline="The *future* of launch video is code" stats={[{ value: "120", label: "components ready to install" }, { value: "4", label: "minutes to first render" }]} />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="StatRail"
+    component={StatRailScene}
+    durationInFrames={288}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The tagline fills the frame over the image, then the image shrinks to the right as the rail slides in and each stat steps up in turn, the last one landing as a chip. By default it uses a stock image that only exists in the Remocn repo, so pass your own `image` URL or `staticFile(...)`. Wrap a tagline word in asterisks to set it in the accent serif; it ships light and dark through `theme`.
+
+The ground is a live gradients.sh shader (`GshGround`), installed with the component as `@remocn/gsh`. Pick another look with the `ground` preset prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "stats",
+      type: "Stat[]",
+      default: "DEFAULT_STATS",
+      description: "Stats on the rail, up to four, each with a value and label.",
+    },
+    {
+      name: "image",
+      type: "string",
+      description: "Image URL for the scenery card. The default only exists in the Remocn repo.",
+    },
+    {
+      name: "tagline",
+      type: "string",
+      default: "\"The *future* of launch video is code\"",
+      description: "Headline over the image; wrap a word in asterisks to accent it.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "30",
+      description: "Frames the full-frame tagline holds before the card shrinks.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "2",
+      description: "Frames between tagline words.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Color theme, \"dark\" or \"light\".",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Ground background color override.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Inter Tight\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Accent color for the highlighted stat and chip.",
+    },
+    {
+      name: "card",
+      type: "string",
+      description: "Background color of the stat card.",
+    },
+    {
+      name: "faded",
+      type: "string",
+      description: "Color of stats that have not stepped in yet.",
+    },
+    {
+      name: "ground",
+      type: "GshPresetId",
+      description: "Gradient preset used as the background ground.",
+    },
+    {
+      name: "groundParams",
+      type: "Partial<GradientParams>",
+      description: "Overrides for the gradient ground's parameters.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+  ]}
+/>

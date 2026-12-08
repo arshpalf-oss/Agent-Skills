@@ -1,0 +1,145 @@
+---
+title: Scale Down Fade
+description: "A restrained headline entrance: the text fades in while scaling down slightly into place, holds, then scales down a touch and fades out gently at the end. Nothing bouncy."
+component: scale-down-fade
+vibe: clean
+length: 90
+useWhen:
+  - "A headline needs a confident, minimal entrance without any kinetic exaggeration."
+  - "The surrounding content is already in motion and you need one element to settle calmly into focus."
+  - "The brand is clean or corporate and bounce or blur would feel off-brand."
+avoidWhen:
+  - "You want energy or playfulness — the scale-down reads as composed, not exciting; use `spring-scale-in` for an overshoot bounce instead."
+  - "The text should feel like it is being revealed rather than settling in — use `staggered-fade-up` or `soft-blur-in` for a character-by-character or word-by-word reveal."
+  - "The exit should drift up into blur word by word rather than scale down — use `blur-out-up`."
+askedAs:
+  - "subtle premium text settle"
+  - "minimal fade entrance"
+  - "I want a calm confident headline entrance with no kinetic tricks"
+  - "restrained scale fade for an elegant line"
+  - "quiet luxury title moment, the surrounding scene is already busy"
+  - "viewer should feel polish and calm as the text barely moves in"
+  - "restrained scale-down settle in and gentle fade out, nothing bouncy"
+  - "calm corporate title that settles in and fades away at the end"
+---
+
+In Remotion, Scale Down Fade gives a headline a restrained, confident entrance: it fades in while settling from 104% to its own size, holds, then scales down a touch and fades out gently at the end of the clip. Use it when bounce or blur would feel off-brand.
+
+<ComponentPreview name="scale-down-fade" />
+
+<InstallBlock name="scale-down-fade" />
+
+## How to make a restrained scale-down settle and gentle fade exit in Remotion
+
+A calm headline that settles in, holds and fades out with no overshoot is one component, entrance and exit included:
+
+```bash
+npx shadcn@latest add @remocn/scale-down-fade
+```
+
+- Entrance: 16 frames at 30 fps. Opacity 0 to 1, scale 1.04 to 1 and an 8 px rise, on an ease-out `Easing.bezier(0.22, 1, 0.36, 1)`. No `spring()`, so nothing bounces.
+- Exit: built in, over the last 11 frames of the `Sequence`. Scale 1 to 0.94, an 8 px lift and a fade out, on an ease-in `Easing.bezier(0.64, 0, 0.78, 0)`.
+- Hold: everything in between. To change it, change the length of the `Sequence` or composition; the exit always ends on its last frame.
+- The entry and exit lengths and the scale amounts are not props. Move or stretch the entrance and the exit with the `timing` prop (ids `enter` and `exit`), or edit the numbers in the copied file.
+
+For an overshoot bounce use [Spring Scale In](/docs/typography/spring-scale-in).
+
+## Good to know
+
+- Length: the listed 90 frames at 30 fps (180 at 60 fps) is the default clip: 16 frames in, a hold, 11 frames out. The exit follows the clip end, so the motion fits any `Sequence` of 27 frames or more, and a longer one only holds the text longer. Numbers in `timing` are 30 fps frames, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion` from npm, plus the remocn helpers `glide`, `frame-rate` and `timeline`. No other npm dependencies. The shadcn CLI copies the source into your project.
+- Font: loads no font. It uses `var(--font-geist-sans)` with a system sans fallback; set `className` to apply your own.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { ScaleDownFade } from "@/components/remocn/scale-down-fade";
+
+const ScaleDownFadeScene = () => (
+  <ScaleDownFade text="Quietly refined." fontSize={72} />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="ScaleDownFade"
+    component={ScaleDownFadeScene}
+    durationInFrames={180}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The text settles in, holds steady in the middle of the composition, then scales down and fades out near the end—so the duration should leave room for the exit animation.
+
+### With Backdrop
+
+The component renders transparent — supply the background via `Backdrop`. It ships single-theme; edit the copied file to re-theme colors.
+
+Pair with `Backdrop` to place the text inside a full-frame fill with a rounded, shadowed content frame:
+
+```tsx
+import { Composition } from "remotion";
+import { ScaleDownFade } from "@/components/remocn/scale-down-fade";
+import { Backdrop } from "@/components/remocn/backdrop";
+
+const ScaleDownFadeScene = () => (
+  <Backdrop fill={{ type: "color", value: "#ffffff" }}>
+    <ScaleDownFade text="Quietly refined." fontSize={72} />
+  </Backdrop>
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="ScaleDownFade"
+    component={ScaleDownFadeScene}
+    durationInFrames={180}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "text",
+      type: "string",
+      required: true,
+      description: "The text to animate",
+    },
+    {
+      name: "fontSize",
+      type: "number",
+      default: "72",
+      description: "Font size in pixels",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "600",
+      description: "CSS font-weight",
+    },
+    {
+      name: "color",
+      type: "string",
+      default: "\"#171717\"",
+      description: "Text color (any valid CSS color)",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed of the enter and exit; at 1 the exit ends on the last frame of the clip",
+    },
+    {
+      name: "className",
+      type: "string",
+      description: "Optional className passed to the underlying span",
+    },
+  ]}
+/>

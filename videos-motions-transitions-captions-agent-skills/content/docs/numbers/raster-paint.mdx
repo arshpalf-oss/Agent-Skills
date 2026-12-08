@@ -1,0 +1,155 @@
+---
+title: Raster Paint
+description: "A pixelated figure is painted tile by tile in warm to blue colors as a scan line crosses it."
+component: raster-paint
+vibe: playful
+length: 90
+useWhen:
+  - "A big multiplier such as 10x that should feel like it is being rendered on screen."
+  - "A render-speed or graphics-themed beat."
+  - "A playful stat reveal with a retro raster feel."
+avoidWhen:
+  - "You need a crisp, clean stat from the first frame — use `compact-stat`."
+  - "The figure should assemble out of loose squares — use `number-mosaic`."
+  - "The reveal should scrub a ruler to a year — use `ruler-scrub`."
+askedAs:
+  - "pixelated number being painted"
+  - "scan line render"
+  - "I want a blocky figure painted in tile by tile by a sweeping scan line"
+  - "big multiplier that looks like it is rendering on screen"
+  - "render speed claim where the number visibly draws itself in pixels"
+  - "warm to blue colors filling a pixelated 10x"
+  - "number rendered in pixel tiles"
+  - "scanline paints a pixel figure"
+---
+
+In Remotion, Raster Paint is a pixel tile painted number: a big figure such as 10x is painted tile by tile in pixelated blocks with a warm to blue gradient trailing a scan line, so it looks like it is being rendered.
+
+<ComponentPreview name="raster-paint" />
+
+<InstallBlock name="raster-paint" />
+
+## How to paint a pixelated number tile by tile with a scan line in Remotion
+
+A big figure painted in pixelated tiles with warm to blue colors as a scan line sweeps across it is one component. You don't need a canvas pixelate pass, `@remotion/effects`, seeded `random()` or `fitText` from `@remotion/layout-utils`. Install it and pass the figure:
+
+```bash
+npx shadcn@latest add @remocn/raster-paint
+```
+
+- `title` is the figure, for example `"10x"`; `label` fades in under it once the scan is done. Pass an empty `label` to show the figure alone.
+- `scanLength` sets how long the scan line takes; `trail` sets the length of the colored trail behind it. `accent` sets the color the tiles settle on; the warm colors of the trail have no props of their own.
+
+For a crisp stat from the first frame use [Compact Stat](/docs/numbers/compact-stat).
+
+## Good to know
+
+- Length: 90 frames of motion at 30 fps (180 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition with a hold, so its `durationInFrames` (240) is longer than twice the motion. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project; nothing else is needed at runtime.
+- Font: loads Geist Mono itself through `@remotion/google-fonts`, so the default needs no setup. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { RasterPaint } from "@/components/remocn/raster-paint";
+
+const RasterPaintScene = () => (
+  <RasterPaint title="10x" label="Faster renders in remocn 2.0" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="RasterPaint"
+    component={RasterPaintScene}
+    durationInFrames={240}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A scan line sweeps down the frame, painting the pixelated figure tile by tile, with a warm to blue gradient trailing behind it. A label fades in once the scan is done. Pass `title` and `label`; it ships light and dark through `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "title",
+      type: "string",
+      default: "\"10x\"",
+      description: "Figure that gets painted, as text.",
+    },
+    {
+      name: "label",
+      type: "string",
+      default: "\"Faster renders in remocn 2.0\"",
+      description: "Small line that fades in under the figure.",
+    },
+    {
+      name: "scanLength",
+      type: "number",
+      default: "58",
+      description: "Frames for the scan line to paint the whole figure.",
+    },
+    {
+      name: "trail",
+      type: "number",
+      default: "12",
+      description: "Frames a pixel takes to cool from the hot accent to its final color.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color for highlights and small marks.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Geist Mono\"",
+      description: "Typeface for the copy. The default loads itself; load any other font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Color theme, \"dark\" or \"light\".",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+  ]}
+/>

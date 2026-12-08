@@ -1,0 +1,166 @@
+---
+title: Italic Speed
+description: "Speed text animation for Remotion: a big slanted all-caps word like FASTER rides in on streaky speed lines that fold into an underline, with a serif italic subtitle."
+component: italic-speed
+vibe: premium
+length: 43
+useWhen:
+  - "A speed or performance claim such as Faster that should feel like it is moving."
+  - "A short punchy title in capitals that needs a fast, racing entrance."
+avoidWhen:
+  - "The word is long or lowercase and needs a calm entrance - use `soft-blur-in`."
+  - "You want a heavy slam instead of a ride-in - use `lights-out`."
+  - "You want a smooth stretch of the text - use `stretch-in`."
+askedAs:
+  - "slanted fast text"
+  - "I want a caps word riding in on speed lines"
+  - "speed claim like Faster that feels like it is moving"
+  - "punchy title with a serif italic subtitle under an underline"
+  - "speed strips headline"
+  - "fast moving italic title"
+  - "slanted all caps word slides in on speed lines"
+  - "FASTER title with streaks, underline and serif subtitle"
+---
+
+In Remotion, Italic Speed slides a big slanted all-caps word like FASTER in on streaky horizontal speed lines; the strips then retract into an accent underline and a small serif italic subtitle rises below. Use it for a speed or performance claim.
+
+<ComponentPreview name="italic-speed" />
+
+<InstallBlock name="italic-speed" />
+
+## How to build this in Remotion
+
+You don't need `@remotion/motion-blur` or a font loader of your own. Install the component and pass the word:
+
+```bash
+npx shadcn@latest add @remocn/italic-speed
+```
+
+The letters, the strips retracting and the subtitle are elements in `timeline.ts`. The strips and the ride-in use `interpolate()` over `Easing.bezier` curves, and each letter's skew settles with a Remotion `spring()`, leaning back a hair before it rests.
+
+## Good to know
+
+- Length: 43 frames of motion at 30 fps (86 at 60 fps) with the default props; the demo plays 84 frames, which adds a hold. Strips shoot in over frames 0–12, the word rides in 3–19, the strips fold into the underline 18–33 and the subtitle rises 32–43; the rest is a poster hold. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Fonts: loads Archivo italic for the word and Instrument Serif italic for the subtitle itself, through `@remotion/google-fonts`. `fontFamily` changes only the big word; the subtitle stays in Instrument Serif unless you edit the copied file.
+- Type `title` in caps yourself: the component does not uppercase it.
+- Strips: nine strips enter from the left edge, one of them in the accent color (`#3B5BFD` by default). Count, direction and the other strip colors are not props; they live in `STRIPS` and the theme in the copied file.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { ItalicSpeed } from "@/components/remocn/italic-speed";
+
+const ItalicSpeedScene = () => (
+  <ItalicSpeed title="FASTER" subtitle="Ship at race pace." accent="#3B5BFD" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="ItalicSpeed"
+    component={ItalicSpeedScene}
+    durationInFrames={168}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The word leans in from the side on speed strips, locks upright with an underline, and a serif italic subtitle fades in below. Pass `title` (set in capitals) and `subtitle`; it ships light and dark through `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "title",
+      type: "string",
+      default: "\"FASTER\"",
+      description: "The word that rides in on the strips. Set in caps.",
+      description: "Word shown in slanted capitals",
+    },
+    {
+      name: "subtitle",
+      type: "string",
+      default: "\"Ship at race pace.\"",
+      description: "Second line, set smaller under the underline. Pass \"\" to hide.",
+      description: "Serif italic line under the underline",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "1.2",
+      description: "Frames each letter trails the one ahead of it.",
+    },
+    {
+      name: "lean",
+      type: "number",
+      default: "34",
+      description: "Skew in degrees the letters arrive with before they snap upright.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color (any valid CSS color)",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Archivo\"",
+      description: "Typeface for the big word. Archivo loads itself; load any other face in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark palettes",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I animate a big slanted word like FASTER on speed lines in Remotion?
+
+Install Italic Speed with `npx shadcn@latest add @remocn/italic-speed` and pass `title` and `subtitle`.
+
+### Which font does the subtitle use?
+
+Instrument Serif italic, loaded by the component. `fontFamily` only changes the big word.
+
+## Related effects
+
+- [Soft Blur In](/docs/typography/soft-blur-in): a calm entrance for long or lowercase words.
+- [Lights Out](/docs/typography/lights-out): five lights go out, then a heavy italic name slams in.
+- [Stretch In](/docs/typography/stretch-in): a heavy word flies in with smeared letters.
+- [Speed Ramp Word](/docs/typography/speed-ramp-word): a line rushes by, then slows on one key word.

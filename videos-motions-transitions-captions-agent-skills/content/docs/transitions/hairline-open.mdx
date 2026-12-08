@@ -1,0 +1,160 @@
+---
+title: Hairline Open
+description: "A thin line of light draws across the screen and opens like a slit onto the next serif statement: a calm, editorial transition between two headlines or two scenes"
+component: hairline-open
+vibe: premium
+length: 78
+useWhen:
+  - "A calm, editorial swap between two statements, such as a plan and its result."
+  - "A premium beat that should feel like a curtain opening rather than a wipe."
+  - "A title-to-title change in a product launch video with a thin line of light as the hinge."
+avoidWhen:
+  - "You want a screenshot or product scene revealed inside the slit — use `slit-reveal`."
+  - "The opening should be a thick band across the middle — use `band-open`."
+  - "The cut must be fast and energetic — use `flash-sweep`."
+askedAs:
+  - "thin line of light opens to reveal"
+  - "slit opens onto serif statement"
+  - "I want a thin glowing line that opens like a curtain onto the next text"
+  - "calm editorial swap between a plan and its result"
+  - "premium beat that feels like a theatre curtain parting"
+  - "a hairline draws across and splits open to show the next statement"
+  - "glowing line splits the screen open to the next headline"
+  - "light slit transition between two statements"
+---
+
+In Remotion, Hairline Open is a transition where a thin line of light draws across the screen, holds, then opens like a slit onto the next serif statement. It is a self-contained scene: pass the outgoing and incoming statements as `from` and `to`, as text or as your own React scenes.
+
+<ComponentPreview name="hairline-open" />
+
+<InstallBlock name="hairline-open" />
+
+## How to open a line of light onto the next statement in Remotion
+
+You don't need `@remotion/transitions`, a custom presentation or animated `clip-path` code. Install the component and give it both sides of the cut:
+
+```bash
+npx shadcn@latest add @remocn/hairline-open
+```
+
+- The `from` statement sits on the stage, a hairline of light draws across the middle (frames 8–26), holds for `hold` frames, then the frame splits open (from frame 36 with the default `hold`) and the `to` statement settles in, in Instrument Serif italic by default.
+- `from` and `to` take a string or any React node. A string is set as a centered headline sized to fit the frame. Anything else (for example an existing scene component) is placed full-frame as is, so `<HairlineOpen from={<MyPlanScene />} to={<MyResultScene />} />` works.
+- It is a component, not a `TransitionSeries` presentation: put it in a `Sequence` of its own between your other scenes.
+
+If you want a product screenshot revealed inside the slit, use [Slit Reveal](/docs/transitions/slit-reveal); for a thick band, [Band Open](/docs/transitions/band-open).
+
+## Good to know
+
+- Length: 78 frames of motion at 30 fps (156 at 60 fps) with the default `hold`. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition with a hold, so its `durationInFrames` (210) is longer than 156. see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion` and `@remotion/google-fonts` from npm, plus the remocn helpers `glide` and `frame-rate`. No `@remotion/transitions` needed.
+- Font: loads Instrument Serif through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { HairlineOpen } from "@/components/remocn/hairline-open";
+
+const HairlineOpenScene = () => (
+  <HairlineOpen
+    from="Write the story"
+    to="Ship the film"
+    accent="#3B5BFD"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="HairlineOpen"
+    component={HairlineOpenScene}
+    durationInFrames={210}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The `from` statement sits on the stage. A hairline of light draws across the middle, shears slightly, then opens like a slit as the outgoing scene splits away, revealing the `to` statement on a soft gradient. Pass `from` and `to` as short text or any React node; it ships light and dark and settles by frame 78.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "from",
+      type: "React.ReactNode",
+      default: "\"Write the story\"",
+      description: "Outgoing statement: a short headline or any React node",
+    },
+    {
+      name: "to",
+      type: "React.ReactNode",
+      default: "\"Ship the film\"",
+      description: "Incoming statement: a short headline or any React node",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color used by the scenes",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark stage",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of the gradient ground; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Instrument Serif\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "italic",
+      type: "boolean",
+      default: "true",
+      description: "Sets the incoming statement in italic.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "10",
+      description: "Frames the drawn hairline holds before the frame splits open.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline",
+    },
+  ]}
+/>

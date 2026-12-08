@@ -1,0 +1,189 @@
+---
+title: Word Pullback
+description: "Zoom-out text reveal for Remotion: open on one huge serif word, then the camera pulls back to show it is part of a longer sentence, ending on a logo as a gradient floods in."
+component: word-pullback
+vibe: premium
+length: 96
+useWhen:
+  - "An opener that starts on one huge word and pulls the camera back to reveal the full sentence."
+  - "A brand statement where one word in serif is the hero."
+avoidWhen:
+  - "You want media inside the sentence — use `word-gap-media`."
+  - "You want a plain line without camera motion — use `staggered-fade-up`."
+askedAs:
+  - "camera pulls back from word"
+  - "zoom out to reveal sentence"
+  - "I want a giant word and the view retreating to show the full tagline"
+  - "start on one huge word then reveal the whole statement"
+  - "cinematic opener where the big word turns out to be part of a slogan"
+  - "open on a single huge word, camera pulls back to the whole sentence"
+  - "start on one giant word and zoom out to the sentence"
+  - "camera pulls back from a huge word to reveal the line"
+---
+
+To open on a single huge word and then pull the camera back to show it is part of a longer sentence in Remotion, use Word Pullback: the accent word types in up close in a serif face, the view pulls back as the rest of its line rises around it, then a second pull reveals the full sentence, such as "The cinematic toolkit for every launch", with a logo above it as a gradient ground floods in. Use it as an opener that starts close and zooms out.
+
+<ComponentPreview name="word-pullback" />
+
+<InstallBlock name="word-pullback" />
+
+## How to start on one giant word and pull the camera back to the full sentence in Remotion
+
+You don't have to animate `scale` with `spring()` and a hand-tuned `transform-origin`, measure the line with `fitText` or `measureText` from `@remotion/layout-utils`, or add `@remotion/motion-blur`. Install the component and pass the sentence in three parts:
+
+```bash
+npx shadcn@latest add @remocn/word-pullback
+```
+
+The whole sentence is laid out once in its final place, measured after the fonts load, and the camera move is a transform on that layer, so the huge word and the finished line are the same text. The schedule in `timeline.ts` runs the typing, the first pull, the words of the line rising `stagger` frames apart, the next lines, the second pull, the ground flooding in and the logo popping up. Blur on the moving text is computed from the camera's speed on each frame, so the pull reads as motion without `@remotion/motion-blur`.
+
+## Good to know
+
+- Length: 96 frames of motion at 30 fps (192 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `gsh`, `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Instrument Serif, Inter Tight and Manrope itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- Set `background` to a solid color to replace the shader ground.
+- Gradient flood: the flood is the shader ground coming up behind the text. Set `background` to a solid color, or `"transparent"`, and the shader and its flood are skipped; this also leaves out the shader's render cost, which isn't documented separately.
+- Logo: `logo` replaces the remocn mark with your own node. There is no prop that removes the logo slot; edit the copied source for that.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { WordPullback } from "@/components/remocn/word-pullback";
+
+const WordPullbackScene = () => (
+  <WordPullback before="The" accentWord="cinematic" after="toolkit for every launch" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="WordPullback"
+    component={WordPullbackScene}
+    durationInFrames={264}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+One big word is typed, then the camera pulls back in two moves to reveal the surrounding sentence and a logo before a gradient floods the frame. Pass `before`, `accentWord` and `after`; it ships light and dark.
+
+The ground is a live gradients.sh shader (`GshGround`), installed with the component as `@remocn/gsh`. Pick another look with the `ground` preset prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "before",
+      type: "string",
+      default: "\"The\"",
+      description: "Text before the accent word.",
+    },
+    {
+      name: "accentWord",
+      type: "string",
+      default: "\"cinematic\"",
+      description: "Word shown huge first, set in serif.",
+    },
+    {
+      name: "after",
+      type: "string",
+      default: "\"toolkit for every launch\"",
+      description: "Text after the accent word.",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "300",
+      description: "Weight of the line around the accent word.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "3",
+      description: "Frames between words as the rest of the line rises.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Accent colour (any CSS colour).",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text colour (any CSS colour).",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of the gradient ground; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Inter Tight\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Colour scheme; ships light and dark.",
+    },
+    {
+      name: "ground",
+      type: "GshPresetId",
+      description: "Gradient preset used for the backdrop.",
+    },
+    {
+      name: "groundParams",
+      type: "Partial<GradientParams>",
+      description: "Overrides for the gradient preset parameters.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I start on one giant word and zoom out to the full sentence?
+
+Install Word Pullback with `npx shadcn@latest add @remocn/word-pullback` and pass `before`, `accentWord` and `after`. It opens on `accentWord` filling the frame and pulls back to the whole line.
+
+### Can I turn off the gradient at the end?
+
+Yes: pass a solid `background` or `"transparent"`, which replaces the shader ground that floods in.
+
+### Can I use my own logo?
+
+Yes, pass it as `logo`. It replaces the remocn mark.
+
+## Related effects
+
+- [Word Gap Media](/docs/typography/word-gap-media): media slides into a gap inside the sentence.
+- [Staggered Fade Up](/docs/typography/staggered-fade-up): a plain line without camera motion.
+- [Zoom Words](/docs/typography/zoom-words): huge words appear one at a time with the camera following.

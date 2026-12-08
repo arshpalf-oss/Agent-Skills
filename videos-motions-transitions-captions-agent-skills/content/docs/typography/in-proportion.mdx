@@ -1,0 +1,162 @@
+---
+title: In Proportion
+description: "Objection-handling text animation for Remotion: each worry builds word by word, shrinks to a dim corner note, and a bigger accent-colored reply answers it."
+component: in-proportion
+vibe: playful
+length: 180
+useWhen:
+  - "An objection-handling beat where each customer worry is answered by a bigger, brighter reply."
+  - "FAQ-style launch copy with two or three doubts, each resolved in one line."
+avoidWhen:
+  - "There is only one question and one answer — use `answer-first`."
+  - "A single hesitation should be met with one short reply — use `no-buts`."
+  - "The reply is a testimonial rather than a rebuttal — use `overheard`."
+askedAs:
+  - "worries answered by bigger reply"
+  - "I want a small dim objection and a larger accent answer"
+  - "objection handling where each concern shrinks and gets answered"
+  - "FAQ style copy that feels reassuring"
+  - "small worry big reply"
+  - "doubt then confident answer"
+  - "handle objections on screen with a dim worry and a big reply"
+  - "each concern builds word by word then a brighter answer replies"
+---
+
+In Remotion, In Proportion handles objections on screen: each worry builds word by word in large type, shrinks into a dim note in the corner, and a bigger accent-colored reply rises to answer it. Use it for an FAQ or objection-handling beat in a launch or product video, with two or three worry and answer pairs.
+
+<ComponentPreview name="in-proportion" />
+
+<InstallBlock name="in-proportion" />
+
+## How to build this in Remotion
+
+You don't need `TransitionSeries`, a `Series` per line or `fitText` for this. Install the component and pass your pairs:
+
+```bash
+npx shadcn@latest add @remocn/in-proportion
+```
+
+It is one scene driven by a schedule in `timeline.ts`: every word, shrink and answer has a start frame, and the motion is `interpolate()` over `Easing` curves. Word widths are measured on a canvas while `delayRender` holds the first frame until Hubot Sans has loaded, so lines break the same way in preview and render.
+
+## Good to know
+
+- Length: 180 frames of motion at 30 fps (360 at 60 fps) with the default props; the demo plays 200 frames, which adds a hold. Each pair costs about 4 + (worry words + answer words) × `stagger` + 52 frames, plus 24 between pairs. If that does not fit, the whole schedule compresses to fit the composition and keeps at least 18% (and no less than 30 frames) as a final hold; it never stretches. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Hubot Sans itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- Colors: the answer uses one accent for every pair, `#FFE14D` in dark and `#9A7A00` in light; `accent` overrides it for all pairs at once. There is no per-pair color or timing prop.
+- More than three pairs work, but each one adds words to the same clip, so the schedule compresses; give the composition more frames rather than letting it squeeze.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { InProportion } from "@/components/remocn/in-proportion";
+
+const InProportionScene = () => (
+  <InProportion
+    pairs={[
+      { worry: "It will look templated.", answer: "It will look like your app." },
+      { worry: "I will drown in keyframes.", answer: "You will write a component." },
+    ]}
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="InProportion"
+    component={InProportionScene}
+    durationInFrames={400}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A worry builds word by word in large white type, then shrinks into a dimmed note in the top corner while the answer rises in the accent color along the bottom. The next pair repeats. Pass `pairs` as `{ worry, answer }` objects; timing compresses to fit the composition and leaves about 18% hold at the end. It ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "pairs",
+      type: "{ worry: string; answer: string }[]",
+      default: "DEFAULT_PAIRS",
+      description: "Worry and answer pairs, played in order; two or three work best.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "3",
+      description: "Frames between words as a line builds.",
+    },
+    {
+      name: "shrink",
+      type: "number",
+      default: "24",
+      description: "Frames the worry takes to shrink into a side note.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Color of the answer text; overrides the theme accent.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Hubot Sans\"",
+      description: "Typeface for the copy. Hubot Sans loads itself; load any other face in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark palette.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I put objections on screen in Remotion, a dim worry and a bigger reply?
+
+Install In Proportion with `npx shadcn@latest add @remocn/in-proportion` and pass `pairs` as `{ worry, answer }` objects. Each worry builds word by word, shrinks into a dim corner note, and the answer rises in the accent color.
+
+### How many pairs can I use?
+
+Two or three read best. More pairs play, but the timing compresses to fit the composition, so raise `durationInFrames`.
+
+## Related effects
+
+- [Answer First](/docs/typography/answer-first): one question with one punchy answer.
+- [No Buts](/docs/typography/no-buts): each hesitation gets a short, confident reply.
+- [Overheard](/docs/typography/overheard): a two-person question-and-answer exchange.
+- [What Sticks](/docs/typography/what-sticks): claims dim one by one until one line stays lit.

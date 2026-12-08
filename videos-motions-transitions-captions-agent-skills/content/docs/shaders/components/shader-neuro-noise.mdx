@@ -1,0 +1,53 @@
+---
+title: Neuro Noise
+description: Organic neural-web noise field that slowly morphs
+component: shader-neuro-noise
+vibe: tech
+length: 150
+useWhen:
+  - "An AI / ML / tech scene wants an organic neural-web texture that reads as \"intelligence\"."
+  - "You want slow morphing structure behind text without hard geometry."
+  - "The palette is dark and you want a filamentary web to sit low-contrast in the back."
+avoidWhen:
+  - "You want smooth cloud noise instead of web filaments — use `shader-perlin-noise` or `shader-simplex-noise`."
+  - "The brief is playful or warm — neuro-noise reads technical."
+  - "Bright filaments would fight small text — lower `brightness`/`contrast`."
+askedAs:
+  - "neural network texture"
+  - "ai brain web background"
+  - "I want an organic web of branching lines that slowly morphs"
+  - "intelligence themed backdrop for an AI or ML product"
+  - "slow evolving structure behind text with soft edges"
+  - "brain synapse like pattern"
+---
+
+<ComponentPreview name="shader-neuro-noise" />
+
+<InstallBlock name="shader-neuro-noise" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { ShaderNeuroNoise } from "@/components/remocn/shader-neuro-noise";
+
+const ShaderNeuroNoiseScene = () => (
+  <ShaderNeuroNoise speed={1} contrast={0.3} brightness={0.05} />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="ShaderNeuroNoise"
+    component={ShaderNeuroNoiseScene}
+    durationInFrames={300}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+## Credits
+
+Shader by [paper-design/shaders](https://github.com/paper-design/shaders).

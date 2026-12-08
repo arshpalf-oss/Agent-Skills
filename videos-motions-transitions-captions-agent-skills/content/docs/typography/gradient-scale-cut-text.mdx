@@ -1,0 +1,223 @@
+---
+title: Gradient Scale Cut Text
+description: "Editorial hard cut for Remotion titles: a huge gradient-filled word snaps to a small blurred line that sharpens into focus. Abrupt on purpose, not a smooth zoom."
+component: gradient-scale-cut-text
+vibe: premium
+length: 36
+useWhen:
+  - "A title should begin at an imposing scale and resolve through a deliberately abrupt editorial cut."
+  - "A gradient reveal needs to continue coherently across two very different framings."
+  - "A compact product-introduction beat needs more force than a continuous scale-down animation."
+avoidWhen:
+  - "The scale change must feel continuous — use `scale-down-fade` or `zoom-words`."
+  - "The text should remain one size while a gradient passes over it — use `shimmer-sweep`."
+  - "The background must remain transparent because the unrevealed ghost relies on a black field."
+askedAs:
+  - "big gradient title snapping smaller"
+  - "I want an imposing oversized reveal that cuts to a compact line"
+  - "abrupt editorial cut from huge to small text"
+  - "gradient headline that jump cuts and settles in focus"
+  - "scale cut headline"
+  - "huge to tiny text snap"
+  - "title starts huge with a gradient then hard cuts to a small blurred line"
+  - "abrupt editorial jump from a giant word to a small focused title"
+---
+
+In Remotion, Gradient Scale Cut Text starts a title huge with a gradient fill, then hard-cuts to a small blurred line that sharpens into focus. The jump is abrupt and editorial on purpose, not a smooth zoom; use it for an opening title or an "Introducing" card.
+
+<ComponentPreview name="gradient-scale-cut-text" />
+
+<InstallBlock name="gradient-scale-cut-text" />
+
+## How to build this in Remotion
+
+You don't need a `Series` of two sequences for the cut. Install the component:
+
+```bash
+npx shadcn@latest add @remocn/gradient-scale-cut-text
+```
+
+It is one component with two layers. The giant word wipes in through a CSS `mask-image` over a `background-clip: text` gradient, `cutFrame` swaps it for the compact line on one exact frame, and the compact line's blur and slide settle with `interpolate()` and `Easing.out(Easing.cubic)`.
+
+## Good to know
+
+- Length: 36 frames of motion at 30 fps (72 at 60 fps) with the default props. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion` from npm, plus the remocn helpers `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- The Usage example's 72 frames at 60 fps are the same 36 frames at 30 fps.
+- Font: set inline to Arial / Helvetica / sans-serif, with no font to load. Only `fontWeight` is a prop; to use another face, edit the `FONT_FAMILY` constant in the copied file.
+- Defaults: gradient `#f04a14` to `#f3f1f1`, ghost text `#170b0a`, background `#000000`, cut at frame 13, compact blur 12 px.
+
+## Usage
+
+`GradientScaleCutText` begins with an oversized line moving left while a soft
+mask uncovers a fixed orange-to-white text gradient. On frame 13 it switches to
+a separate compact layer with no intermediate scale. That layer slides into its
+final position while clearing its blur, then remains fixed in both position and
+size as the same reveal continues across the remaining letters.
+At completion, the soft mask edge travels beyond the text box so the final
+letter is fully filled rather than left under the reveal fade.
+The text layers use a descender-safe line box, preventing letters such as `g`,
+`p`, and `y` from being clipped without moving the baseline.
+
+The two layers never crossfade. Their opacity stays constant, and a discrete
+visibility condition creates the scale cut between adjacent frames.
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { GradientScaleCutText } from "@/components/remocn/gradient-scale-cut-text";
+
+const GradientScaleCutTextScene = () => (
+  <GradientScaleCutText text="Introducing" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="GradientScaleCutText"
+    component={GradientScaleCutTextScene}
+    durationInFrames={72}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+### Tuning The Cut
+
+`cutFrame` changes the exact frame where the giant layer is replaced. The
+gradient reveal remains tied to the full component timeline, so it does not
+restart after the cut. `settleTravel` controls the compact entrance distance,
+`anchorOffsetX` sets its final position, and `compactBlur` controls focus.
+
+```tsx
+<GradientScaleCutText
+  text="Now shipping"
+  cutFrame={13}
+  giantTravel={400}
+  settleTravel={160}
+  compactBlur={12}
+  gradientStart="#f04a14"
+  gradientEnd="#f3f1f1"
+/>
+```
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "text",
+      type: "string",
+      default: '"Introducing"',
+      description: "Single-line text shared by both scale phases",
+    },
+    {
+      name: "giantFontSize",
+      type: "number",
+      default: "520",
+      description: "Font size before the hard cut",
+    },
+    {
+      name: "compactFontSize",
+      type: "number",
+      default: "132",
+      description: "Font size after the hard cut",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "700",
+      description: "Shared CSS font-weight",
+    },
+    {
+      name: "gradientStart",
+      type: "string",
+      default: '"#f04a14"',
+      description: "Color at the left edge of the revealed text",
+    },
+    {
+      name: "gradientEnd",
+      type: "string",
+      default: '"#f3f1f1"',
+      description: "Color across the right portion of the revealed text",
+    },
+    {
+      name: "ghostColor",
+      type: "string",
+      default: '"#170b0a"',
+      description: "Color of the text ahead of the reveal boundary",
+    },
+    {
+      name: "backgroundColor",
+      type: "string",
+      default: '"#000000"',
+      description: "Full-frame background color",
+    },
+    {
+      name: "anchorOffsetX",
+      type: "number",
+      default: "-16",
+      description: "Compact line offset from the frame center",
+    },
+    {
+      name: "giantTravel",
+      type: "number",
+      default: "400",
+      description: "Leftward travel before the cut",
+    },
+    {
+      name: "settleTravel",
+      type: "number",
+      default: "160",
+      description: "Compact entrance distance before it stops at the anchor",
+    },
+    {
+      name: "cutFrame",
+      type: "number",
+      default: "13",
+      description: "First frame that renders the compact layer",
+    },
+    {
+      name: "revealSoftness",
+      type: "number",
+      default: "14",
+      description: "Width of the soft mask boundary as a percentage of the text box",
+    },
+    {
+      name: "compactBlur",
+      type: "number",
+      default: "12",
+      description: "Starting blur after the cut in pixels",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier",
+    },
+    {
+      name: "className",
+      type: "string",
+      description: "Optional className passed to the full-frame root",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I animate a title that starts huge with a gradient, then hard-cuts to a small blurred line that sharpens?
+
+Install Gradient Scale Cut Text with `npx shadcn@latest add @remocn/gradient-scale-cut-text` and pass `text`. Tune the cut with `cutFrame`, the blur with `compactBlur` and the slide with `settleTravel`.
+
+### Can I change the font?
+
+Only the weight through `fontWeight`. The family is a constant in the copied file.
+
+### Why does it cut instead of zooming?
+
+The cut is the effect. For a continuous scale change use Scale Down Fade or Zoom Words.
+
+## Related effects
+
+- [Scale Down Fade](/docs/typography/scale-down-fade): a continuous, calm scale-down instead of a cut.
+- [Zoom Words](/docs/typography/zoom-words): huge words with a camera move, continuous.
+- [Shimmer Sweep](/docs/typography/shimmer-sweep): a shine across text that is already visible.

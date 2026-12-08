@@ -1,0 +1,166 @@
+---
+title: Yes Run
+description: "Rapid-fire FAQ beat for Remotion: a run of quick product questions, each answered by the same bold Yes label on bright orange, getting faster with every question."
+component: yes-run
+vibe: playful
+length: 130
+useWhen:
+  - "An objections-handling beat that says yes to a run of product questions."
+  - "A rapid feature checklist such as vertical, captions, your fonts."
+  - "A playful pricing or capability scene with a repeated answer."
+avoidWhen:
+  - "Each answer is different and longer — use `which-means`."
+  - "You want a two-line contrast rather than a list — use `less-more`."
+  - "Items should be listed as chips — use `feature-chips-flow`."
+askedAs:
+  - "yes yes yes questions"
+  - "questions answered with yes tag"
+  - "I want a list of questions each answered with the same orange Yes"
+  - "rapid-fire does it do X yes feature checklist"
+  - "showing a product can do everything people ask, with repeated confirmation"
+  - "objection handling beat, quick questions each answered by the same Yes"
+  - "series of questions each answered with a bold yes"
+  - "faq beat where every question gets yes"
+---
+
+To show a run of quick questions each answered by the same bold Yes label on orange in Remotion, use Yes Run: questions such as "Vertical?", "Captions?" and "Your fonts?" come one after another, the same Yes tag lands next to each, and every exchange is quicker than the one before. Use it for an objection-handling beat or a rapid feature checklist.
+
+<ComponentPreview name="yes-run" />
+
+<InstallBlock name="yes-run" />
+
+## How to build this in Remotion
+
+You don't have to chain `Series` or `TransitionSeries` items and tune `spring()` overshoot for each tag. Install the component and pass your questions:
+
+```bash
+npx shadcn@latest add @remocn/yes-run
+```
+
+The schedule in `timeline.ts` gives the first question `dwell` frames (32 by default) and each next one a little less, then holds the last answer for `hold` frames (44). The dwells are fitted to the composition after `delay`, so a longer clip slows the run instead of freezing at the end. Text is measured on a canvas once the font has loaded, so each question and its tag sit together without the layout jumping.
+
+## Good to know
+
+- Length: 130 frames of motion at 30 fps (260 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Unbounded itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- Colors: in the dark theme the frame is orange `#FF5A1F` with black text, and the Yes tag is black with orange letters. In the light theme the frame is white and the tag is orange `#E8480F` with white letters. `accent` replaces the orange in either theme; `background` and `ink` override the frame and the text.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { YesRun } from "@/components/remocn/yes-run";
+
+const YesRunScene = () => (
+  <YesRun questions={["Vertical?", "Captions?", "Your fonts?"]} answer="Yes." />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="YesRun"
+    component={YesRunScene}
+    durationInFrames={300}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Each question in `questions` is answered by the `answer` tag landing next to it, quickening as they go. Pass `questions` and `answer` to answer your own FAQ. It ships in light and dark through the `theme` prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "questions",
+      type: "string[]",
+      default: "DEFAULT_QUESTIONS",
+      description: "Short questions answered in turn.",
+    },
+    {
+      name: "answer",
+      type: "string",
+      default: "\"Yes.\"",
+      description: "Answer shown on the tag.",
+    },
+    {
+      name: "dwell",
+      type: "number",
+      default: "32",
+      description: "Frames the first question stays; each next one is quicker.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "44",
+      description: "Frames the last answer holds before the end.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Accent color override; falls back to the theme accent.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background color override; falls back to the theme background.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Unbounded\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark; picks the palette.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I animate a list of questions all answered with the same Yes?
+
+Install Yes Run with `npx shadcn@latest add @remocn/yes-run` and pass `questions` and `answer` ("Yes." by default). Each question is answered by the same tag, faster each time.
+
+### What is the default orange?
+
+`#FF5A1F` as the background in the dark theme and `#E8480F` for the tag in the light theme. Pass `accent` to use your brand color.
+
+### Can the answer be something other than Yes?
+
+Yes, set `answer`. It is the same for every question; for different answers use [Which Means](/docs/typography/which-means).
+
+## Related effects
+
+- [Which Means](/docs/typography/which-means): each answer is different and longer.
+- [Less More](/docs/typography/less-more): a two-line contrast instead of a list.
+- [Feature Chips Flow](/docs/typography/feature-chips-flow): the items listed as chips.

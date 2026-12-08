@@ -1,0 +1,184 @@
+---
+title: Filler Cut
+description: "Filler-word removal for Remotion: a spoken transcript with um and like gets its filler words cut out and collapses into one clean line, for captions or editing demos."
+component: filler-cut
+vibe: premium
+length: 114
+useWhen:
+  - "A captions or editing-tool demo that shows filler words being removed from speech."
+  - "A before-and-after of a messy sentence becoming a clean message."
+  - "A beat showing automatic clean-up of a spoken line."
+avoidWhen:
+  - "You want a before line diffed into an after line — use `diff-swap`."
+  - "A misspelled word should be corrected in place — use `typo-fix`."
+  - "You want a block to overwrite each line with the next — use `block-swap`."
+askedAs:
+  - "remove filler words from transcript"
+  - "I want umm and uh words struck out leaving a clean line"
+  - "captions editing tool demo showing speech being cleaned"
+  - "messy sentence before and after cleanup"
+  - "transcript cleanup"
+  - "delete ums from subtitles"
+  - "transcript where um and like get cut out and it collapses into a clean line"
+  - "remove filler words from speech animation for a captions tool demo"
+---
+
+In Remotion, Filler Cut animates a transcript where filler words like "um" get cut out, so it collapses into a clean line such as "Ship your launch video today." Use it in a captions, podcast or editing-tool demo that shows filler words being removed from speech.
+
+<ComponentPreview name="filler-cut" />
+
+<InstallBlock name="filler-cut" />
+
+## How to build this in Remotion
+
+You don't need `@remotion/captions` or `@remotion/layout-utils` for this beat. Install the component and pass the messy and clean text:
+
+```bash
+npx shadcn@latest add @remocn/filler-cut
+```
+
+The schedule in `timeline.ts` lines up each spoken word, the mark, each cut, the reflow and the final set; every move is `interpolate()` with `Easing`. Word widths are measured on a canvas before the first frame, held with `delayRender`, so the remaining words close the gaps through `transform` without a layout jump.
+
+## Good to know
+
+- Length: 114 frames of motion at 30 fps (228 at 60 fps) with the default props. The demo plays 150 frames, which adds a hold. The length grows with the number of words and cuts: each extra cut adds `stagger` frames. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Schibsted Grotesk and Geist Mono (for the timecode) itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- The words of `keep` are matched in order against the transcript, and every transcript word left unmatched is cut. `showTime={false}` hides the timecode.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { FillerCut } from "@/components/remocn/filler-cut";
+
+const FillerCutScene = () => <FillerCut transcript="So, um, ship your, like, launch video, uh, today. You know?" keep="Ship your launch video today." highlight="today." />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="FillerCut"
+    component={FillerCutScene}
+    durationInFrames={300}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A spoken-style transcript appears with filler words marked, the filler is cut out one phrase at a time with a timecode, and the remaining words reflow and set into a clean headline with the last word highlighted. Pass `transcript` (the messy text), `keep` (the clean line) and `highlight`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "transcript",
+      type: "string",
+      default: "\"So, um, ship your, like, launch video, uh, today. You know?\"",
+      description: "The raw spoken text, including the filler words.",
+    },
+    {
+      name: "keep",
+      type: "string",
+      default: "\"Ship your launch video today.\"",
+      description: "The clean line; words not in it are cut.",
+    },
+    {
+      name: "highlight",
+      type: "string",
+      default: "\"today.\"",
+      description: "Phrase in the clean line set in the accent color.",
+    },
+    {
+      name: "showTime",
+      type: "boolean",
+      default: "true",
+      description: "Show the running timecode while words are cut.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "6",
+      description: "Frames between one run of filler words collapsing and the next.",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "500",
+      description: "Weight of the clean headline.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "End color of the gradient fill on the clean headline.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Schibsted Grotesk\"",
+      description: "Typeface for the copy. Schibsted Grotesk loads by default; load any other face in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Color scheme; ships dark and light.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I animate a transcript in Remotion where filler words like um get cut out?
+
+Install Filler Cut with `npx shadcn@latest add @remocn/filler-cut` and pass `transcript` (with the filler), `keep` (the clean line) and `highlight`. The filler is marked, cut one piece at a time and the rest reflows into the clean line.
+
+### Do I need to load Schibsted Grotesk?
+
+No, it loads itself. Only a custom `fontFamily` needs loading.
+
+### How long should the composition be?
+
+At least 114 frames at 30 fps (228 at 60 fps) for the default transcript; add your own hold after the line sets.
+
+## Related effects
+
+- [Diff Swap](/docs/typography/diff-swap): a before line rewritten into an after line.
+- [Typo Fix](/docs/typography/typo-fix): a misspelled word corrected in place.
+- [Block Swap](/docs/typography/block-swap): a solid block wipes each line and replaces it.
+- [Karaoke](/docs/captions/components/caption-karaoke): word-timed captions for real speech.

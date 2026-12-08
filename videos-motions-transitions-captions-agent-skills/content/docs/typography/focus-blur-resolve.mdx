@@ -1,0 +1,164 @@
+---
+title: Focus Blur Resolve
+description: "Camera-lens focus pull for text in Remotion: a hero word pulls into focus from heavy blur, holds sharp, then softly blurs out at the end of the composition."
+component: focus-blur-resolve
+vibe: premium
+length: 90
+useWhen:
+  - "A hero word or short phrase should feel like a camera lens pulling into focus."
+  - "The scene calls for a full in-and-out arc in a single component without composing separate entrance and exit clips."
+  - "Premium cinematic aesthetics are required — the blur depth conveys intentional production quality."
+avoidWhen:
+  - "You want a clean departure upward after a crisp entrance — that arc belongs to `blur-out-up`, which arrives clean and exits with upward blur."
+  - "The text is multiple lines or a paragraph — the blur radius is designed for a single short phrase; use `mask-reveal-up` or `line-by-line-slide` for multi-line reveals."
+  - "The entrance should be sharp from frame one — use `kinetic-center-build` or `per-character-rise` when there should be no blurry opener."
+  - "You want a blur entrance that holds crisp with no exit — `focus-blur-resolve` forces a blur-out departure; use `soft-blur-in` for an entrance-only blur reveal."
+askedAs:
+  - "blur to sharp text"
+  - "I want a camera lens focus pull on a hero word"
+  - "premium in and out arc from heavy blur to crisp then blur away"
+  - "title that feels like a lens snapping into focus"
+  - "rack focus title"
+  - "blurry text coming into focus"
+  - "hero word pulls into focus from heavy blur like a camera lens"
+  - "text sharpens from blur then softly blurs out at the end"
+---
+
+In Remotion, Focus Blur Resolve makes a hero word pull into focus from heavy blur like a camera lens, hold sharp, then softly blur out at the end. Use it for a premium title, a hero word or a short phrase in a launch or brand video.
+
+<ComponentPreview name="focus-blur-resolve" />
+
+<InstallBlock name="focus-blur-resolve" />
+
+## How to build this in Remotion
+
+You don't need to wire `interpolate()` to a CSS `blur()` filter yourself. Install the component and pass your text:
+
+```bash
+npx shadcn@latest add @remocn/focus-blur-resolve
+```
+
+The entrance and the exit come from `timeline.ts` and are two `interpolate()` curves on `Easing.bezier`: blur, a small lift and a 1.01 to 1 scale on the way in, blur and lift on the way out. The exit is pinned to the end of the composition, so the hold in the middle is whatever is left.
+
+## Good to know
+
+- Length: 90 frames of motion at 30 fps (180 at 60 fps) with the default props. The entrance takes 23 frames and the exit the last 16 frames of the composition; everything between is the sharp hold. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: Geist Sans through the `--font-geist-sans` CSS variable, with a system sans fallback. The font is set inline, so change it in the copied file; a `className` font does not override an inline style.
+- Timing: there are no duration or easing props, but the `timing` prop moves or stretches `enter` and `exit` by id, for example `timing={{ enter: { stretch: 1.5 } }}`. Easing curves live in the copied file.
+- It ships single-theme on a transparent background (`#171717` text); set `color` or place it in a `Backdrop`.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { FocusBlurResolve } from "@/components/remocn/focus-blur-resolve";
+
+const FocusBlurResolveScene = () => (
+  <FocusBlurResolve text="Focus resolves clearly." blur={14} />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="FocusBlurResolve"
+    component={FocusBlurResolveScene}
+    durationInFrames={180}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The text pulls from a heavy blur into sharp focus, holds steady in the middle of the composition, then softly blurs out near the end—so the duration should leave room for the exit animation.
+
+### With Backdrop
+
+The component renders transparent — supply the background via `Backdrop`. It ships single-theme; edit the copied file to re-theme colors.
+
+Pair with `Backdrop` to place the text inside a full-frame fill with a rounded, shadowed content frame:
+
+```tsx
+import { Composition } from "remotion";
+import { FocusBlurResolve } from "@/components/remocn/focus-blur-resolve";
+import { Backdrop } from "@/components/remocn/backdrop";
+
+const FocusBlurResolveScene = () => (
+  <Backdrop fill={{ type: "color", value: "#ffffff" }}>
+    <FocusBlurResolve text="Focus resolves clearly." blur={14} />
+  </Backdrop>
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="FocusBlurResolve"
+    component={FocusBlurResolveScene}
+    durationInFrames={180}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "text",
+      type: "string",
+      required: true,
+      description: "The text to animate",
+    },
+    {
+      name: "blur",
+      type: "number",
+      default: "14",
+      description: "Initial blur radius in pixels the text resolves from. The exit blurs back out automatically.",
+    },
+    {
+      name: "fontSize",
+      type: "number",
+      default: "72",
+      description: "Font size in pixels",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "600",
+      description: "CSS font-weight",
+    },
+    {
+      name: "color",
+      type: "string",
+      default: "\"#171717\"",
+      description: "Text color (any valid CSS color)",
+    },
+    {
+      name: "className",
+      type: "string",
+      description: "Optional className passed to the underlying span",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a word in Remotion pull into focus from heavy blur like a camera lens?
+
+Install Focus Blur Resolve with `npx shadcn@latest add @remocn/focus-blur-resolve` and pass `text` and `blur` (default 14). It sharpens in over 23 frames, holds, and blurs out over the last 16.
+
+### Can I change how long the focus pull takes?
+
+Yes, with the `timing` prop (`enter` and `exit`, in 30 fps frames) or `speed` for the whole arc.
+
+### Can I skip the blur out at the end?
+
+Push the exit past the end with `timing={{ exit: { start: 9999 } }}`.
+
+## Related effects
+
+- [Blur Out Up](/docs/typography/blur-out-up): arrives clean and exits with an upward blur.
+- [Soft Blur In](/docs/typography/soft-blur-in): letters blur in one by one.
+- [Fog Rise](/docs/typography/fog-rise): a big word materializes out of fog from the center out.
+- [Tracking In](/docs/typography/tracking-in): letter spacing collapses while blur clears.

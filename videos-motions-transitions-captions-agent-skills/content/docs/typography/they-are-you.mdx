@@ -1,0 +1,180 @@
+---
+title: They Are You
+description: "Third-person lines about someone rise in one by one, then the leading They on each line flips to You in an accent color, turning the description on the viewer."
+component: they-are-you
+vibe: playful
+length: 93
+useWhen:
+  - "An audience-recognition beat that describes the viewer in the third person, then turns it on them."
+  - "A short list of two to four traits or situations that should land as this is you."
+avoidWhen:
+  - "You want a list of audiences ending in a big and you — use `and-you`."
+  - "The list is credits pointing at one person — use `crew-of-one`."
+  - "A single phrase should turn on its last word — use `turnabout`."
+askedAs:
+  - "they flips to you"
+  - "audience recognition statements"
+  - "I want lines describing someone in third person then the they becomes you"
+  - "speak about a character then turn it on the viewer"
+  - "a relatable beat where the viewer realizes the statements are about them"
+  - "viewer feels addressed directly as each line pivots to second person"
+  - "lines that start with They flip to You in an accent color"
+  - "describe a person in third person then switch the pronoun to you"
+---
+
+In Remotion, They Are You raises short statements about a person one by one, then flips the leading word They into an accent-colored You on every line. Use it for an audience-recognition beat that describes the viewer and then turns it on them.
+
+<ComponentPreview name="they-are-you" />
+
+<InstallBlock name="they-are-you" />
+
+## How to make They flip to You in Remotion
+
+Lines that describe someone in the third person, then flip each leading They to You in an accent color, are one component. Install it and pass your lines:
+
+```bash
+npx shadcn@latest add @remocn/they-are-you
+```
+
+- The lines rise in one after another. Then, line by line, They lifts and fades out while You rises into its place in the `accent` color; the rest of the line stays put and closes up around the shorter word.
+- `from` and `to` set the two pronouns (They and You by default), `facts` the lines.
+- The swap is a vertical slide with `interpolate()` and `Easing.bezier`, not a 3D `rotateX` flip. Line widths are measured on a canvas before the first frame (held with `delayRender`), so nothing reflows while it plays.
+- Font: Gabarito through `@remotion/google-fonts`, or your own with `fontFamily`.
+
+For a list of audiences ending in a big and you use [And You](/docs/typography/and-you).
+
+## Good to know
+
+- Length: 93 frames of motion at 30 fps (186 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Gabarito itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { TheyAreYou } from "@/components/remocn/they-are-you";
+
+const TheyAreYouScene = () => (
+  <TheyAreYou
+    facts={[
+      "They write React for a living.",
+      "They have a launch on Monday.",
+      "They have never touched a timeline.",
+    ]}
+    from="They"
+    to="You"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="TheyAreYou"
+    component={TheyAreYouScene}
+    durationInFrames={320}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Each fact rises in with its leading `from` word (They by default) in medium weight. After a beat the leading words flip one by one to the `to` word (You) in the accent color. Each fact must begin with the `from` word to flip; pass `facts`, `from` and `to`. It ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "facts",
+      type: "string[]",
+      description: "Statements that each begin with the from word.",
+    },
+    {
+      name: "from",
+      type: "string",
+      default: "\"They\"",
+      description: "Leading word that gets replaced, such as They.",
+    },
+    {
+      name: "to",
+      type: "string",
+      default: "\"You\"",
+      description: "Replacement word shown in the accent color, such as You.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "6",
+      description: "Frames between one fact's pronoun flipping and the next.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Color of the replacement word; overrides the theme accent.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Gabarito\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark palette.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I animate statements rising one by one and then flip They to You in Remotion?
+
+Install They Are You with `npx shadcn@latest add @remocn/they-are-you` and pass `facts`, each starting with They. The lines rise in, then each leading They swaps to an accent-colored You. Budget at least 93 frames at 30 fps (186 at 60 fps), plus a hold.
+
+### Can I swap other words than They and You?
+
+Yes. `from` and `to` set the two words, for example `from="Teams"` and `to="You"`. A line flips only if it begins with the `from` word; other lines stay as they are.
+
+### How many lines work best?
+
+Two to four short lines. `stagger` sets the frames between one line's word flipping and the next.
+
+### How do I set the accent color and font?
+
+Pass `accent` for the color of You and `fontFamily` for the copy, and load that font in your project.
+
+## Related effects
+
+- [And You](/docs/typography/and-you): a list of audiences ending in a big and you.
+- [Crew of One](/docs/typography/crew-of-one): credits that all point at one person.
+- [Turnabout](/docs/typography/turnabout): a sentence turns around into its reverse.

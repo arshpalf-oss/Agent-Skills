@@ -1,0 +1,126 @@
+---
+title: Anagram Shuffle
+description: "The letters of one word slide into new positions to spell its anagram."
+component: anagram-shuffle
+vibe: playful
+length: 116
+useWhen:
+  - "A clever hook where two related words share the same letters, such as a product's before and after."
+  - "A playful word-play beat in a brand or naming reveal."
+  - "A short one-word transformation used as a section opener."
+avoidWhen:
+  - "The words differ by a letter or two per step — use `word-ladder`."
+  - "The new word is unrelated and should just replace the old one — use `ruby-press`."
+  - "You want a typo corrected in place — use `typo-fix`."
+askedAs:
+  - "letters rearrange into new word"
+  - "anagram wordplay"
+  - "I want the letters of a word to slide around and spell another word"
+  - "clever hook where before and after share the same letters"
+  - "playful word game moment in the video"
+  - "letters swap places so one word becomes another"
+---
+
+<ComponentPreview name="anagram-shuffle" />
+
+<InstallBlock name="anagram-shuffle" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { AnagramShuffle } from "@/components/remocn/anagram-shuffle";
+
+const AnagramShuffleScene = () => (
+  <AnagramShuffle from="listen" to="silent" accent="#3B5BFD" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="AnagramShuffle"
+    component={AnagramShuffleScene}
+    durationInFrames={300}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The `from` word shows, then each letter glides to its place in the `to` word. Both words must use the same letters, so pass a matching `from` and `to` pair. It ships in light and dark through the `theme` prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "from",
+      type: "string",
+      default: "\"listen\"",
+      description: "Starting word.",
+    },
+    {
+      name: "to",
+      type: "string",
+      default: "\"silent\"",
+      description: "Anagram of `from` that letters move into.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color override; falls back to the theme accent.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "3",
+      description: "Frames between letters as they leave for their new places.",
+    },
+    {
+      name: "travel",
+      type: "number",
+      default: "30",
+      description: "Frames each letter takes to travel to its new place.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark; picks the palette.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+  ]}
+/>

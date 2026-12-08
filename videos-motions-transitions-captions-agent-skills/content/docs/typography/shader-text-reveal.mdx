@@ -1,0 +1,96 @@
+---
+title: Shader Text Reveal
+description: "A short headline revealed word by word through a flashy WebGL shader material (magenta-violet field with halftone texture) that then settles into clean white text."
+component: shader-text-reveal
+vibe: premium
+length: 48
+useWhen:
+  - "A short headline needs the hero shader reveal, one word at a time."
+  - "The hero material should appear inside letters before they settle into white."
+avoidWhen:
+  - "A quiet text entrance is enough — use `soft-blur-in`."
+  - "Words should physically morph into each other — use `kinetic-morph-text`."
+askedAs:
+  - "words revealed through shader material"
+  - "I want each word to appear through a swirling hero background material then turn white"
+  - "short headline reveal using a shader effect one word at a time"
+  - "hero moment where a fluid colorful texture fills the letters before settling"
+  - "headline revealed word by word through a shader that settles into white text"
+  - "glsl text reveal one word at a time in a react video"
+  - "animated gradient hero word"
+---
+
+In Remotion, Shader Text Reveal shows a short headline one word at a time: each word appears filled with a moving WebGL shader material (a magenta-violet field with halftone texture), settles into clean white type, and is cleared by a dark diagonal wave before the next word. The last word stays.
+
+<ComponentPreview name="shader-text-reveal" />
+
+<InstallBlock name="shader-text-reveal" />
+
+## How to reveal a headline word by word through a shader in Remotion
+
+A headline revealed word by word through a flashy shader material that settles into white text is one component. You do not need `@remotion/three`, React Three Fiber or a custom text material:
+
+```bash
+npx shadcn@latest add @remocn/shader-text-reveal
+```
+
+- `text` is split on spaces; use newlines to keep phrases together. `wordDuration` sets frames per word (30 by default, at least 12).
+- The component draws the text to a canvas texture and composites it in its own WebGL2 pass, with the shader clock driven by Remotion frames, so seeking and rendering are deterministic.
+- `intensity` scales the material and refraction (0 gives plain white letters). The colors are part of the GLSL; there is no palette prop, so edit the copied file to change them.
+- One word (or phrase) is on screen at a time. A dark diagonal exit wave clears each one over the last 35% of its slot; only the last word stays. The exit wave has no off switch. To keep a word on screen longer before it clears, raise `wordDuration` or stretch its slot with `timing={{ "word:0": { stretch: 2 } }}`.
+- The background is transparent: put it over black like the preview, or over other layers.
+
+For a quiet entrance use [Soft Blur In](/docs/typography/soft-blur-in); for words that morph into each other use [Kinetic Morph Text](/docs/typography/kinetic-morph-text).
+
+## Good to know
+
+- Length: 48 frames of motion at 30 fps (96 at 60 fps) for the default two words; each extra word adds `wordDuration`. That is the minimum for its `Sequence`; add your own hold on top. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- WebGL2 is required, and shader or font errors fail the render. These docs do not list specific Remotion GL renderer flags; if your render machine has no GPU, check Remotion's own docs on the `--gl` option.
+
+## Usage
+
+The original [@remocn OpenShaders shader](https://openshaders.com/@remocn) from the
+site's hero fills the letters, including its magenta-violet field and halftone
+texture. A reveal exposes the material, then leaves clean white type. A diagonal
+dark wave removes the word before the next one appears. The final word stays
+visible. The hero field and halftone GLSL are included unchanged; Remotion drives
+their clock and a separate compositing pass applies the text shape and timing.
+
+```tsx
+import { AbsoluteFill } from "remotion";
+import { ShaderTextReveal } from "@/components/remocn/shader-text-reveal";
+
+export const Headline = () => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <ShaderTextReveal text="Your product" wordDuration={30} />
+  </AbsoluteFill>
+);
+```
+
+The default shows **Your** during the first second and **product** during the
+second. Give a 60 fps composition at least 120 frames; 150 frames includes a
+short final hold. Animation timing is measured in 30 fps frames. For N words,
+allocate at least `(N - 1) * wordDuration + 0.6 * wordDuration` of them, twice
+that at 60 fps, then add any hold you need.
+
+Space-separated text plays word by word. Use newlines to keep phrases together:
+`text={"Your product\nOne clear story"}`. Blank lines are ignored.
+
+## Props
+
+<PropsTable rows={[
+  { name: "text", type: "string", default: '"Your product"', description: "Words, or newline-separated phrases, shown in sequence." },
+  { name: "fontSize", type: "number", default: "400", description: "Maximum font size in composition pixels. Text automatically fits within 72% of the frame width and a font-size cap of 58% of its height." },
+  { name: "fontFamily", type: "string", default: '"Arial, sans-serif"', description: "Canvas font family. Load custom font faces in your composition; rendering waits for the selected font." },
+  { name: "fontWeight", type: "number", default: "500", description: "Font weight." },
+  { name: "wordDuration", type: "number", default: "30", description: "Frames per word, rounded and clamped to at least 12. The final word remains after its entrance." },
+  { name: "intensity", type: "number", default: "1", description: "Original hero material and subtle refraction; clamped to 0–1. At 0, the reveal uses white letters." },
+  { name: "timing", type: "Timing<`word:${number}`>", description: "Moves, trims or stretches each word's slot by id, in 30 fps frames. The exit wave runs over the last 35% of every slot except the last word's." },
+]} />
+
+The background is transparent. A black backdrop matches the preview; the shader
+can also be composed over other layers. Text is rasterized once per font or
+content change and uploaded when the active word changes. GLSL controls the
+hero field, halftone texture, reveal, exit and local refraction. All timing comes from Remotion
+frames, so seeking is deterministic. WebGL2 is required; shader or font errors
+fail the render explicitly.

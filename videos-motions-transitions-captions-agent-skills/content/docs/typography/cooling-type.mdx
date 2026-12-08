@@ -1,0 +1,211 @@
+---
+title: Cooling Type
+description: "Typewriter hook line that types out glowing hot and cools down to ink, ending on an italic serif emphasized word and a caret, over a soft shader gradient."
+component: cooling-type
+vibe: premium
+length: 110
+useWhen:
+  - "A question or hook line that should feel written live, ending on an emphasized word."
+  - "A cinematic title beat over a gradient ground where typing energy matters more than speed."
+avoidWhen:
+  - "You want a plain typed line with a blinking caret - use `typewriter`."
+  - "You want every letter to land with a bounce - use `per-character-rise`."
+  - "The text is a short label, not a sentence - use `tracking-in`."
+askedAs:
+  - "hot text cooling down"
+  - "I want a sentence typed live that glows then turns to ink"
+  - "question hook written in real time ending on an italic serif word"
+  - "cinematic title where letters start glowing orange and settle"
+  - "typing line with caret ending in an emphasized word"
+  - "glowing typewriter cooling"
+  - "hook line types out glowing hot and cools to ink color"
+---
+
+In Remotion, Cooling Type types out a hook line glowing hot and lets each letter cool down to the ink color, ending on an italic serif emphasized word and a blinking caret. Use it for a question or hook at the start of a launch video, over a soft gradient ground.
+
+<ComponentPreview name="cooling-type" />
+
+<InstallBlock name="cooling-type" />
+
+## How to build this in Remotion
+
+No need to build a string-slicing typewriter plus `interpolateColors()`. Install the component and pass your line:
+
+```bash
+npx shadcn@latest add @remocn/cooling-type
+```
+
+Characters type in on a schedule from `timeline.ts` (`charFrames` apart), and each one cools from the hot color to ink over `coolFrames` with `interpolate()` over an `Easing` curve. Glyph widths are measured before the first frame (held with `delayRender`). The ground is a live gradients.sh shader from the remocn `gsh` helper.
+
+## Good to know
+
+- Length: 110 frames of motion at 30 fps (220 at 60 fps) with the default props. The demo composition plays 150 frames, which adds a hold. Longer text types for longer: about `charFrames` per character. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `gsh`, `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Inter Tight and Instrument Serif italic itself through `@remotion/google-fonts`. The `accentWord` is set in Instrument Serif italic; `fontFamily` changes only the rest of the line, and the serif face is fixed in the copied file.
+- Colors in dark: text `#eef3f1`, hot `#7dffd9`, accent `#7de8c8`; in light: text `#141618`, hot and accent `#2f5bff`. Each is a prop.
+- The shader ground: pass `background` with a solid color, or `"transparent"`, to draw no shader. The `gsh` helper is still installed with the component.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { CoolingType } from "@/components/remocn/cooling-type";
+
+const CoolingTypeScene = () => (
+  <CoolingType
+    text="What if your launch video could write itself?"
+    accentWord="itself?"
+    charFrames={1.6}
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="CoolingType"
+    component={CoolingTypeScene}
+    durationInFrames={300}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Characters type in with a slightly irregular rhythm, each one starting in a hot color and cooling to the ink color; the accent word breathes in as serif italic and a caret finishes the line. Pass `text` and `accentWord`, and tune `charFrames` and `coolFrames` for pace; it ships light and dark through `theme`.
+
+The ground is a live gradients.sh shader (`GshGround`), installed with the component as `@remocn/gsh`. Pick another look with the `ground` preset prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "text",
+      type: "string",
+      default: "\"What if your launch video could write itself?\"",
+      description: "Sentence to type out",
+    },
+    {
+      name: "accentWord",
+      type: "string",
+      default: "\"itself?\"",
+      description: "Word in the text set in serif italic",
+    },
+    {
+      name: "hot",
+      type: "string",
+      description: "Color of freshly typed characters",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Color of the accent word and caret",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Settled text color",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of the gradient ground; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Inter Tight\"",
+      description: "Typeface for the copy. Inter Tight loads by default; load any other face in your project first.",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "300",
+      description: "Weight of the typed copy; the accent word keeps its serif.",
+    },
+    {
+      name: "glow",
+      type: "number",
+      default: "1",
+      description: "Strength of the heat glow around fresh letters; 0 turns it off.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark palettes",
+    },
+    {
+      name: "ground",
+      type: "GshPresetId",
+      description: "Gradient ground preset id",
+    },
+    {
+      name: "groundParams",
+      type: "Partial<GradientParams>",
+      description: "Partial gradient parameters to tune the ground",
+    },
+    {
+      name: "startAt",
+      type: "number",
+      default: "BEAT.start",
+      description: "Frame the first character appears",
+    },
+    {
+      name: "charFrames",
+      type: "number",
+      default: "1.6",
+      description: "Frames per character before pacing variation",
+    },
+    {
+      name: "coolFrames",
+      type: "number",
+      default: "20",
+      description: "Frames for a character to cool from hot to ink",
+    },
+    {
+      name: "seed",
+      type: "number",
+      default: "5",
+      description: "Seed for the typing rhythm jitter",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a hook line that types out glowing hot and cools to ink?
+
+Install Cooling Type with `npx shadcn@latest add @remocn/cooling-type`, pass `text` and the `accentWord` to set in italic serif. Each letter types in hot and cools to ink.
+
+### Which font does the emphasized word use?
+
+Instrument Serif italic, loaded by the component. Change it in the copied file if you need another serif.
+
+### Can I drop the shader background?
+
+Yes, pass `background` with a solid color or `"transparent"`.
+
+## Related effects
+
+- [Typewriter](/docs/typography/typewriter): a plain typed line with a blinking caret.
+- [Photo Caret](/docs/typography/photo-caret): a line written live with photos orbiting the text.
+- [Caret Swap](/docs/typography/caret-swap): a caret eats one phrase and types another.
+- [Headline to Line](/docs/typography/headline-to-line): a headline collapses into a line that keeps typing.

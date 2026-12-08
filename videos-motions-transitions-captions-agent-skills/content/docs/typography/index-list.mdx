@@ -1,0 +1,189 @@
+---
+title: Index List
+description: "Numbered feature list for Remotion: rows draw in one by one, then a gradient band sweeps down and parks on the most important row. For what's-inside beats."
+component: index-list
+vibe: clean
+length: 126
+useWhen:
+  - "A what's-inside beat that lists the main features of a release and lands on the one that matters most."
+  - "A table-of-contents style recap near the end of a launch video, with a header and a feature count."
+avoidWhen:
+  - "The lines should step in like indented code rather than a ruled index — use `indent-steps`."
+  - "You have three big numbered steps instead of a long list — use `three-steps`."
+  - "The features should appear as streaming pills around a logo — use `feature-chips-flow`."
+askedAs:
+  - "numbered feature list"
+  - "I want a numbered index drawing in with one row highlighted"
+  - "whats inside beat listing release features landing on the key one"
+  - "table of contents style list with a moving highlight band"
+  - "numbered rows highlight"
+  - "feature index list"
+  - "numbered feature list draws in row by row then a band highlights one row"
+  - "what's inside list where a gradient bar sweeps to the key feature"
+---
+
+In Remotion, Index List draws a numbered feature list in row by row under a title, then a gradient band sweeps down and parks on the most important row while the others dim. Use it for a what's-inside beat in a release or launch video.
+
+<ComponentPreview name="index-list" />
+
+<InstallBlock name="index-list" />
+
+## How to build this in Remotion
+
+You don't need a `spring()` stagger and a hand-built highlight bar. Install the component:
+
+```bash
+npx shadcn@latest add @remocn/index-list
+```
+
+Hairline rules draw and rows rise with `interpolate()` and `Easing` on the schedule in `timeline.ts`; the band is a CSS `linear-gradient` from `accent` that travels down to the `highlight` row and parks there with an arrow.
+
+## Good to know
+
+- Length: 126 frames of motion at 30 fps (252 at 60 fps) with the default props. The demo plays 130 frames, which adds a hold: frames past the end of the motion hold the final frame. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Fonts: loads Hanken Grotesk and Manrope itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- Logo: the default is the remocn wordmark, drawn in the file (an R mark plus "emocn" in Manrope), with no image asset. Pass your own `logo` node to replace it.
+- `highlight` is a zero-based row index (default 3). The band travels further for a lower row, so it parks later; the 126-frame length covers the default list.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { IndexList } from "@/components/remocn/index-list";
+
+const IndexListScene = () => (
+  <IndexList
+    items={["Scenes", "Captions", "Transitions", "Templates"]}
+    title="What is inside 2.0"
+    highlight={2}
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="IndexList"
+    component={IndexListScene}
+    durationInFrames={260}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Hairline rules draw across and a numbered list rises row by row under a logo and title; a gradient band then wipes in and travels down to the `highlight` row, where it parks with an arrow while the other rows dim. Pass `items`, `title`, the zero-based `highlight` index, and your own `logo` node (the default is the Remocn wordmark). It ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "items",
+      type: "string[]",
+      default: "DEFAULT_ITEMS",
+      description: "Row labels, numbered automatically; the row height shrinks as you add more.",
+    },
+    {
+      name: "highlight",
+      type: "number",
+      default: "3",
+      description: "Zero-based index of the row the gradient band lands on.",
+    },
+    {
+      name: "title",
+      type: "string",
+      default: "\"What’s inside 3.0\"",
+      description: "Header text shown beside the logo.",
+    },
+    {
+      name: "countLabel",
+      type: "string",
+      default: "\"features\"",
+      description: "Word after the item count in the top-right corner.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Header logo node; defaults to the Remocn wordmark, so pass your own.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "3",
+      description: "Frames between rows as the list builds.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Color of the travelling highlight band.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Hanken Grotesk\"",
+      description: "Typeface for the copy. Hanken Grotesk loads by default; load any other face in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark palette.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How can I animate a numbered feature list that draws in row by row, then a gradient band sweeps down to highlight one row?
+
+Install Index List with `npx shadcn@latest add @remocn/index-list` and pass `items`, `title` and the zero-based `highlight` index.
+
+### Can I use my own logo?
+
+Yes, pass any React node as `logo`.
+
+### How long is it?
+
+126 frames at 30 fps (252 at 60 fps) with the defaults.
+
+## Related effects
+
+- [Indent Steps](/docs/typography/indent-steps): lines step in like indented code instead of a ruled index.
+- [Three Steps](/docs/typography/three-steps): a how-it-works scene with three numbered steps.
+- [Feature Chips Flow](/docs/typography/feature-chips-flow): feature pills stream and cluster around a logo.
+- [A to Z](/docs/typography/a-to-z): a feature list framed as an alphabet.

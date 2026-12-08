@@ -1,0 +1,137 @@
+---
+title: Diagonal Split
+description: "A diagonal seam slides the outgoing scene away to reveal the next with a band of light along the edge"
+component: diagonal-split
+vibe: premium
+length: 70
+useWhen:
+  - "A confident before-and-after swap between two statements, such as built in a weekend and launched on Monday."
+  - "A beat where the outgoing scene should be pushed off at an angle instead of faded."
+  - "A directional cut where the seam angle can be tuned to match the layout."
+avoidWhen:
+  - "You want an opening that is straight and symmetrical rather than angled — use `hairline-open`."
+  - "You need several slanted bars instead of one seam — use `color-bars`."
+  - "A plain lateral shove between full scenes is enough — use `slide-swap`."
+askedAs:
+  - "angled seam slides scene away"
+  - "before and after diagonal reveal"
+  - "I want a diagonal edge to slide the old screen off and show the next"
+  - "built in a weekend then launched on Monday swap of two statements"
+  - "confident change between two sentences with a glowing edge"
+  - "a slanted line with light along it pushes one scene out"
+---
+
+<ComponentPreview name="diagonal-split" />
+
+<InstallBlock name="diagonal-split" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { DiagonalSplit } from "@/components/remocn/diagonal-split";
+
+const DiagonalSplitScene = () => (
+  <DiagonalSplit
+    from="Built in a weekend"
+    to="Launched on Monday"
+    angle={28}
+    accent="#3B5BFD"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="DiagonalSplit"
+    component={DiagonalSplitScene}
+    durationInFrames={200}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A bright seam opens at `angle`, then the outgoing `from` scene is shoved off along the seam while the `to` scene settles in behind it on a fluted gradient. Pass `from` and `to` as short text or any React node and tune `angle`; it ships light and dark and the motion ends at frame 70.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "from",
+      type: "React.ReactNode",
+      default: "\"Built in a weekend\"",
+      description: "Outgoing scene: a short headline or any React node",
+    },
+    {
+      name: "to",
+      type: "React.ReactNode",
+      default: "\"Launched on Monday\"",
+      description: "Incoming scene: a short headline or any React node",
+    },
+    {
+      name: "angle",
+      type: "number",
+      default: "28",
+      description: "Seam angle in degrees",
+    },
+    {
+      name: "move",
+      type: "number",
+      default: "36",
+      description: "Frames the two halves take to slide apart.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color used by the scenes",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of the gradient ground; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Geist\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark stage",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline",
+    },
+  ]}
+/>

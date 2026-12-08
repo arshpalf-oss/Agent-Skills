@@ -1,0 +1,177 @@
+---
+title: Torn Edge
+description: "A gradient paper sheet with a ragged torn edge rips in two and pulls away to uncover a bold headline on the stage underneath."
+component: torn-edge
+vibe: paper
+length: 76
+useWhen:
+  - "A reveal that rips a paper sheet away to show a bold headline underneath."
+  - "A tactile, handmade moment between more polished scenes."
+avoidWhen:
+  - "You want a clean wipe with no paper texture — use `slash-wipe`."
+  - "You want a soft fade into the headline — use `fade-through`."
+askedAs:
+  - "paper rips away to reveal title"
+  - "torn paper headline"
+  - "I want a sheet of paper ripping off to show bold text beneath"
+  - "tactile handmade reveal on a gradient background"
+  - "scrapbook style moment where the cover is torn away"
+  - "viewer feels something physical being opened to expose the message"
+  - "rip off a paper sheet to uncover the headline"
+  - "ragged paper edge tearing across the screen"
+---
+
+In Remotion, Torn Edge rips a torn gradient paper sheet away to reveal a bold headline underneath, like an intro where the cover is torn off. Use it for an intro or reveal that should feel physical and tactile instead of a clean wipe.
+
+<ComponentPreview name="torn-edge" />
+
+<InstallBlock name="torn-edge" />
+
+## How to rip a torn paper sheet off a headline
+
+A paper sheet with a ragged torn edge that is ripped off to uncover a bold headline is one component. You don't need `@remotion/noise`, `@remotion/paths` or your own `feTurbulence` filter:
+
+```bash
+npx shadcn@latest add @remocn/torn-edge
+```
+
+- A tear runs across the sheet over `tear` frames, then the two halves pull apart (`spread`) and the headline sits on the stage underneath.
+- The ragged edge is a polygon built from value noise, roughened with SVG `feTurbulence` and `feDisplacementMap`, with paper fibre along the rip.
+- Colors: the sheet is a gradient from `#1D2A8F` through `accent` (`#3B5BFD` by default) and `#FF7A3D` to `#FFE2C4`. The stage under it is a solid `#0E0E10` (dark, the default) or `#F2F0EA` (`theme="light"`); `background` replaces it.
+- Font: Bricolage Grotesque through `@remotion/google-fonts`, or your own with `fontFamily`.
+
+For a clean wipe without paper, use [Slash Wipe](/docs/typography/slash-wipe).
+
+## Good to know
+
+- Length: 76 frames of motion at 30 fps (152 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: loads Bricolage Grotesque itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { TornEdge } from "@/components/remocn/torn-edge";
+
+const TornEdgeScene = () => <TornEdge title="Make it yours." accent="#3B5BFD" />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="TornEdge"
+    component={TornEdgeScene}
+    durationInFrames={220}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A gradient paper sheet tears across the frame, the halves part, and the headline is printed on the stage underneath. Pass `title` and `accent` (the mid colour of the sheet gradient); it ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "title",
+      type: "string",
+      default: "\"Make it yours.\"",
+      description: "Headline printed on the stage underneath the sheet.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Mid colour of the sheet's gradient (gradients.sh \"fluted\").",
+    },
+    {
+      name: "tear",
+      type: "number",
+      default: "34",
+      description: "Frames for the tear to run across the sheet.",
+    },
+    {
+      name: "spread",
+      type: "number",
+      default: "0.205",
+      description: "How far each half pulls away, as a share of the frame height.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Stage fill under the sheet; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Bricolage Grotesque\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the headline around the frame's center; the sheet stays full-bleed.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Colour scheme; ships light and dark.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a torn paper sheet rip away to reveal a headline in Remotion?
+
+Install Torn Edge with `npx shadcn@latest add @remocn/torn-edge` and render `<TornEdge title="Make it yours." />`. A tear runs across the gradient sheet, the halves pull apart and the headline is underneath. Budget at least 76 frames at 30 fps (152 at 60 fps), plus a hold.
+
+### Can the headline sit on a gradient background?
+
+`background` is a solid color: the stage is drawn as an SVG fill, so a CSS gradient string does not work there. Pass `background="transparent"` and put your gradient behind the component:
+
+```tsx
+<AbsoluteFill style={{ background: "linear-gradient(135deg, #1D2A8F, #FF7A3D)" }}>
+  <TornEdge title="Make it yours." background="transparent" />
+</AbsoluteFill>
+```
+
+### Can I change the colors of the paper sheet?
+
+`accent` sets the middle color of the sheet's gradient. The other stops (`#1D2A8F`, `#FF7A3D`, `#FFE2C4`) are fixed; change them in the copied file.
+
+### Do I need `@remotion/noise` or `@remotion/three`?
+
+No. The torn edge is built inside the component from its own value noise and SVG filters; it installs only `remotion` and `@remotion/google-fonts`.
+
+## Related effects
+
+- [Slash Wipe](/docs/typography/slash-wipe): a clean diagonal wipe with no paper texture.
+- [Fade Through](/docs/typography/fade-through): a soft fade into the headline.
+- [Embargo Lift](/docs/typography/embargo-lift): black redaction bars lift off an announcement.

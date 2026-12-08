@@ -1,0 +1,174 @@
+---
+title: Sequel Numeral
+description: "The wordmark opens beside a giant numeral that drops in and grows, with a part-two tagline."
+component: sequel-numeral
+vibe: premium
+length: 98
+useWhen:
+  - "A v2 or sequel announcement where the version number is the hero."
+  - "A launch of a second season, edition or generation of a product."
+  - "An out-now end card for a release."
+avoidWhen:
+  - "The name matters more than the number — use `introducing`."
+  - "You want a countdown ending in the logo — use `glyph-matrix`."
+  - "A plain tagline close with no numeral — use `first-light`."
+askedAs:
+  - "v2 announcement"
+  - "big number two reveal"
+  - "I want a huge version number dropping in next to our name"
+  - "part two or second edition launch with a giant numeral and tagline"
+  - "season 2 style title for a new release"
+  - "sequel title card with huge digit"
+  - "v2 announcement where a giant number drops in beside the wordmark"
+  - "part two release with a huge version number and tagline"
+---
+
+To animate a v2 announcement where a giant number drops in beside the wordmark and grows, with a "part two" style tagline, use Sequel Numeral. It is a Remotion logo sting: the name fades up with the numeral as a small superscript, the numeral drops onto the baseline and swells huge while the name shrinks aside, then the tagline rises underneath.
+
+<ComponentPreview name="sequel-numeral" />
+
+<InstallBlock name="sequel-numeral" />
+
+## How to build this in Remotion
+
+You don't need to load a Google Font yourself, tune `spring()` configs or add `@remotion/motion-blur`. Install the component and pass the name, numeral and tagline:
+
+```bash
+npx shadcn@latest add @remocn/sequel-numeral
+```
+
+## Good to know
+
+- Length: 98 frames of motion at 30 fps (196 at 60 fps). The Usage example hands Remotion 280 at 60 fps, which adds a hold. See [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion` and `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate` and `timeline`.
+- Font: Rubik is loaded by the component through `@remotion/google-fonts/Rubik` and the frame waits for it, so the default needs no setup. If you pass another `fontFamily`, load that font in your project first.
+- `numeral` takes any short string, so "2", "v2" or "II" all work.
+- Phase timing: besides `speed` and `hold`, the `timing` prop moves or stretches each phase by the ids `name`, `superscript`, `drop`, `grow` and `tagline`, in 30 fps frames.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { SequelNumeral } from "@/components/remocn/sequel-numeral";
+
+const SequelNumeralScene = () => (
+  <SequelNumeral
+    name="remocn"
+    numeral="2"
+    tagline="Part two. Out now."
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="SequelNumeral"
+    component={SequelNumeralScene}
+    durationInFrames={280}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The name appears with a small superscript numeral, which drops and swells into a giant numeral beside it before the tagline fades in. Pass `name`, `numeral` and `tagline`; `accent` colours the numeral and is red by default. Ships light and dark.
+
+## Timing
+
+In 30 fps frames, at `speed={1}` and the default `hold={32}`:
+
+| Frames | Motion |
+| --- | --- |
+| 0–18 | The name fades up |
+| 10–22 | The numeral fades in as a superscript and holds |
+| 42–52 | The numeral drops onto the baseline |
+| 50–76 | The numeral grows huge beside the shrinking name and settles |
+| 82–98 | The tagline rises under the lockup |
+
+A longer `hold` pushes the drop, grow and tagline later by the same amount.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "name",
+      type: "string",
+      default: "\"remocn\"",
+      description: "Product name shown beside the numeral.",
+    },
+    {
+      name: "numeral",
+      type: "string",
+      default: "\"2\"",
+      description: "Numeral or short text that grows into the hero.",
+    },
+    {
+      name: "tagline",
+      type: "string",
+      default: "\"Part two. Out now.\"",
+      description: "Line that fades in under the lockup.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "RED",
+      description: "Colour of the giant numeral.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Stage fill colour; overrides the theme background.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Rubik\"",
+      description: "Typeface for the numeral and tagline. Load the font in your project first.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "32",
+      description: "Frames the numeral sits as a superscript before it drops and grows.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier for the whole timeline; 1 is normal speed.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Dark or light palette and ground.",
+    },
+    {
+      name: "timing",
+      type: "Timing<\"name\" | \"superscript\" | \"drop\" | \"grow\" | \"tagline\">",
+      description: "Per-phase overrides: { start, length, stretch } by element id, in 30 fps frames.",
+    },
+  ]}
+/>

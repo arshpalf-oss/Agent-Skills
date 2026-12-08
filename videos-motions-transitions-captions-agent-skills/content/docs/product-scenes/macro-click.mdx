@@ -1,0 +1,200 @@
+---
+title: Macro Click
+description: "A macro close-up of a site builder: a click publishes, the status flips to Live, and the view pulls back."
+component: macro-click
+vibe: tech
+length: 122
+useWhen:
+  - "A publishing or site-builder launch where one click is the pitch."
+  - "A macro-style opener that starts tight on a control and pulls back to reveal the result."
+  - "A one-line promise overlaid on the finished page, set through `title`."
+avoidWhen:
+  - "You want a browser window with a landing page whose CTA is clicked — use `url-bar-cta`."
+  - "You want the whole editor with a timeline and export — use `timeline-editor`."
+  - "You want a build log and deploy status — use `deploy-pipeline`."
+askedAs:
+  - "macro close-up click"
+  - "publish button then pull back"
+  - "start tight on a button, click it, status turns Live and the camera zooms out"
+  - "I want a one-click publish moment shown as a cinematic close-up"
+  - "opener where a tiny control reveals the whole product as the view widens"
+  - "site builder pitch: one click and your site goes live"
+---
+
+<ComponentPreview name="macro-click" />
+
+<InstallBlock name="macro-click" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { MacroClick } from "@/components/remocn/macro-click";
+
+const MacroClickScene = () => (
+  <MacroClick
+    title="One click. It's live."
+    url="acme.dev/launch"
+    heroLine="Ship the launch today."
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="MacroClick"
+    component={MacroClickScene}
+    durationInFrames={300}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+The camera starts tight on the builder toolbar; the cursor clicks the publish button (`publishLabel`), which shows `busyLabel` and then `liveLabel`, the URL fills in, and the view pulls back to reveal the published hero page. The `title` headline fades in and a toast closes the beat. Pass `title`, `docTitle`, `url`, `heroLine` and `pages`. The hero photo defaults to a file that only exists in the Remocn repo, so pass your own `src`. Ships dark by default and light.
+
+The ground is a live gradients.sh shader (`GshGround`), installed with the component as `@remocn/gsh`. Pick another look with the `ground` preset prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark palette",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color for highlights, buttons and progress",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of the gradient ground; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Geist\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "title",
+      type: "string",
+      default: "\"One click. It's live.\"",
+      description: "Headline that fades in after the pull-back",
+    },
+    {
+      name: "docTitle",
+      type: "string",
+      default: "\"Launch site\"",
+      description: "Document name in the builder toolbar",
+    },
+    {
+      name: "publishLabel",
+      type: "string",
+      default: "\"Publish\"",
+      description: "Idle label of the publish button",
+    },
+    {
+      name: "busyLabel",
+      type: "string",
+      default: "\"Publishing\"",
+      description: "Button label while publishing",
+    },
+    {
+      name: "liveLabel",
+      type: "string",
+      default: "\"Live\"",
+      description: "Button label once the site is live",
+    },
+    {
+      name: "url",
+      type: "string",
+      default: "\"remocn.dev/launch\"",
+      description: "Address shown once published",
+    },
+    {
+      name: "toast",
+      type: "string",
+      default: "\"Your site is live\"",
+      description: "Toast text after the site goes live",
+    },
+    {
+      name: "pages",
+      type: "string[]",
+      default: "[\"Home\", \"Pricing\", \"Changelog\", \"Docs\"]",
+      description: "Page names in the builder navigation",
+    },
+    {
+      name: "heroLine",
+      type: "string",
+      default: "\"Ship the launch today.\"",
+      description: "Hero headline on the published page",
+    },
+    {
+      name: "heroSub",
+      type: "string",
+      default: "\"Write the brief, pick the beats and render the film before lunch.\"",
+      description: "Line under the hero headline on the site preview.",
+    },
+    {
+      name: "ctaLabel",
+      type: "string",
+      default: "\"Start free\"",
+      description: "Call to action in the site preview's nav.",
+    },
+    {
+      name: "inviteLabel",
+      type: "string",
+      default: "\"Invite\"",
+      description: "Button next to Publish in the toolbar.",
+    },
+    {
+      name: "src",
+      type: "string",
+      description: "Hero image URL; default exists only in the Remocn repo",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+    {
+      name: "ground",
+      type: "GshPresetId",
+      description: "gradients.sh preset id for the backdrop shader",
+    },
+    {
+      name: "groundParams",
+      type: "Partial<GradientParams>",
+      description: "Overrides for the backdrop shader parameters",
+    },
+  ]}
+/>

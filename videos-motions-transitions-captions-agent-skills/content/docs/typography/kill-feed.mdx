@@ -1,0 +1,178 @@
+---
+title: Kill Feed
+description: "Game kill feed animation for Remotion: shipped features land as kills in a game-style feed with streak callouts, ending on a big gradient PENTA SHIP banner."
+component: kill-feed
+vibe: playful
+length: 69
+useWhen:
+  - "A playful recap where each shipped win lands as a kill in a game-style feed."
+  - "A feature roundup that builds to a big multi-kill banner."
+avoidWhen:
+  - "You want a single boss defeated by named hits — use `boss-bar`."
+  - "You want a plain list of items — use `index-list`."
+askedAs:
+  - "game kill feed text"
+  - "I want eliminations listed building to a big banner"
+  - "playful recap where each shipped win is a kill"
+  - "feature roundup ending in a multikill style PENTA banner"
+  - "gaming eliminated feed"
+  - "esports banner recap"
+  - "recap where shipped features show up like a game kill feed"
+  - "kill feed with streak callouts ending on a multi kill banner"
+---
+
+In Remotion, Kill Feed turns a recap into a game-style kill feed: each shipped feature lands as a kill line with a streak callout, the gaps tighten, and a big gradient PENTA SHIP banner slams across the middle. Use it for a playful release recap or a week-in-review.
+
+<ComponentPreview name="kill-feed" />
+
+<InstallBlock name="kill-feed" />
+
+## How to build this in Remotion
+
+You don't need `TransitionSeries`, `Sequence` or `spring()` for this. Install the component and pass your kills:
+
+```bash
+npx shadcn@latest add @remocn/kill-feed
+```
+
+Every kill, the banner and the caption are elements in `timeline.ts`; lines, callouts and the banner slam with `interpolate()` over `Easing` curves inside one scene.
+
+## Good to know
+
+- Length: 69 frames of motion at 30 fps (138 at 60 fps) with the default props; the demo plays 105 frames, which adds a hold. Kills arrive 14, 12, 10, then 8 frames apart, and the banner slams in 4 frames after the last one; more than five kills keep the 8-frame gap. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Fonts: loads Chakra Petch and Manrope itself through `@remotion/google-fonts`. Pass `fontFamily` to use your own face, and load that font in your project.
+- Callouts: callout `i` shows under kill `i` and rolls out when the next kill lands, and the last kill fires the banner instead. So `callouts` should have one fewer item than `kills`; extra callouts are ignored and missing ones leave a kill without a callout.
+- The banner gradient is fixed in the copied file (`BAND`); `accent` does not recolor it.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { KillFeed } from "@/components/remocn/kill-feed";
+
+const KillFeedScene = () => (
+  <KillFeed kills={["Manual keyframes", "Render queue", "Stock templates"]} banner="Triple ship" />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="KillFeed"
+    component={KillFeedScene}
+    durationInFrames={210}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Elimination lines drop into a game-style feed one by one with streak callouts, and the last kill fires a gradient banner with a caption. Pass `kills`, `callouts`, `banner` and `caption`; it ships light and dark.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "kills",
+      type: "string[]",
+      description: "One feed line per elimination, in order. Remocn is always the one getting the kill.",
+    },
+    {
+      name: "callouts",
+      type: "string[]",
+      description: "The streak callout after each kill, bottom left. The last kill fires the banner instead.",
+    },
+    {
+      name: "banner",
+      type: "string",
+      default: "\"Penta ship\"",
+      description: "The multi-kill banner that slams across the middle after the last kill.",
+    },
+    {
+      name: "caption",
+      type: "string",
+      default: "\"5 / 5 eliminated\"",
+      description: "Small line under the banner, next to the logo.",
+    },
+    {
+      name: "streakLabel",
+      type: "string",
+      default: "\"Streak\"",
+      description: "Label over each streak callout, followed by the streak count.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "shake",
+      type: "number",
+      default: "1",
+      description: "Strength of the camera kick on each hit; 0 holds the frame still.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Small markers: the streak tick and the caption rule.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Chakra Petch\"",
+      description: "Typeface for the copy. Chakra Petch loads itself; load any other face in your project first.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Colour scheme; ships light and dark.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier; above 1 plays faster.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a Remotion recap where features show up like a game kill feed?
+
+Install Kill Feed with `npx shadcn@latest add @remocn/kill-feed` and pass `kills`, `callouts` and `banner`.
+
+### Does it work with more or fewer than five kills?
+
+Yes. Kill lines follow each other with a tightening gap and the banner follows the last one; give `callouts` one item fewer than `kills`.
+
+## Related effects
+
+- [Boss Bar](/docs/typography/boss-bar): a boss health bar drained by named hits.
+- [Index List](/docs/typography/index-list): a numbered feature list with a highlight band.
+- [Round Slam](/docs/typography/round-slam): ROUND 1 slams in, then a one-word finisher.
+- [Week Shipped](/docs/typography/week-shipped): a weekly recap, each weekday rolling in.

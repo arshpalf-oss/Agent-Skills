@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, staging]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+      # Includes lib/docs-meta.test.ts, which guards the registry <-> docs
+      # contract the remocn skill reads at runtime.
+      - run: bun run test
+      # Component tests in jsdom (vitest), kept out of `bun test` by bunfig.toml.
+      - run: bun run test:dom
+      - run: bun run registry:check
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+        env:
+          SHOWCASES_API_URL: ${{ vars.SHOWCASES_API_URL || 'https://manager.remocn.dev' }}

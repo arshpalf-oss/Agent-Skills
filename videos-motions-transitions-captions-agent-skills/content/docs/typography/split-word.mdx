@@ -1,0 +1,166 @@
+---
+title: Split Word
+description: "A giant word splits open along a thin hairline and a status word, such as Available, slides into the opening inside the headline over an aurora gradient band."
+component: split-word
+vibe: premium
+length: 94
+useWhen:
+  - "A 'Now Available' style reveal where a status word appears inside the headline itself."
+  - "A premium announcement where one word is split to let a second word through a gradient sky."
+  - "A short two-word message that should feel like the first word opens up to reveal the second."
+avoidWhen:
+  - "You want a gradient slash to wipe a large title in — use `slash-wipe`."
+  - "The words should build up one after another into a phrase — use `kinetic-center-build`."
+  - "The reveal is plain text appearing, not a physical split — use `typewriter`."
+askedAs:
+  - "word cut open by hairline"
+  - "now available status reveal"
+  - "I want a huge word split by a thin line with a second word sliding in the gap"
+  - "premium announcement where the status word appears inside the headline"
+  - "availability news like now live revealed within a title"
+  - "viewer sees a headline open up to reveal the key message in the middle"
+  - "giant word splits along a hairline and a status word slides into the gap"
+  - "headline cracks open in the middle to show a second word"
+---
+
+In Remotion, Split Word reveals a status word inside a headline: a giant word rises in letter by letter, a thin hairline cuts through its middle, the two halves slide apart and a second word such as "Available" sits in the opening on an aurora gradient band. Use it for a "Now Available", "Now Live" or "Coming Soon" announcement.
+
+<ComponentPreview name="split-word" />
+
+<InstallBlock name="split-word" />
+
+## How to build this in Remotion
+
+You don't have to clip two copies of the headline with `clip-path`, animate them apart with `spring()` and fit the text with `@remotion/layout-utils`. Install the component and pass the two words:
+
+```bash
+npx shadcn@latest add @remocn/split-word
+```
+
+Both words are drawn as SVG outlines that ship inside the component, so it loads no font and measures nothing in the DOM. The schedule in `timeline.ts` rises each letter `stagger` frames after the one before, draws the hairline (`cut`, 10 frames), splits the word (`open`, 24 frames), holds the slit wide open for `hold` frames and then settles it to a narrower band (`settle`, 26 frames).
+
+## Good to know
+
+- Length: 94 frames of motion at 30 fps (188 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Font: there is no font prop. The letters are built-in outlines of the uppercase alphabet A–Z, so both words are set in caps; digits, punctuation and accented letters become spaces. To use another typeface, replace the outlines in the copied file.
+- Size: there is no font-size prop either. The giant word is scaled to fill the frame's width inside a margin, the inserted word is at most about half its size and shrinks to fit the width, and the whole block shrinks to fit the height. A long word or a long insert fits, it just gets smaller.
+- The aurora band is always on: it is a fixed full-frame sky that only the slit shows, set by the `AURORA` constant in the copied file (mint `#A0F0C8`, teal `#3FB5A3`, indigo `#5147B6`, mauve `#B25C9C`). `accent` colors the hairline; `background` replaces the ground around the word, not the band.
+- Installs: `remotion` from npm, plus the remocn helpers `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { SplitWord } from "@/components/remocn/split-word";
+
+const SplitWordScene = () => <SplitWord word="Now" insert="Available" accent="#3B5BFD" />;
+
+export const RemotionRoot = () => (
+  <Composition
+    id="SplitWord"
+    component={SplitWordScene}
+    durationInFrames={252}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+`word` rises in letter by letter, a hairline cuts through its middle, and the two halves slide apart to open an aurora-gradient band where `insert` sits. The halves then settle back with a small offset. It ships light and dark through `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "word",
+      type: "string",
+      default: "\"Now\"",
+      description: "The huge word that gets split open.",
+    },
+    {
+      name: "insert",
+      type: "string",
+      default: "\"Available\"",
+      description: "The word revealed inside the gap.",
+    },
+    {
+      name: "stagger",
+      type: "number",
+      default: "3",
+      description: "Frames between letters as the word rises in.",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "14",
+      description: "Frames the slit stays wide open before it settles.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Color of the hairline cut.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark ground; ships both.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a giant word split open and reveal a word inside it in Remotion?
+
+Install Split Word with `npx shadcn@latest add @remocn/split-word` and pass `word` (the headline that opens) and `insert` (the status word revealed in the gap), for example `word="Now"` and `insert="Available"`.
+
+### Can I use lowercase letters or numbers?
+
+No. Both words are set in uppercase from built-in A–Z outlines, and any other character is drawn as a space.
+
+### Can I turn off or recolor the aurora band?
+
+Not with a prop. Edit the `AURORA` colors in the copied file.
+
+## Related effects
+
+- [Slash Wipe](/docs/typography/slash-wipe): a gradient slash wipes a large title in.
+- [Kinetic Center Build](/docs/typography/kinetic-center-build): words build up one after another into a phrase.
+- [Typewriter](/docs/typography/typewriter): plain text typed in, with no split.

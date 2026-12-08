@@ -1,0 +1,193 @@
+---
+title: Bokeh Title
+description: "Bokeh title for Remotion: blurry drifting bokeh lights form a pattern, then defocus as a serif headline resolves. A premium or lifestyle brand intro."
+component: bokeh-title
+vibe: premium
+length: 152
+useWhen:
+  - "An opening title for a premium or lifestyle launch where the headline should resolve from a blur of lights."
+  - "A cinematic cold open that needs atmosphere before the product name appears."
+avoidWhen:
+  - "The scene needs crisp, fast type with no atmosphere - use `tracking-in`."
+  - "You only want a blur-to-sharp text resolve with no lights - use `focus-blur-resolve`."
+  - "You want a simple fade-up of a title - use `staggered-fade-up`."
+askedAs:
+  - "title from out of focus lights"
+  - "serif headline sharpens from bokeh"
+  - "I want glowing bokeh dots that settle into a sharp headline"
+  - "premium lifestyle opening title with blurred lights"
+  - "cinematic opener where lights form a pattern first"
+  - "headline resolves from soft drifting light circles"
+  - "serif headline resolves out of blurry drifting bokeh lights"
+  - "bokeh lights form a pattern before a premium brand intro title"
+---
+
+In Remotion, Bokeh Title makes a serif headline resolve out of blurry, drifting bokeh lights: a focus pull first snaps the lights into a pattern, then they defocus again as the title and subtitle come into focus. Use it as the opening title of a premium or lifestyle launch.
+
+<ComponentPreview name="bokeh-title" />
+
+<InstallBlock name="bokeh-title" />
+
+## How to build this in Remotion
+
+You don't need `@remotion/noise` or a canvas particle system. Install the component and pass your title:
+
+```bash
+npx shadcn@latest add @remocn/bokeh-title
+```
+
+The lights are SVG shapes blurred with CSS `filter`, placed on the pattern with `getLength` and `getPointAtLength` from `@remotion/paths`; focus and color move with `interpolate()` and `interpolateColors()` on `Easing.bezier` curves. `pattern` and `shape` pick the arrangement and aperture, `hold` how long the pattern stays sharp.
+
+## Good to know
+
+- Length: 152 frames of motion at 30 fps (304 at 60 fps) with the default props; the demo plays 190 frames, which adds a hold. The timing is fixed: a longer composition only holds the last frame longer. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion are doubled, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/google-fonts`, `@remotion/paths` from npm, plus the remocn helpers `glide`, `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Fonts: loads Instrument Serif, Instrument Sans and Manrope itself through `@remotion/google-fonts`, so there is no font to load. Pass `fontFamily` to use your own face, and load it in your project.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { BokehTitle } from "@/components/remocn/bokeh-title";
+
+const BokehTitleScene = () => (
+  <BokehTitle
+    title="Launch films, made in code"
+    subtitle="remocn · Spring release"
+    pattern="grid"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="BokehTitle"
+    component={BokehTitleScene}
+    durationInFrames={380}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Out-of-focus bokeh lights drift, a focus pull snaps them into a mark or grid pattern, then they defocus again as the serif title and subtitle resolve. Pass `title` and `subtitle` (split on ' · ' for a lead and a tail) and choose `pattern` and `shape`; it ships light and dark through `theme`.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "title",
+      type: "string",
+      default: "\"Launch films, made in code\"",
+      description: "Serif headline that resolves from the bokeh",
+    },
+    {
+      name: "subtitle",
+      type: "string",
+      default: "\"remocn · Spring release\"",
+      description: "Line under the title; ' · ' splits a lead from the rest",
+    },
+    {
+      name: "pattern",
+      type: "\"mark\" | \"grid\"",
+      default: "\"mark\"",
+      description: "What the lights resolve into during the rack focus.",
+      description: "Arrangement the lights snap into: mark or grid",
+    },
+    {
+      name: "shape",
+      type: "\"circle\" | \"hexagon\"",
+      default: "\"circle\"",
+      description: "Aperture shape of the out-of-focus lights.",
+      description: "Shape of each bokeh light: circle or hexagon",
+    },
+    {
+      name: "hold",
+      type: "number",
+      default: "24",
+      description: "Frames the pattern stays sharp before focus racks back to the title.",
+    },
+    {
+      name: "ambient",
+      type: "number",
+      default: "24",
+      description: "Number of out-of-focus lights drifting in front of the pattern.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "Accent color (any valid CSS color)",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Instrument Serif\"",
+      description: "Typeface for the copy. Instrument Serif loads by default; load any other face in your project first.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "grain",
+      type: "boolean",
+      default: "true",
+      description: "Film grain over the scene.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback multiplier.",
+      description: "Playback speed multiplier",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Dark = night lights; light = soft daylight bokeh.",
+      description: "Ships light and dark palettes",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How can I make a serif headline in Remotion that resolves out of blurry drifting bokeh lights?
+
+Install Bokeh Title with `npx shadcn@latest add @remocn/bokeh-title`, pass `title` and `subtitle`, and choose `pattern` and `shape` for the lights.
+
+### How long should the composition be?
+
+At least 152 frames at 30 fps (304 at 60 fps). The Usage example's 380 frames at 60 fps adds a hold.
+
+## Related effects
+
+- [Tracking In](/docs/typography/tracking-in): crisp, fast type with no atmosphere.
+- [Aspect Slit](/docs/typography/aspect-slit): a cinematic title card through a slit.
+- [Focus Blur Resolve](/docs/typography/focus-blur-resolve): a word that pulls into focus from blur.
+- [Fog Rise](/docs/typography/fog-rise): display text that materializes out of fog.

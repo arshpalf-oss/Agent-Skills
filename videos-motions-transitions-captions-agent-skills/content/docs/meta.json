@@ -1,0 +1,29 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "getting-started",
+    "guides",
+    "craft",
+    "layout",
+    "typography",
+    "numbers",
+    "ui",
+    "shaders",
+    "filters",
+    "captions",
+    "icons",
+    "ui-blocks",
+    "product-scenes",
+    "media",
+    "ai",
+    "transitions",
+    "social",
+    "templates",
+    "effects",
+    "motion-graphics",
+    "logo-stings",
+    "camera",
+    "graphic-looks",
+    "compositions"
+  ]
+}

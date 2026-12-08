@@ -1,0 +1,200 @@
+---
+title: Speed Trap
+description: "A speedometer-style top-speed readout locks on 348 km/h over a segmented bar with last year's marker and the delta"
+component: speed-trap
+vibe: data
+length: 65
+useWhen:
+  - "A performance beat where a top-speed style readout locks on your headline number against last year's mark."
+  - "A release recap that wants a motorsport telemetry look: segmented bar, sector labels and a delta against the previous version."
+  - "A speed or throughput claim that needs a visible year-over-year comparison, not just a bare number."
+avoidWhen:
+  - "You want a single quiet figure with no bar or comparison — use `compact-stat`."
+  - "The comparison is between two timers racing each other — use `timer-duel`."
+  - "The value is a percentage or a score on a dial rather than a speed — use `radial-bars`."
+askedAs:
+  - "top speed readout"
+  - "348 km/h delta"
+  - "I want a speed gauge locking on our top number over a segmented bar"
+  - "show a performance record versus last year with a marker"
+  - "racing style speed readout with the gain highlighted"
+  - "viewer sees the readout lock and a delta against the previous best"
+---
+
+<ComponentPreview name="speed-trap" />
+
+<InstallBlock name="speed-trap" />
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { SpeedTrap } from "@/components/remocn/speed-trap";
+
+const SpeedTrapScene = () => (
+  <SpeedTrap
+    value={348}
+    previous={300}
+    unit="km/h"
+    banner="Top speed"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="SpeedTrap"
+    component={SpeedTrapScene}
+    durationInFrames={230}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+A three-sector bar track snaps out and the readout floods up to the final value while a gradient bar races with it. On lock the number kicks, a banner wipes in, last year's mark drops onto the bar and the delta slice and comparison line appear. Pass `value`, `previous`, `max` and `unit`. It ships light and dark through the `theme` prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "value",
+      type: "number",
+      default: "348",
+      description: "Speed the readout locks on.",
+    },
+    {
+      name: "previous",
+      type: "number",
+      default: "300",
+      description: "Last year's mark, drawn as a line on the bar. The delta is computed from it.",
+    },
+    {
+      name: "max",
+      type: "number",
+      default: "360",
+      description: "Full scale of the bar.",
+    },
+    {
+      name: "unit",
+      type: "string",
+      default: "\"km/h\"",
+      description: "Unit after the number.",
+    },
+    {
+      name: "banner",
+      type: "string",
+      default: "\"Top speed\"",
+      description: "Banner that flashes when the readout locks.",
+    },
+    {
+      name: "previousLabel",
+      type: "string",
+      default: "\"2025\"",
+      description: "Label on the previous mark.",
+    },
+    {
+      name: "comparison",
+      type: "string",
+      default: "\"vs last year\"",
+      description: "Text after the delta, e.g. \"vs last year\".",
+    },
+    {
+      name: "label",
+      type: "string",
+      default: "\"Speed trap · Sector 3\"",
+      description: "Small label at the top left.",
+    },
+    {
+      name: "lockAt",
+      type: "number",
+      default: "42",
+      description: "Frame the readout locks on the value; the count runs up to it.",
+    },
+    {
+      name: "sectors",
+      type: "number",
+      default: "3",
+      description: "Number of sectors the bar is split into.",
+    },
+    {
+      name: "accent",
+      type: "string",
+      default: "\"#3B5BFD\"",
+      description: "The live dot next to the label.",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Background fill; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Sora\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "logo",
+      type: "React.ReactNode",
+      description: "Replaces the remocn mark.",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of the foreground around the frame's center; the background stays put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Ships light and dark.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier; 1 is the designed pace.",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a speedometer-style readout that locks on a number in Remotion?
+
+Install Speed Trap with `npx shadcn@latest add @remocn/speed-trap` and pass `value`, `previous`, `max` and `unit`. The readout floods up to the value over a segmented bar, locks with a kick, then last year's marker drops onto the bar and the difference appears. It is built with `interpolate()` and plain HTML and SVG.
+
+### What are the defaults?
+
+`value` 348, `previous` 300, `max` 360, `unit` "km/h", `banner` "Top speed", `previousLabel` "2025" and `comparison` "vs last year". Set `previous` to your own earlier figure; the defaults are only demo values.
+
+### How is the difference computed?
+
+`value - previous`, rounded, with a sign and the unit: the defaults read `+48 km/h` followed by the `comparison` text. The bar also outlines the slice between the two marks.
+
+### Do I need to load the Sora font?
+
+No. The component loads Sora itself through `@remotion/google-fonts`. Only a custom `fontFamily` needs loading in your project.
+
+### How long is it?
+
+The readout locks at frame 42 at 30 fps (`lockAt`) and the comparison line finishes around frame 68, then the frame holds. The timing is the same at any frame rate: give a 60 fps composition at least 136 frames. The usage example's 230 frames at 60 fps includes a hold.
+
+## Related effects
+
+- [Compact Stat](/docs/numbers/compact-stat): a single quiet figure with no bar or comparison.
+- [Timer Duel](/docs/numbers/timer-duel): two timers racing each other.
+- [Radial Bars](/docs/numbers/radial-bars): a percentage or score on a dial.

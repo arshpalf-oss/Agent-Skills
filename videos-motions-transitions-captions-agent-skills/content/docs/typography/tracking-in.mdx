@@ -1,0 +1,124 @@
+---
+title: Tracking In
+description: "A brand name snaps into focus: wide letter-spacing tightens and the blur fades with a spring, all letters moving together as one word."
+component: tracking-in
+vibe: premium
+length: 90
+useWhen:
+  - "A title word or brand name should feel like it is focusing into place — tracking collapse is the right metaphor for clarity, precision, or sharpness."
+  - "The design is typographically driven and the letter-spacing motion is the centerpiece of the entrance."
+  - "A premium or cinematic tone is required — the spring-driven collapse reads as designed and intentional, not incidental."
+avoidWhen:
+  - "You want per-character stagger — `tracking-in` moves all letters as one unit; use `soft-blur-in` for a per-character blur-and-rise stagger instead."
+  - "The text is a sentence rather than a single bold word — wide initial tracking on a long phrase is illegible until it collapses; use `staggered-fade-up` for multi-word body text."
+  - "The scene is playful or casual — the typographic tracking motion reads as serious and editorial; use `spring-scale-in` for a bouncy entrance instead."
+askedAs:
+  - "letter spacing collapse focus"
+  - "title focuses into place"
+  - "I want a brand name whose spacing tightens and blur clears with a springy feel"
+  - "title entrance like a camera pulling focus"
+  - "wide-spaced letters pulling together to form the word"
+  - "viewer feels the word sharpen and settle"
+  - "letterSpacing and blur animate from wide to normal on a spring"
+  - "wide spaced blurry title that sharpens with a spring"
+---
+
+In Remotion, Tracking In collapses the letter spacing of a title from wide to normal while the blur clears, with a springy feel, and moves all the letters together as one unit. Use it for a title or brand name that should feel like it is focusing into place.
+
+<ComponentPreview name="tracking-in" />
+
+<InstallBlock name="tracking-in" />
+
+## How to make a brand name snap into focus
+
+A brand name that snaps into focus as wide letter-spacing tightens and the blur fades, with a bit of spring, is one component:
+
+```bash
+npx shadcn@latest add @remocn/tracking-in
+```
+
+- One `spring()` drives both: `letter-spacing` goes from `startTracking` (0.5em by default) to -0.03em, and `filter: blur()` from `startBlur` (12px) to 0, while the word fades in.
+- The spring config is fixed at `damping: 18, stiffness: 90` and is not a prop; to change the springiness, edit it in the copied file. `speed` plays the whole entrance faster or slower.
+- All letters move as one unit. For a per-letter blur-and-rise stagger use [Soft Blur In](/docs/typography/soft-blur-in).
+
+## Good to know
+
+- Length: 90 frames of motion at 30 fps (180 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion` from npm, plus the remocn helpers `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: Geist Sans through the `--font-geist-sans` CSS variable, with a system sans fallback. The font is set inline, so change it in the copied file; a `className` font does not override an inline style.
+- The motion runs on Remotion's `spring()`; `startTracking` (in em) and `startBlur` (in px) set where it starts.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { TrackingIn } from "@/components/remocn/tracking-in";
+
+const TrackingInScene = () => (
+  <TrackingIn text="REMOCN" startTracking={0.6} startBlur={14} />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="TrackingIn"
+    component={TrackingInScene}
+    durationInFrames={180}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "text",
+      type: "string",
+      required: true,
+      description: "The text to animate",
+    },
+    {
+      name: "startTracking",
+      type: "number",
+      default: "0.5",
+      description: "Initial letter-spacing in em. Animates down to -0.03em.",
+    },
+    {
+      name: "startBlur",
+      type: "number",
+      default: "12",
+      description: "Initial blur radius in pixels. Animates down to 0.",
+    },
+    {
+      name: "fontSize",
+      type: "number",
+      default: "96",
+      description: "Font size in pixels",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "700",
+      description: "CSS font-weight",
+    },
+    {
+      name: "color",
+      type: "string",
+      default: "\"#171717\"",
+      description: "Text color (any valid CSS color)",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier (1 = normal, 2 = twice as fast)",
+    },
+    {
+      name: "className",
+      type: "string",
+      description: "Optional className passed to the underlying span",
+    },
+  ]}
+/>

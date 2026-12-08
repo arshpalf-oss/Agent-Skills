@@ -1,0 +1,210 @@
+---
+title: Hot Slab Morph
+description: "A glowing blue panel morphs from a template picker into a prompt input card: a TransitionSeries presentation that morphs one rectangle into another between your own scenes"
+component: hot-slab-morph
+vibe: tech
+length: 24
+useWhen:
+  - "A beat that moves from choosing a template to describing a video in your own words."
+  - "A launch demo where one UI panel should visibly become the next control, with a hot light bloom in between."
+  - "You want a heated, glowing morph between two layouts instead of a cut."
+avoidWhen:
+  - "The two scenes share no panel to morph between — use `zoom-blur` for a general-purpose cut."
+  - "You want a clean geometric reveal with no glow — use `ring-cut`."
+  - "The cut should read as light, not a solid slab — use `bloom-ring`."
+askedAs:
+  - "glowing blue panel morphs into prompt box"
+  - "template card becomes input"
+  - "I want a glowing blue shape morphing from a template picker into a text box"
+  - "go from choosing a template to describing your own video"
+  - "one UI panel transforming into another in a launch demo"
+  - "a luminous slab reshapes and becomes the prompt input card"
+  - "glowing panel morph between two UI layouts"
+  - "shared element morph from one card to another"
+---
+
+In Remotion, Hot Slab Morph is a glowing panel morph: a hot blue slab lights up over a panel in the outgoing scene, reshapes through a haze into the position of a panel in the next scene, and cools into it. It ships as `HotSlabMorphDemo`, a template picker that becomes a prompt input card, and as `hotSlabMorph()`, a `TransitionSeries` presentation you can put between your own two scenes.
+
+<ComponentPreview name="hot-slab-morph" />
+
+<InstallBlock name="hot-slab-morph" />
+
+## How to morph a glowing panel from one scene into the next in Remotion
+
+You don't need a shared-element system, `@remotion/paths` or Framer Motion. Install the component:
+
+```bash
+npx shadcn@latest add @remocn/hot-slab-morph
+```
+
+To morph between panels in your own scenes, pass `hotSlabMorph()` to a `TransitionSeries.Transition` and tell it where the panel is in each scene. `from` and `to` are `[left, top, width, height]` as fractions of the frame:
+
+```tsx
+import { TransitionSeries, linearTiming } from "@remotion/transitions";
+import { hotSlabMorph } from "@/components/remocn/hot-slab-morph";
+
+// 60 fps composition: 24 frames of motion at 30 fps = 48 here.
+export const TemplateToPrompt = () => (
+  <TransitionSeries>
+    <TransitionSeries.Sequence durationInFrames={132}>
+      <MyTemplatePicker />
+    </TransitionSeries.Sequence>
+    <TransitionSeries.Transition
+      timing={linearTiming({ durationInFrames: 48 })}
+      presentation={hotSlabMorph({
+        from: [0.32, 0.4, 0.36, 0.42], // the template panel in scene A
+        to: [0.25, 0.44, 0.5, 0.2], // the prompt card in scene B
+      })}
+    />
+    <TransitionSeries.Sequence durationInFrames={168}>
+      <MyPromptCard />
+    </TransitionSeries.Sequence>
+  </TransitionSeries>
+);
+```
+
+- The slab is blue by default: `hot` `#2f62ff`, `core` `#8fb0ff`, `deep` `#1235d6`. Pass your own to recolor it.
+- Other options: `fromRadius` and `toRadius` (corner radius as a share of the frame), `haze` (the haze band rectangle, or `null` to drop it) and `hazeStrength`, `flood` and `floodBlend` (the light wash over the frame), `seed`.
+- In `HotSlabMorphDemo`, `accent` colors the UI of the demo scenes, not the slab. To recolor the slab there, pass `transition={{ hot, core, deep }}`.
+
+## Good to know
+
+- Length: 24 frames of motion at 30 fps (48 at 60 fps), the value for `linearTiming`. The `HotSlabMorphDemo` example below is a 60 fps composition of both demo scenes, so its `durationInFrames` (252) covers 66 + 84 − 24 frames at 30 fps, doubled. see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion`, `@remotion/transitions`, `@remotion/google-fonts` from npm, plus the remocn helpers `gsh`, `glide`, `frame-rate`. `gsh` is the gradients.sh shader ground of the demo scenes.
+- Font: the demo loads Hanken Grotesk through `@remotion/google-fonts`. Pass `fontFamily` to use your own face.
+
+## Usage
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { HotSlabMorphDemo } from "@/components/remocn/hot-slab-morph";
+
+const HotSlabMorphDemoScene = () => (
+  <HotSlabMorphDemo
+    lineA="Start from a template"
+    lineB="or just describe it"
+    prompt="A 30-second launch film for our new editor"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="HotSlabMorphDemo"
+    component={HotSlabMorphDemoScene}
+    durationInFrames={252}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+Scene A is a headline above a panel of template rows. The panel lights up as a hot slab, morphs with a haze into the position of the input card, and settles into scene B, a prompt box that types your request with a second headline above it. Pass `lineA`, `lineB` and `prompt` for the copy; it ships light and dark.
+
+The ground is a live gradients.sh shader (`GshGround`), installed with the component as `@remocn/gsh`. Pick another look with the `ground` preset prop.
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "theme",
+      type: "\"dark\" | \"light\"",
+      default: "\"dark\"",
+      description: "Light or dark palette for both scenes",
+    },
+    {
+      name: "accent",
+      type: "string",
+      description: "Accent color; defaults to the theme accent",
+    },
+    {
+      name: "ink",
+      type: "string",
+      description: "Text color of both scenes; overrides the theme ink.",
+    },
+    {
+      name: "background",
+      type: "string",
+      description: "Solid fill in place of both gradient grounds; pass \"transparent\" to drop it.",
+    },
+    {
+      name: "fontFamily",
+      type: "string",
+      default: "\"Hanken Grotesk\"",
+      description: "Typeface for the copy. Load the font in your project first.",
+    },
+    {
+      name: "lineA",
+      type: "string",
+      default: "\"Start from a template\"",
+      description: "Headline above the template panel in scene A",
+    },
+    {
+      name: "lineB",
+      type: "string",
+      default: "\"or just describe it\"",
+      description: "Headline above the prompt card in scene B",
+    },
+    {
+      name: "prompt",
+      type: "string",
+      default: "\"A 30-second launch film for our new editor\"",
+      description: "Text typed into the prompt card",
+    },
+    {
+      name: "placeholder",
+      type: "string",
+      default: "\"Describe your launch film\"",
+      description: "Prompt box text before typing starts",
+    },
+    {
+      name: "searchLabel",
+      type: "string",
+      default: "\"Search templates\"",
+      description: "Search field label at the top of the template panel",
+    },
+    {
+      name: "ground",
+      type: "GshPresetId",
+      description: "Preset id for the scene A gradients.sh shader ground",
+    },
+    {
+      name: "groundParams",
+      type: "Partial<GradientParams>",
+      description: "Overrides for the scene A shader parameters",
+    },
+    {
+      name: "groundB",
+      type: "GshPresetId",
+      description: "Preset id for the scene B gradients.sh shader ground",
+    },
+    {
+      name: "groundParamsB",
+      type: "Partial<GradientParams>",
+      description: "Overrides for the scene B shader parameters",
+    },
+    {
+      name: "transition",
+      type: "HotSlabMorphProps",
+      description: "Overrides for the transition presentation props",
+    },
+    {
+      name: "scale",
+      type: "number",
+      default: "1",
+      description: "Size of both scenes' heading and panels around the frame's center; the grounds stay put.",
+    },
+    {
+      name: "delay",
+      type: "number",
+      default: "0",
+      description: "Frames to hold the first frame before anything moves.",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier for the whole timeline.",
+    },
+  ]}
+/>

@@ -1,0 +1,209 @@
+---
+title: Typed Split Wipe
+description: "A centered line types on with no cursor, then exits through two opposing directional wipes that slice the letters apart without reflow."
+component: typed-split-wipe
+vibe: tech
+length: 75
+useWhen:
+  - "A product or feature introduction should type itself cleanly before breaking into controlled directional fragments."
+  - "One short anchor needs to remain visible while the surrounding words are erased independently."
+  - "The exit must cut through glyphs without allowing the surviving text to reflow."
+avoidWhen:
+  - "You need a conventional typewriter with a blinking caret and no exit — use `typewriter`."
+  - "Every character should rise or move independently — use `per-character-rise`."
+  - "One phrase should be consumed and replaced by another — use `caret-swap`."
+askedAs:
+  - "clean typing then split wipe exit"
+  - "cursorless typed intro"
+  - "I want a title typing itself without a cursor and leaving with opposing wipes"
+  - "feature intro that builds cleanly then breaks apart directionally"
+  - "controlled text exit where halves wipe away"
+  - "viewer sees tidy typing followed by a sharp divided exit"
+  - "text types itself without a cursor then splits apart"
+  - "typewriter without a caret that exits with two directional wipes"
+---
+
+In Remotion, Typed Split Wipe types a line in place with no visible cursor, then exits by splitting it: the start wipes away in one direction and the end in the other while the layout stays fixed. Use it for a product or feature intro that types cleanly and leaves with a directional exit.
+
+<ComponentPreview name="typed-split-wipe" />
+
+<InstallBlock name="typed-split-wipe" />
+
+## How to build this in Remotion
+
+You don't need a `string.slice()` typewriter plus a separate clip-path exit, `Sequence` or `TransitionSeries`. Install the component and pass the line in three parts:
+
+```bash
+npx shadcn@latest add @remocn/typed-split-wipe
+```
+
+The type-on renders only the typed substring on each frame, centered, with no caret. At `exitAt` it switches to a fixed layout that looks identical, so nothing reflows during the exit: the `prefix` is clipped right to left, the `suffix` words left to right with a `wordStagger`, and the `anchor` slides by `anchorShift` before it closes last from both sides. The schedule lives in `timeline.ts`.
+
+## Good to know
+
+- Length: 75 frames of motion at 30 fps (150 at 60 fps) with the default props. That is the minimum for its `Sequence`; add your own hold on top. The Usage example below is a 60 fps composition, so the numbers it hands to Remotion (`durationInFrames`, `Sequence` lengths) are doubled. The component's own props counted in frames stay in 30 fps frames at any frame rate, see [Frame rate](/docs/getting-started/installation#frame-rate).
+- Installs: `remotion` from npm, plus the remocn helpers `frame-rate`, `timeline`. The shadcn CLI copies the source into your project.
+- Font: Geist Sans through the `--font-geist-sans` CSS variable, with a system sans fallback. The font is set inline, so change it in the copied file; a `className` font does not override an inline style.
+- The line is passed in three parts, `prefix`, `anchor` and `suffix`: the anchor is the word that moves and closes last.
+
+## Usage
+
+The enter renders only the currently typed substring, so every hard character step remains centered. At `exitAt`, the component switches to a visually identical fixed layout. The prefix clips from right to left and suffix words clip from left to right with a stagger. While those gaps open, the anchor travels left by `anchorShift`, making the empty spaces on its two sides deliberately uneven before it closes last from both sides.
+
+```tsx
+// src/Root.tsx
+import { Composition } from "remotion";
+import { TypedSplitWipe } from "@/components/remocn/typed-split-wipe";
+
+const TypedSplitWipeScene = () => (
+  <TypedSplitWipe
+    prefix="Introducing"
+    anchor="X"
+    suffix="Ads MCP"
+  />
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="TypedSplitWipe"
+    component={TypedSplitWipeScene}
+    durationInFrames={150}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+### With Backdrop
+
+The component is transparent. The reference uses warm white text on an almost-black field.
+
+```tsx
+import { Composition } from "remotion";
+import { Backdrop } from "@/components/remocn/backdrop";
+import { TypedSplitWipe } from "@/components/remocn/typed-split-wipe";
+
+const TypedSplitWipeScene = () => (
+  <Backdrop fill={{ type: "color", value: "#101010" }}>
+    <TypedSplitWipe
+      prefix="Introducing"
+      anchor="X"
+      suffix="Ads MCP"
+    />
+  </Backdrop>
+);
+
+export const RemotionRoot = () => (
+  <Composition
+    id="TypedSplitWipe"
+    component={TypedSplitWipeScene}
+    durationInFrames={150}
+    fps={60}
+    width={1280}
+    height={720}
+  />
+);
+```
+
+<PropsTable title="Props"
+  rows={[
+    {
+      name: "prefix",
+      type: "string",
+      required: true,
+      description: "Leading text typed first and clipped right-to-left on exit",
+    },
+    {
+      name: "anchor",
+      type: "string",
+      required: true,
+      description: "Central segment that remains visible longest",
+    },
+    {
+      name: "suffix",
+      type: "string",
+      required: true,
+      description: "Space-delimited trailing words clipped left-to-right with a stagger",
+    },
+    {
+      name: "typeFrames",
+      type: "number",
+      default: "30",
+      description: "Frames used to type the complete line",
+    },
+    {
+      name: "exitAt",
+      type: "number",
+      default: "50",
+      description: "Frame on which the segmented exit begins",
+    },
+    {
+      name: "exitFrames",
+      type: "number",
+      default: "20",
+      description: "Frames used by the prefix wipe and final anchor close",
+    },
+    {
+      name: "wordStagger",
+      type: "number",
+      default: "4",
+      description: "Delay in frames between suffix word wipes",
+    },
+    {
+      name: "anchorShift",
+      type: "number",
+      default: "-72",
+      description: "Horizontal anchor travel in pixels during the prefix wipe",
+    },
+    {
+      name: "fontSize",
+      type: "number",
+      default: "42",
+      description: "Font size in pixels",
+    },
+    {
+      name: "fontWeight",
+      type: "number",
+      default: "400",
+      description: "CSS font-weight",
+    },
+    {
+      name: "color",
+      type: "string",
+      default: "\"#e8e8e8\"",
+      description: "Text color",
+    },
+    {
+      name: "speed",
+      type: "number",
+      default: "1",
+      description: "Playback speed multiplier",
+    },
+    {
+      name: "className",
+      type: "string",
+      description: "Optional className passed to the text container",
+    },
+  ]}
+/>
+
+## Common questions
+
+### How do I make a typewriter effect without a cursor in Remotion?
+
+Install Typed Split Wipe with `npx shadcn@latest add @remocn/typed-split-wipe` and pass `prefix`, `anchor` and `suffix`. The line types on in `typeFrames` frames with no caret.
+
+### How does the typed line leave the screen?
+
+Through two directional wipes: the prefix wipes one way, the suffix words the other, and the anchor closes last. Set when it starts with `exitAt` and how long it takes with `exitFrames`.
+
+### Can I keep the typing and skip the exit?
+
+There is no switch for it. End your `Sequence` before `exitAt`, or use [Typewriter](/docs/typography/typewriter) for a classic type-on with a blinking caret.
+
+## Related effects
+
+- [Typewriter](/docs/typography/typewriter): classic type-on with a blinking caret.
+- [Caret Swap](/docs/typography/caret-swap): a caret eats one phrase and types another.
+- [Per Character Rise](/docs/typography/per-character-rise): each character rises on its own.
