@@ -1,0 +1,1 @@
+Create a new folder for each project you make inside here with folder named as the project's name and make sure you don't edit any of the skills files and make changes only inside this folder itself.
