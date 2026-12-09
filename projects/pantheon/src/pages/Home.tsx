@@ -1,30 +1,22 @@
 import { Suspense, lazy, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, CornerDownLeft } from "lucide-react";
-/** three.js is 120 kB gzipped. The plate paints first, the instrument drops in. */
-const Instrument = lazy(() => import("../three/Instrument").then((m) => ({ default: m.Instrument })));
-import { Magnetic } from "../components/Magnetic";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowDown, ArrowRight, ArrowUpRight, CornerDownLeft } from "lucide-react";
 import { Film } from "../components/Film";
 import { Console, CONSOLE_TOOLS, type ToolKey } from "../components/Console";
+import { Magnetic } from "../components/Magnetic";
+import { Reticle } from "../components/Reticle";
 import { WORLDS } from "../lib/worlds";
-import { ARTIFACTS, HERO_STATS, PLAN, USER } from "../data/mock";
+import { HERO_STATS, PLAN, USER } from "../data/mock";
 import { useSound } from "../hooks/useSound";
 import { useToasts } from "../hooks/useToasts";
 import { useReveal } from "../motion/useReveal";
 import { prefersReduced } from "../motion/tokens";
 
-const ROOMS = WORLDS.filter((w) => w.id !== "home");
+/** three.js is 120 kB gzipped — the plate paints, then the instrument drops in */
+const Instrument = lazy(() => import("../three/Instrument").then((m) => ({ default: m.Instrument })));
 
-/** what each room is holding right now — the index is a ledger, not a menu */
-const STATE: Record<string, string> = {
-  scout: "9 sources · 2 claims disputed",
-  quill: "1 draft · 1,240 words",
-  forge: "11 slides · rendering",
-  kronos: "4h 11m of 5h 15m",
-  study: "38 cards due · 12 overdue",
-  atlas: "308 entries · 35 wired",
-};
+const ROOMS = WORLDS.filter((w) => w.id !== "home");
 
 const ROLE: Record<string, string> = {
   scout: "Answers with receipts",
@@ -35,274 +27,246 @@ const ROLE: Record<string, string> = {
   atlas: "Every technique in the repo",
 };
 
-const SKILLS_WIRED = 34;
+const STATE: Record<string, string> = {
+  scout: "9 sources · 2 claims disputed",
+  quill: "1 draft · 1,240 words",
+  forge: "11 slides · rendering",
+  kronos: "4h 11m of 5h 15m",
+  study: "38 cards due · 12 overdue",
+  atlas: "308 entries · 35 wired",
+};
+
+const SHOTS: [string, string, string][] = [
+  ["00:00", "Scout", "a field of light accepts a question"],
+  ["00:04", "Quill", "lines land one at a time on paper"],
+  ["00:08", "Forge", "a grid resolves into an artifact"],
+  ["00:12", "Kronos", "the dial closes the day"],
+];
 
 export function Home() {
   const nav = useNavigate();
   const { play, portal } = useSound();
   const { push } = useToasts();
-  const [node, setNode] = useState<number | null>(null);
+  const [hover, setHover] = useState<number | null>(null);
   const [tool, setTool] = useState<ToolKey | null>(null);
-  const root = useRef<HTMLDivElement>(null);
   const leaving = useRef(false);
-
+  const root = useRef<HTMLDivElement>(null);
   useReveal([]);
 
-  const active = node === null ? null : ROOMS[node];
+  /* scroll drives the hero: the type lifts and dissolves, the instrument recedes */
+  const { scrollY } = useScroll();
+  const heroLift = useTransform(scrollY, [0, 620], [0, -170]);
+  const heroFade = useTransform(scrollY, [0, 420], [1, 0]);
+  const cueFade = useTransform(scrollY, [0, 140], [1, 0]);
+  const progress = useTransform(scrollY, (v) => {
+    const max = typeof document === "undefined" ? 1 : document.body.scrollHeight - window.innerHeight;
+    return max > 0 ? Math.min(1, v / max) : 0;
+  });
 
-  /* the plate answers the pointer: a hue shift, a tick, nothing that moves under it */
-  const onNode = (i: number | null) => {
-    setNode(i);
-    if (i === null) return;
-    play("hover");
-    if (i >= 0) setNode(i);
+  const active = hover === null ? null : ROOMS[hover];
+  const now = useMemo(() => PLAN.find((p) => p.state === "now"), []);
+  const next = useMemo(() => PLAN.find((p) => p.state === "next"), []);
+
+  const onHover = (i: number | null) => {
+    setHover(i);
+    if (i !== null) play("hover");
   };
 
-  /* one authored gesture for entering a room: the plate tips, the veil rises,
-     the caption types out, then the route changes. */
   const enter = (route: string, name: string) => {
     if (leaving.current) return;
     leaving.current = true;
     portal(1);
-    push(`${name} · opening`, "#d8b878");
-    const el = root.current;
-    if (!el || prefersReduced()) {
-      window.setTimeout(() => nav(route), 160);
+    push(`${name} · opening`, "#cfa96b");
+    if (!root.current || prefersReduced()) {
+      window.setTimeout(() => nav(route), 140);
       return;
     }
-    el.classList.add("is-leaving");
+    root.current.classList.add("is-leaving");
     window.setTimeout(() => nav(route), 520);
   };
 
-  const now = useMemo(() => PLAN.find((p) => p.state === "now"), []);
-  const next = useMemo(() => PLAN.find((p) => p.state === "next"), []);
-
   return (
-    <div className="obs" ref={root}>
-      <div className="obs__sky" aria-hidden="true" />
+    <div className="cine" ref={root}>
+      <Reticle />
+      <motion.div className="cine__progress" style={{ scaleX: progress }} aria-hidden="true" />
+      <div className="cine__grain" aria-hidden="true" />
 
-      <header className="obs__bar">
-        <Link to="/" className="obs__mark" onMouseEnter={() => play("hover")}>
-          Pantheon<span className="obs__mark-dot" />
-        </Link>
-        <p className="obs__bar-mid">
-          {USER.program} · {USER.timezone.replace("_", " ")}
-        </p>
-        <div className="obs__bar-r">
+      {/* ── 01 · the instrument ─────────────────────────────── */}
+      <section className="hero">
+        <div className="hero__stage">
+          <Suspense fallback={<div className="hero__wait" aria-hidden="true" />}>
+            <Instrument onHover={onHover} onEnter={(i) => enter(ROOMS[i].route, ROOMS[i].name)} />
+          </Suspense>
+        </div>
+        <div className="hero__veil" aria-hidden="true" />
+
+        <header className="hero__bar">
+          <Link to="/" className="hero__mark" onMouseEnter={() => play("hover")}>
+            Pantheon
+          </Link>
+          <span className="hero__bar-m">{USER.program} · {USER.timezone.replace("_", " ")}</span>
           <button
-            className="obs__kbd"
+            className="hero__kbd"
             onClick={() => { play("open"); window.dispatchEvent(new Event("pantheon:palette")); }}
             onMouseEnter={() => play("hover")}
           >
-            <CornerDownLeft size={11} /> commands <kbd>⌘K</kbd>
+            <CornerDownLeft size={12} /> commands <kbd>⌘K</kbd>
           </button>
-        </div>
-      </header>
+        </header>
 
-      {/* ── the plate ─────────────────────────────────────────── */}
-      <section className="plate">
-        <div className="plate__stage">
-          <Suspense fallback={<div className="instrument instrument--wait" aria-hidden="true" />}>
-            <Instrument onHover={onNode} />
-          </Suspense>
-        </div>
-
-        <div className="plate__type">
-          <h1 className="plate__title">
-            <span className="plate__title-a">Observatory</span>
+        <motion.div className="hero__title" style={{ y: heroLift, opacity: heroFade }}>
+          <p className="hero__k">six rooms · one instrument</p>
+          <h1>
+            Observa<span>tory</span>
           </h1>
-          <p className="plate__lede">
-            Six rooms share one spine. Research becomes a draft, a draft becomes an artifact, an
-            artifact becomes a deadline — and every technique used to do it is indexed.
+          <p className="hero__line">
+            {active ? (
+              <>
+                <b>{active.name}</b> — {ROLE[active.id]}
+              </>
+            ) : (
+              <>Hover a name to wake a room. Drag the instrument to turn the sky.</>
+            )}
           </p>
-
-          <div className="plate__reg">
-            <AnimatePresence mode="wait" initial={false}>
-              {active ? (
-                <motion.div
-                  key={active.id}
-                  className="reg"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <span className="reg__n">
-                    {String(ROOMS.findIndex((r) => r.id === active.id) + 1).padStart(2, "0")}
-                  </span>
-                  <span className="reg__name">{active.name}</span>
-                  <span className="reg__role">{ROLE[active.id]}</span>
-                  <Magnetic className="reg__go" onClick={() => enter(active.route, active.name)}>
-                    Enter <ArrowRight size={13} />
-                  </Magnetic>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="idle"
-                  className="reg reg--idle"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <span className="reg__hint">
-                    Hover the instrument — each node is a room. Drag to turn it.
-                  </span>
-                </motion.div>
-              )}
-            </AnimatePresence>
+          <div className="hero__cta">
+            <Magnetic className="btn btn--brass" onClick={() => enter(active?.route ?? "/scout", active?.name ?? "Scout")}>
+              {active ? `Enter ${active.name}` : "Enter the rooms"} <ArrowRight size={15} />
+            </Magnetic>
+            <button className="btn btn--ghost" onClick={() => document.getElementById("rooms")?.scrollIntoView({ behavior: "smooth" })}>
+              The six rooms <ArrowDown size={14} />
+            </button>
           </div>
-        </div>
+        </motion.div>
 
-        <footer className="plate__cap">
-          <span>
-            FIG. 00 — <b>instrument of record</b> · armillary, six nodes, one per room
-          </span>
-          <span className="plate__cap-r">
-            drag to turn · scroll to leave the plate
-          </span>
+        <motion.div className="hero__cue" style={{ opacity: cueFade }}>
+          <span>scroll</span>
+          <i />
+        </motion.div>
+
+        <footer className="hero__cap">
+          <span>FIG. 00 — instrument of record · armillary, six nodes</span>
+          <span>drag to turn · scroll to leave the plate</span>
         </footer>
       </section>
 
-      {/* ── the index: rooms as ledger rows ───────────────────── */}
-      <section className="index">
+      {/* ── 02 · the rooms, one plate each ──────────────────── */}
+      <section className="rooms" id="rooms">
         <header className="sec">
-          <h2 className="sec__t">The index</h2>
-          <span className="sec__m">six rooms · every one of them is live</span>
+          <h2>The rooms</h2>
+          <span>six surfaces, six materials — none of them a dashboard</span>
         </header>
 
-        <ol className="rows">
+        <div className="rooms__grid">
           {ROOMS.map((w, i) => (
-            <li key={w.id} className="row" data-rv>
-              <button
-                className="row__hit"
-                onClick={() => enter(w.route, w.name)}
-                onMouseEnter={() => { play("tick"); }}
-                aria-label={`Enter ${w.name} — ${ROLE[w.id]}`}
-              >
-                <span className="row__n">{String(i + 1).padStart(2, "0")}</span>
-                <span className="row__name">{w.name}</span>
-                <span className="row__role">{ROLE[w.id]}</span>
-                <span className="row__state">{STATE[w.id]}</span>
-                <span className="row__go">
-                  <ArrowUpRight size={15} />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* ── tonight: a ledger, not cards ──────────────────────── */}
-      <section className="tonight" data-rv>
-        <header className="sec">
-          <h2 className="sec__t">Tonight</h2>
-          <span className="sec__m">tue 08 dec · 19:42 · asia/kolkata</span>
-        </header>
-
-        <div className="ledger">
-          {HERO_STATS.map((s) => (
-            <div key={s.label} className="ledger__cell">
-              <span className="ledger__v">
-                {s.value}
-                {s.unit ? <small>{s.unit}</small> : null}
+            <motion.button
+              key={w.id}
+              className={`room room--${w.id}`}
+              data-rv
+              onClick={() => enter(w.route, w.name)}
+              onMouseEnter={() => { setHover(i); play("tick"); }}
+              onMouseLeave={() => setHover(null)}
+              whileHover={{ y: -4 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              aria-label={`Enter ${w.name} — ${ROLE[w.id]}`}
+            >
+              <span className={`room__art room__art--${w.id}`} aria-hidden="true">
+                <i /><i /><i />
               </span>
-              <span className="ledger__k">{s.label}</span>
-              <span className="ledger__s">{s.sub}</span>
-            </div>
+              <span className="room__top">
+                <span className="room__n">{String(i + 1).padStart(2, "0")}</span>
+                <span className="room__state">{STATE[w.id]}</span>
+              </span>
+              <span className="room__name">{w.name}</span>
+              <span className="room__role">{ROLE[w.id]}</span>
+              <span className="room__go">
+                enter <ArrowUpRight size={15} />
+              </span>
+            </motion.button>
           ))}
         </div>
+      </section>
 
-        <div className="rail">
-          <div className="rail__now">
-            <span className="rail__k">in the room now</span>
-            <b>{now?.title ?? "—"}</b>
-            <span className="rail__s">
-              {now ? `${now.actual} of ${now.planned} min` : ""} · {next ? `next ${next.time} — ${next.title}` : ""}
-            </span>
-          </div>
-          <ol className="rail__list">
-            {PLAN.map((p) => (
-              <li key={p.time} className={`rail__i is-${p.state}`}>
-                <span className="rail__t">{p.time}</span>
-                <span className="rail__dot" />
-                <span className="rail__x">{p.title}</span>
-                <span className="rail__d">{p.actual || "—"}</span>
+      {/* ── 03 · signal: the film ───────────────────────────── */}
+      <section className="signal">
+        <div className="signal__film">
+          <Film className="signal__canvas" />
+        </div>
+        <div className="signal__scrim" aria-hidden="true" />
+        <div className="signal__body">
+          <header className="sec sec--over">
+            <h2>Signal</h2>
+            <span>a sixteen-second study · drawn live, no video file</span>
+          </header>
+          <p className="signal__lede">
+            Four shots, four rooms. It is drawn on a canvas at runtime — grain, scanlines, cut
+            flashes — so it weighs nothing and always matches the palette you are standing in.
+          </p>
+          <ol className="signal__shots">
+            {SHOTS.map(([t, room, line]) => (
+              <li key={t}>
+                <span>{t}</span>
+                <b>{room}</b>
+                <em>{line}</em>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* ── signal: the film ──────────────────────────────────── */}
-      <section className="signal" data-rv>
+      {/* ── 04 · tonight, in one line ───────────────────────── */}
+      <section className="tonight" data-rv>
         <header className="sec">
-          <h2 className="sec__t">Signal</h2>
-          <span className="sec__m">a sixteen-second study · rendered live, no video file</span>
+          <h2>Tonight</h2>
+          <span>tue 08 dec · 19:42 · asia/kolkata</span>
         </header>
-
-        <div className="signal__grid">
-          <div className="signal__frame">
-            <Film />
-          </div>
-          <div className="signal__notes">
-            <p>
-              Four shots, four rooms. It is drawn on a canvas at runtime — grain, scanlines, cut
-              flashes — so it weighs nothing and always matches the palette you are standing in.
-            </p>
-            <ol>
-              {[
-                ["00:00", "Scout", "a field of light accepts a question"],
-                ["00:04", "Quill", "lines land one at a time on paper"],
-                ["00:08", "Forge", "a grid resolves into an artifact"],
-                ["00:12", "Kronos", "the dial closes the day"],
-              ].map(([t, room, line]) => (
-                <li key={t}>
-                  <span>{t}</span>
-                  <b>{room}</b>
-                  <em>{line}</em>
-                </li>
-              ))}
-            </ol>
+        <div className="tonight__row">
+          {HERO_STATS.map((s) => (
+            <div key={s.label} className="tonight__cell">
+              <span className="tonight__v">
+                {s.value}
+                {s.unit ? <small>{s.unit}</small> : null}
+              </span>
+              <span className="tonight__k">{s.label}</span>
+            </div>
+          ))}
+          <div className="tonight__cell tonight__cell--now">
+            <span className="tonight__k">in the room now</span>
+            <b>{now?.title ?? "—"}</b>
+            <span className="tonight__s">{next ? `next ${next.time} — ${next.title}` : ""}</span>
           </div>
         </div>
       </section>
 
-      {/* ── the console: six new tools ────────────────────────── */}
+      {/* ── 05 · the console ────────────────────────────────── */}
       <section className="tools" data-rv>
         <header className="sec">
-          <h2 className="sec__t">The console</h2>
-          <span className="sec__m">six tools that work on the whole workspace</span>
+          <h2>The console</h2>
+          <span>six tools that work on the whole workspace</span>
         </header>
         <div className="tools__grid">
           {CONSOLE_TOOLS.map((t, i) => (
-            <button
+            <motion.button
               key={t.id}
               className="tool"
               onClick={() => { setTool(t.id); play("open"); }}
               onMouseEnter={() => play("hover")}
+              whileHover={{ backgroundColor: "rgba(207,169,107,0.06)" }}
             >
               <span className="tool__n">{String(i + 1).padStart(2, "0")}</span>
               <span className="tool__name">{t.name}</span>
               <span className="tool__line">{t.line}</span>
-              <ArrowRight size={14} className="tool__go" />
-            </button>
+              <ArrowRight size={15} className="tool__go" />
+            </motion.button>
           ))}
         </div>
       </section>
 
-      <footer className="obs__foot">
-        <p>
-          Built from <b>{SKILLS_WIRED} of 308</b> techniques in this repository — every one of them
-          readable in <Link to="/atlas">Atlas</Link>.
-        </p>
-        <p className="obs__foot-r">
-          {ARTIFACTS.length} artifacts · {USER.institution}
-        </p>
+      <footer className="cine__foot">
+        <p>Built from <b>34 of 308</b> techniques in this repository — every one readable in <Link to="/atlas">Atlas</Link>.</p>
+        <p className="cine__foot-r">{USER.institution}</p>
       </footer>
 
       <Console tool={tool} onClose={() => setTool(null)} />
-      <div className="obs__veil" aria-hidden="true" />
     </div>
   );
 }

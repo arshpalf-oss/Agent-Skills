@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { WORLDS } from "../lib/worlds";
 import * as THREE from "three";
 import { useRaf } from "../motion/useRaf";
 import { prefersReduced } from "../motion/tokens";
@@ -14,13 +15,22 @@ import { prefersReduced } from "../motion/tokens";
  *   · dpr ≤ 1.5, one gated RAF, every resource disposed on unmount
  * If WebGL is unavailable the parent keeps its static plate, never a crash.
  */
-export function Instrument({ onHover }: { onHover: (i: number | null) => void }) {
+const ROOMS = WORLDS.filter((w) => w.id !== "home");
+
+export function Instrument({
+  onHover,
+  onEnter,
+}: {
+  onHover: (i: number | null) => void;
+  onEnter?: (i: number) => void;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const hoverCb = useRef(onHover);
   hoverCb.current = onHover;
   const [noGL, setNoGL] = useState(false);
   const stepRef = useRef<((t: number, dt: number) => void) | null>(null);
+  const labels = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     const cvs = canvas.current;
@@ -270,10 +280,14 @@ export function Instrument({ onHover }: { onHover: (i: number | null) => void })
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
+    let vw = 1;
+    let vh = 1;
     const ro = new ResizeObserver(() => {
       const r = box.getBoundingClientRect();
       const w = Math.max(1, r.width);
       const h = Math.max(1, r.height);
+      vw = w;
+      vh = h;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -328,6 +342,20 @@ export function Instrument({ onHover }: { onHover: (i: number | null) => void })
         (glows[i].material as THREE.SpriteMaterial).opacity = hot ? 1 : 0.72;
       }
 
+      // the labels are the menu: project each node into screen space
+      rig.updateMatrixWorld();
+      camera.updateMatrixWorld();
+      const p = new THREE.Vector3();
+      for (let i = 0; i < nodes.length; i++) {
+        const el = labels.current[i];
+        if (!el) continue;
+        p.copy(nodes[i].position).applyMatrix4(rig.matrixWorld).project(camera);
+        const behind = p.z > 1;
+        el.style.transform = `translate3d(${(p.x * 0.5 + 0.5) * vw}px, ${(-p.y * 0.5 + 0.5) * vh}px, 0) translate(-50%, -50%)`;
+        el.style.opacity = behind ? "0" : "1";
+        el.style.pointerEvents = behind ? "none" : "auto";
+      }
+
       ringMat.opacity = 0.55 * eased;
       dimMat.opacity = 0.24 * eased;
       tickMat.opacity = 0.42 * eased;
@@ -359,8 +387,23 @@ export function Instrument({ onHover }: { onHover: (i: number | null) => void })
   useRaf(host, (t, dt) => stepRef.current?.(t, dt));
 
   return (
-    <div className="instrument" ref={host} aria-hidden="true">
-      <canvas ref={canvas} />
+    <div className="instrument" ref={host}>
+      <canvas ref={canvas} aria-hidden="true" />
+      <div className="instrument__labels">
+        {ROOMS.map((w, i) => (
+          <button
+            key={w.id}
+            ref={(el) => { labels.current[i] = el; }}
+            className="instrument__label"
+            onClick={() => onEnter?.(i)}
+            onFocus={() => onHover(i)}
+            aria-label={`Enter ${w.name}`}
+          >
+            <span className="instrument__label-n">{String(i + 1).padStart(2, "0")}</span>
+            {w.name}
+          </button>
+        ))}
+      </div>
       {noGL && <div className="instrument__flat" />}
     </div>
   );
