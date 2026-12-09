@@ -6,7 +6,6 @@ import { useSound } from "../hooks/useSound";
 import { useToasts } from "../hooks/useToasts";
 import { SplitText } from "../components/SplitText";
 import { useReveal } from "../motion/useReveal";
-import { Orb } from "../components/Orb";
 
 const DOC = [
   "To: Dr. Nandini Rao, Course Coordinator",
@@ -25,6 +24,9 @@ const DOC = [
   "BBA · Semester 3",
 ];
 
+const HEAD = DOC.slice(0, 2);
+const BODY = DOC.slice(3);
+
 const DICTATION = [
   "The point is that the channel margin stack",
   "transfers cost rather than creating value,",
@@ -36,8 +38,20 @@ const DICTATION = [
 
 type Tab = "write" | "diff" | "voice";
 
+/** dates are facts, not prose — they are locked to Scout and never rewritten */
+function lockify(line: string) {
+  const parts = line.split(/(12 December|6 December|16 December)/g);
+  return parts.map((p, i) =>
+    /^(12|6|16) December$/.test(p) ? (
+      <span key={i} className="q-lock">{p}</span>
+    ) : (
+      <span key={i}>{p}</span>
+    ),
+  );
+}
+
 export function Quill() {
-  const { play } = useSound();
+  const { play, portal } = useSound();
   const { push } = useToasts();
   useReveal([]);
   const [tab, setTab] = useState<Tab>("write");
@@ -54,262 +68,250 @@ export function Quill() {
       if (!next) {
         setRecording(false);
         play("success");
-        push("Dictation captured · 41 words, fillers intact", "#8a6a2f");
+        push("Dictation captured · 41 words, fillers intact", "#cfa96b");
         return;
       }
       idx.current += 1;
       setSpoken((s) => [...s, next]);
       play("type");
     }, 620);
-    return () => { if (timer.current) window.clearInterval(timer.current); };
+    return () => {
+      if (timer.current) window.clearInterval(timer.current);
+    };
   }, [recording, play, push]);
 
   const active = STYLE_PACKS.find((p) => p.id === pack)!;
+  const words = BODY.join(" ").split(/\s+/).filter(Boolean).length;
 
   return (
-    <div className="q-room">
-      <div className="q-wrap">
-        <div className="q-meta">
-          <span>Quill · the paper room · pack {String(STYLE_PACKS.findIndex((p) => p.id === pack) + 1).padStart(2, "0")}</span>
-          <span className="q-meta__r">
-            <span>fraunces · inter · jb mono</span>
-            <span>saved 2m ago</span>
-          </span>
-        </div>
+    <div className="q-desk">
+      <header className="q-bar">
+        <span className="q-bar__l">Quill · the paper room</span>
+        <span className="q-bar__m">one sheet on a dark desk</span>
+        <span className="q-bar__r">{active.name} · saved 2m ago</span>
+      </header>
 
-        <header className="q-masthead">
-          <div className="q-eyebrow">the writing desk</div>
+      <section className="q-head">
+        <div>
           <h1 className="q-title">
             <SplitText text="Extension" stagger={0.045} />
             <br />
-            <em><SplitText text="request" stagger={0.045} delay={0.12} /></em>
+            <em><SplitText text="request" stagger={0.045} delay={0.1} /></em>
           </h1>
           <p className="q-dek">
-            Registers are objects here, not settings: each pack fixes a register, a sentence length,
-            a hedging policy and a list of banned words. Facts carried in from Scout are locked, and a
+            Registers are objects here, not settings. Each pack fixes a register, a sentence length, a
+            hedging policy and a list of banned words. Facts carried in from Scout are locked — a
             rewrite that moves one fails the diff.
           </p>
-        </header>
+        </div>
 
         <nav className="q-tabs" aria-label="Writing views">
-          {([["write", "Write"], ["diff", "Diff"], ["voice", "Voice"]] as [Tab, string][]).map(([id, label]) => (
-            <button
-              key={id}
-              className={`q-tab ${tab === id ? "is-on" : ""}`}
-              onClick={() => { setTab(id); play(id === "voice" ? "open" : "tick"); }}
-              aria-pressed={tab === id}
-            >
-              {label}
-            </button>
-          ))}
+          {([["write", "The sheet"], ["diff", "The diff"], ["voice", "Dictation"]] as [Tab, string][]).map(
+            ([id, label]) => (
+              <button
+                key={id}
+                className={`q-tab ${tab === id ? "is-on" : ""}`}
+                onClick={() => { setTab(id); play("open"); }}
+                onMouseEnter={() => play("hover")}
+                aria-pressed={tab === id}
+              >
+                {label}
+              </button>
+            ),
+          )}
         </nav>
+      </section>
 
-        <div className="q-folio">
-          {/* ── left page: the sheet ─────────────────────── */}
-          <section className="q-col" data-rv>
-            <div className="q-sec-head">
-              <b>01</b>
-              <span>the sheet</span>
-              <span style={{ marginLeft: "auto" }}>{active.name.toLowerCase()}</span>
+      <div className="q-folio">
+        {/* ── the sheet ─────────────────────────────────────── */}
+        <section className="q-sheetwrap" data-rv>
+          <article className="q-sheet">
+            <div className="q-sheet__head">
+              {HEAD.map((line) => {
+                const [k, ...rest] = line.split(":");
+                const cut = line.indexOf(":");
+                return (
+                  <p key={line} className="q-sheet__h">
+                    <span className="q-sheet__k">{k}</span>
+                    <span className="q-sheet__v">
+                      {cut > 0 ? line.slice(cut + 1).trim() : rest.join(":")}
+                    </span>
+                  </p>
+                );
+              })}
             </div>
 
-            <article className="q-sheet" data-rv>
-              <div className="q-seal" aria-hidden="true">❧</div>
+            {tab === "write" && (
+              <div
+                className="q-doc"
+                contentEditable
+                suppressContentEditableWarning
+                spellCheck={false}
+                aria-label="Document"
+                onKeyDown={() => play("type")}
+              >
+                {BODY.map((line, i) =>
+                  line === "" ? (
+                    <p key={i} className="q-gap" />
+                  ) : (
+                    <p key={i} className={/Yours sincerely|^Aarav|^BBA/.test(line) ? "q-sign" : undefined}>
+                      {lockify(line)}
+                    </p>
+                  ),
+                )}
+              </div>
+            )}
 
-              <div className="q-sheet__head">
-                <div className="q-sheet__to">
-                  to <b>Dr. Nandini Rao</b><br />
-                  course <b>BBA-301 · Marketing Management</b>
+            {tab === "diff" && (
+              <div className="q-diff">
+                <div>
+                  <p className="q-diff__k">before · draft</p>
+                  <p>
+                    I am writing to request a four-day extension for the quick-commerce market study.
+                    Two of the primary sources were revised on 6 December, which{" "}
+                    <span className="q-del">changed the section I had already drafted.</span>
+                  </p>
+                  <p>I would be grateful for your consideration.</p>
                 </div>
-                <div className="q-sheet__to" style={{ textAlign: "right" }}>
-                  pack <b>{active.name}</b><br />
-                  grade <b>{active.grade}</b>
+                <div>
+                  <p className="q-diff__k">after · formal letter</p>
+                  <p>
+                    I request a four-day extension for the market study.{" "}
+                    <span className="q-add">Reason: two sources revised 6 Dec.</span> The revision
+                    changed the Tier-2 unit-economics section, already drafted.
+                  </p>
+                  <p>
+                    <span className="q-add">Remaining work: regression on basket size,</span> complete
+                    by 16 Dec.
+                  </p>
+                  <p className="q-diff__note">
+                    Three of five locked facts untouched. One date moved — the diff returns it marked
+                    instead of quietly rewriting it.
+                  </p>
                 </div>
               </div>
+            )}
 
-              {tab === "write" && (
-                <div
-                  className="q-doc"
-                  contentEditable
-                  suppressContentEditableWarning
-                  spellCheck={false}
-                  aria-label="Document"
-                  onKeyDown={() => play("type")}
-                >
-                  {DOC.map((line, i) =>
-                    line === "" ? <p key={i}>&nbsp;</p> : (
-                      <p key={i}>
-                        {line.includes("12 December") ? (
-                          <>
-                            {line.split("12 December")[0]}
-                            <span className="lock">12 December</span>
-                            {line.split("12 December")[1]}
-                          </>
-                        ) : line.includes("6 December") ? (
-                          <>
-                            {line.split("6 December")[0]}
-                            <span className="lock">6 December</span>
-                            {line.split("6 December")[1]}
-                          </>
-                        ) : line.includes("16 December") ? (
-                          <>
-                            {line.split("16 December")[0]}
-                            <span className="lock">16 December</span>
-                            {line.split("16 December")[1]}
-                          </>
-                        ) : (
-                          line
-                        )}
-                      </p>
-                    ),
-                  )}
-                </div>
-              )}
-
-              {tab === "diff" && (
-                <div className="q-diff">
-                  <div>
-                    <div className="q-sec-head" style={{ border: 0, paddingBottom: 4 }}>before · draft</div>
-                    <p>
-                      I am writing to request a four-day extension for the quick-commerce market
-                      study. Two of the primary sources were revised on 6 December, which{" "}
-                      <span className="del">changed the section I had already drafted.</span>
-                    </p>
-                    <p>I would be grateful for your consideration.</p>
-                  </div>
-                  <div>
-                    <div className="q-sec-head" style={{ border: 0, paddingBottom: 4 }}>after · formal pack</div>
-                    <p>
-                      I request a four-day extension for the market study.{" "}
-                      <span className="add">Reason: two sources revised 6 Dec.</span> The revision
-                      changed the Tier-2 unit-economics section, already drafted.
-                    </p>
-                    <p>
-                      <span className="add">Remaining work: regression on basket size,</span> complete
-                      by 16 Dec.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {tab === "voice" && (
-                <div className="q-voice">
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                    <span className="q-sheet__to">dictation · en-in + hi-in · browser</span>
-                    <button
-                      className="q-btn q-btn--quiet"
-                      onClick={() => {
-                        if (recording) { setRecording(false); play("tick"); }
-                        else { idx.current = 0; setSpoken([]); setRecording(true); play("open"); }
-                      }}
-                    >
-                      {recording ? <Square size={10} /> : <Mic size={10} />}
-                      {recording ? "stop" : "dictate"}
-                    </button>
-                  </div>
-                  {recording && (
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10 }}>
-                      <Orb state="composing" size={20} ink="#2c241b" />
-                      <span style={{ fontFamily: "var(--mono)", fontSize: 8, letterSpacing: "0.2em", textTransform: "uppercase", color: "#8a7a5f" }}>
-                        composing · fillers stripped after stop
-                      </span>
-                    </div>
-                  )}
-                  <div className="q-wave" aria-hidden="true">
-                    {Array.from({ length: 56 }).map((_, i) => (
-                      <motion.i
-                        key={i}
-                        animate={recording ? { height: [3, 10 + ((i * 11) % 30), 3] } : { height: 3 + ((i * 5) % 9) }}
-                        transition={recording ? { duration: 0.6 + (i % 5) * 0.09, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}
-                        style={{ opacity: recording ? 0.7 : 0.28 }}
-                      />
-                    ))}
-                  </div>
-                  <div className="q-transcript" aria-live="polite">
-                    {spoken.length === 0 ? (
-                      <span style={{ fontStyle: "italic", color: "var(--q-muted)" }}>
-                        Raw dictation lands here with fillers intact. The cleanup pass runs after you
-                        stop, not while you speak.
-                      </span>
-                    ) : (
-                      spoken.join(" ")
-                    )}
-                  </div>
+            {tab === "voice" && (
+              <div className="q-voice">
+                <div className="q-voice__bar">
+                  <span>dictation · en-in + hi-in · in the browser</span>
                   <button
-                    className="q-btn"
-                    style={{ marginTop: 14 }}
-                    onClick={() => { play("transfer"); push("Transcript → draft · fillers stripped", "#8a6a2f"); }}
+                    className="q-btn q-btn--quiet"
+                    onClick={() => {
+                      if (recording) { setRecording(false); play("tick"); }
+                      else { idx.current = 0; setSpoken([]); setRecording(true); play("open"); }
+                    }}
                   >
-                    <Wand2 size={10} /> clean into draft
+                    {recording ? <Square size={11} /> : <Mic size={11} />}
+                    {recording ? "stop" : "dictate"}
                   </button>
                 </div>
-              )}
-            </article>
 
-            <div style={{ display: "flex", gap: 10, marginTop: 18, flexWrap: "wrap" }}>
-              <button
-                className="q-btn q-btn--solid"
-                onClick={() => { play("success"); push(`Rewritten in “${active.name}” · 4 sentences tightened`, "#8a6a2f"); }}
-              >
-                <Wand2 size={10} /> apply pack
-              </button>
-              <button className="q-btn q-btn--quiet" onClick={() => { setTab("diff"); play("open"); }}>
-                compare
-              </button>
-              <span style={{ marginLeft: "auto", alignSelf: "center", fontFamily: "var(--mono)", fontSize: 9, letterSpacing: "0.16em", color: "var(--q-muted)" }}>
-                189 words · 5 facts locked
-              </span>
-            </div>
-          </section>
+                <div className="q-wave" aria-hidden="true">
+                  {Array.from({ length: 56 }).map((_, i) => (
+                    <motion.i
+                      key={i}
+                      initial={false}
+                      animate={{ scaleY: recording ? 0.3 + ((i * 11) % 10) / 10 : 0.12 + ((i * 5) % 8) / 26 }}
+                      transition={
+                        recording
+                          ? { duration: 0.5 + (i % 5) * 0.08, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }
+                          : { duration: 0.3 }
+                      }
+                      style={{ opacity: recording ? 0.8 : 0.24 }}
+                    />
+                  ))}
+                </div>
 
-          {/* ── right page: marginalia ───────────────────── */}
-          <aside className="q-col q-col--r">
-            <div className="q-sec-head">
-              <b>02</b>
-              <span>registers</span>
-              <span style={{ marginLeft: "auto" }}>{STYLE_PACKS.length} stored</span>
-            </div>
+                <div className="q-transcript" aria-live="polite">
+                  {spoken.length === 0 ? (
+                    <span className="q-transcript__empty">
+                      Raw dictation lands here with fillers intact. The cleanup pass runs after you
+                      stop, not while you speak.
+                    </span>
+                  ) : (
+                    spoken.join(" ")
+                  )}
+                </div>
 
-            <div className="q-packs">
-              {STYLE_PACKS.map((p, i) => (
                 <button
-                  key={p.id}
-                  className={`q-pack ${pack === p.id ? "is-on" : ""}`}
-                  onClick={() => { setPack(p.id); play("tick"); }}
-                  onMouseEnter={() => play("hover")}
-                  aria-pressed={pack === p.id}
+                  className="q-btn q-btn--solid"
+                  onClick={() => { play("transfer"); push("Transcript → draft · fillers stripped", "#2c241b"); }}
                 >
-                  <span className="q-pack__n">{String(i + 1).padStart(2, "0")}</span>
-                  <span>
+                  <Wand2 size={11} /> clean into draft
+                </button>
+              </div>
+            )}
+
+            <footer className="q-sheet__foot">
+              <span>{words} words · {BODY.filter((l) => /December/.test(l)).length + 2} facts locked</span>
+              <span>APA · 12 pt · 1.5 line</span>
+            </footer>
+          </article>
+
+          <div className="q-acts">
+            <button
+              className="q-btn q-btn--solid"
+              onClick={() => { play("success"); push(`Rewritten as “${active.name}” · 4 sentences tightened`, "#2c241b"); }}
+              onMouseEnter={() => play("hover")}
+            >
+              <Wand2 size={11} /> apply {active.name.toLowerCase()}
+            </button>
+            <button className="q-btn q-btn--quiet" onClick={() => { setTab("diff"); play("open"); }}>
+              compare with the draft
+            </button>
+          </div>
+        </section>
+
+        {/* ── the margin: registers, figures, locks ──────────── */}
+        <aside className="q-margin">
+          <section data-rv>
+            <header className="q-sec">
+              <h2>Registers</h2>
+              <span>{STYLE_PACKS.length} stored</span>
+            </header>
+            <ul className="q-packs">
+              {STYLE_PACKS.map((p, i) => (
+                <li key={p.id}>
+                  <button
+                    className={`q-pack ${pack === p.id ? "is-on" : ""}`}
+                    onClick={() => { setPack(p.id); play("tick"); }}
+                    onMouseEnter={() => play("hover")}
+                    aria-pressed={pack === p.id}
+                  >
+                    <span className="q-pack__n">{String(i + 1).padStart(2, "0")}</span>
                     <span className="q-pack__name">{p.name}</span>
                     <span className="q-pack__meta">{p.meta}</span>
-                  </span>
-                  <span className="q-pack__g">{p.grade}</span>
-                </button>
+                    <span className="q-pack__g">{p.grade}</span>
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
+          </section>
 
-            <div className="q-sec-head" style={{ marginTop: 30 }}>
-              <b>03</b>
-              <span>readability</span>
-            </div>
-
-            <div className="q-ledger">
+          <section data-rv>
+            <header className="q-sec">
+              <h2>Readability</h2>
+              <span>this sheet</span>
+            </header>
+            <dl className="q-ledger">
               {QUILL_METRICS.map((m) => (
-                <div key={m.k} className="q-ledger__row">
-                  <span>{m.k}</span>
-                  <span className="q-ledger__lead" />
-                  <span className="q-ledger__v">{m.v}</span>
+                <div key={m.k}>
+                  <dt>{m.k}</dt>
+                  <span className="q-dots" aria-hidden="true" />
+                  <dd>{m.v}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
+          </section>
 
-            <div className="q-sec-head" style={{ marginTop: 30 }}>
-              <b>04</b>
-              <span>locked by scout</span>
-            </div>
-
-            <div className="q-ledger">
+          <section data-rv>
+            <header className="q-sec">
+              <h2>Locked by Scout</h2>
+              <span>cannot be rewritten</span>
+            </header>
+            <dl className="q-ledger">
               {[
                 ["sources revised", "6 Dec 2026"],
                 ["assignment due", "12 Dec"],
@@ -317,41 +319,41 @@ export function Quill() {
                 ["new completion", "16 Dec"],
                 ["course", "BBA-301"],
               ].map(([k, v]) => (
-                <div key={k} className="q-ledger__row">
-                  <span>{k}</span>
-                  <span className="q-ledger__lead" />
-                  <span className="q-ledger__v" style={{ fontSize: 13 }}>{v}</span>
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <span className="q-dots" aria-hidden="true" />
+                  <dd>{v}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
+          </section>
 
-            <p className="q-note">
-              “A rewrite may rephrase around a locked fact but never change a date, a name or a
-              figure. The diff check returns the offending sentence marked.”
-            </p>
-          </aside>
-        </div>
-
-        <footer className="q-foot">
-          <span>quill · paper room · single user</span>
-          <div className="q-foot__ports">
-            {[
-              ["forge", "#ff5b21"],
-              ["scout", "#8ff0ff"],
-              ["kronos", "#b79cff"],
-            ].map(([name, c]) => (
-              <button
-                key={name}
-                className="q-btn q-btn--quiet"
-                onClick={() => { play("transfer"); push(`draft → ${name} · context bundled`, c); }}
-                onMouseEnter={() => play("hover")}
-              >
-                send to {name} <ArrowUpRight size={9} />
-              </button>
-            ))}
-          </div>
-        </footer>
+          <p className="q-note" data-rv>
+            A rewrite may rephrase around a locked fact but never change a date, a name or a figure.
+            The diff check returns the offending sentence marked.
+          </p>
+        </aside>
       </div>
+
+      <footer className="q-foot">
+        <span>Quill · the paper room · a single sheet, kept until you close it</span>
+        <span className="q-foot__ports">
+          {[
+            ["forge", "#ff5b21"],
+            ["scout", "#8ff0ff"],
+            ["kronos", "#cfa96b"],
+          ].map(([name, c]) => (
+            <button
+              key={name}
+              className="q-btn q-btn--quiet"
+              onClick={() => { portal(0.7); push(`draft → ${name} · context bundled`, c); }}
+              onMouseEnter={() => play("hover")}
+            >
+              send to {name} <ArrowUpRight size={11} />
+            </button>
+          ))}
+        </span>
+      </footer>
     </div>
   );
 }

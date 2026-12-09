@@ -3,6 +3,8 @@ import { sound, type Voice, type World } from "../audio/SoundEngine";
 
 type SoundCtx = {
   play: (v: Voice) => void;
+  /** the room-change gesture: riser, impact, bell */
+  portal: (depth?: number) => void;
   world: World;
   setWorld: (w: World) => void;
   enabled: boolean;
@@ -36,6 +38,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   }, [enabled]);
 
   const play = useCallback((v: Voice) => sound.play(v), []);
+  const portal = useCallback((depth = 1) => sound.portal(depth), []);
   const setWorld = useCallback((w: World) => {
     sound.setWorld(w);
     setWorldState(w);
@@ -43,7 +46,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const toggleAmbient = useCallback(() => setAmbient(sound.toggleAmbient()), []);
 
   const value = useMemo(
-    () => ({ play, world, setWorld, enabled, setEnabled: setEnabledState, ambient, toggleAmbient }),
+    () => ({ play, portal, world, setWorld, enabled, setEnabled: setEnabledState, ambient, toggleAmbient }),
     [play, world, setWorld, enabled, ambient, toggleAmbient],
   );
 
