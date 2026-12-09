@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Portal } from "./components/Portal";
+import { Boot } from "./components/Boot";
 import { Dock } from "./components/Dock";
 import { CommandPalette } from "./components/CommandPalette";
 import { SoundProvider } from "./hooks/useSound";
@@ -38,6 +39,7 @@ function Shell() {
 
   return (
     <>
+      <Boot />
       <Portal />
       <motion.main
         key={location.pathname}
