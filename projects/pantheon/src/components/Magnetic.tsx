@@ -10,12 +10,14 @@ export function Magnetic({
   strength = 0.28,
   pull = 10,
   className,
+  onClick,
   as = "span",
 }: {
   children: ReactNode;
   strength?: number;
   pull?: number;
   className?: string;
+  onClick?: () => void;
   as?: "span" | "div";
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -44,6 +46,10 @@ export function Magnetic({
       className={`magnetic ${className ?? ""}`}
       onPointerMove={move}
       onPointerLeave={leave}
+      onClick={onClick}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } } : undefined}
     >
       {children}
     </Tag>

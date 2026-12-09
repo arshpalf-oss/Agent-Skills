@@ -72,7 +72,7 @@ export function Quill() {
         <div className="q-meta">
           <span>Quill · the paper room · pack {String(STYLE_PACKS.findIndex((p) => p.id === pack) + 1).padStart(2, "0")}</span>
           <span className="q-meta__r">
-            <span>fraunces · inter · jb mono</span>
+            <span>{active.name}</span>
             <span>saved 2m ago</span>
           </span>
         </div>

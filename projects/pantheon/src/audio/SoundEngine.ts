@@ -22,6 +22,7 @@ class SoundEngine {
   private master: GainNode | null = null;
   private noise: AudioBuffer | null = null;
   private ambient: { gain: GainNode; nodes: (OscillatorNode | AudioBufferSourceNode)[] } | null = null;
+  private verb: GainNode | null = null;
 
   enabled = true;
   ambientOn = false;
@@ -48,6 +49,25 @@ class SoundEngine {
     comp.release.value = 0.2;
     this.master.connect(comp);
     comp.connect(this.ctx.destination);
+
+    // a generated impulse — 2.6 s of dark hall. no audio files.
+    const len = Math.floor(this.ctx.sampleRate * 2.6);
+    const imp = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = imp.getChannelData(c);
+      for (let i = 0; i < len; i++) {
+        const t = i / len;
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.2) * (c ? 0.92 : 1);
+      }
+    }
+    const conv = this.ctx.createConvolver();
+    conv.buffer = imp;
+    const wet = this.ctx.createGain();
+    wet.gain.value = 0.5;
+    this.verb = this.ctx.createGain();
+    this.verb.connect(conv);
+    conv.connect(wet);
+    wet.connect(comp);
   }
 
   /** play a voice in another world without disturbing the ambient bed */
@@ -108,6 +128,12 @@ class SoundEngine {
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g);
     g.connect(this.master);
+    if (this.verb) {
+      const send = this.ctx.createGain();
+      send.gain.value = 0.34;
+      g.connect(send);
+      send.connect(this.verb);
+    }
     osc.start(t0);
     osc.stop(t0 + dur + 0.03);
   }
@@ -135,8 +161,28 @@ class SoundEngine {
     src.connect(f);
     f.connect(g);
     g.connect(this.master);
+    if (this.verb) {
+      const send = this.ctx.createGain();
+      send.gain.value = 0.3;
+      g.connect(send);
+      send.connect(this.verb);
+    }
     src.start(t0);
     src.stop(t0 + dur + 0.03);
+  }
+
+  /** the room-change gesture: air rising, a low impact, a bell left hanging */
+  portal(depth = 1) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const t0 = this.t;
+    this.noiseHit(0.62 * depth, 0.03, "bandpass", 240, 5200, 0, 1.1);
+    this.tone(110, 0.9 * depth, "sine", 0.05, 55, 0.5);
+    this.tone(220, 0.5, "triangle", 0.014, 440, 0.52);
+    this.tone(1318, 1.6, "sine", 0.016, undefined, 0.62);
+    this.tone(1760, 1.4, "sine", 0.009, undefined, 0.68);
+    void t0;
   }
 
   play(voice: Voice) {

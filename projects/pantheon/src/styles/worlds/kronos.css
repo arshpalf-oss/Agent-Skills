@@ -331,3 +331,103 @@ body[data-world="kronos"] {
 @media (prefers-reduced-motion: reduce) {
   .k-week__bars i { animation: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   FOLIO PASS — Kronos is brass and ink, not violet and glass.
+   The Observatory's instrument language: engraved rules, warm metal,
+   tabular figures, no blur, no glow-as-decoration.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+body[data-world="kronos"] {
+  background: #0c0b0a;
+  --dock-bg: rgba(16, 14, 12, 0.9);
+  --dock-line: rgba(232, 219, 192, 0.18);
+  --dock-ink: rgba(232, 219, 192, 0.52);
+  --dock-ink-hi: #efe9dd;
+  --dock-hover: rgba(232, 219, 192, 0.09);
+  --dock-active: #cfa96b;
+  --dock-on: #0c0b0a;
+  --dock-radius: 3px;
+  --dock-item-radius: 2px;
+  --toast-bg: rgba(18, 15, 12, 0.97);
+  --toast-line: rgba(232, 219, 192, 0.22);
+  --toast-ink: #efe9dd;
+  --toast-radius: 2px;
+  --accent: #cfa96b;
+}
+
+.k-room {
+  --k-violet: #cfa96b;
+  --k-violet-2: #a8854c;
+  --k-ink: #efe9dd;
+  --k-dim: rgba(232, 219, 192, 0.62);
+  --k-faint: rgba(232, 219, 192, 0.34);
+  --k-glass: rgba(232, 219, 192, 0.03);
+  background:
+    radial-gradient(58% 44% at 16% 4%, rgba(207, 169, 107, 0.12), transparent 62%),
+    radial-gradient(44% 36% at 92% 18%, rgba(120, 132, 150, 0.08), transparent 66%),
+    linear-gradient(180deg, #0d0c0b, #080807 72%, #070706);
+  padding: 24px clamp(18px, 3.4vw, 52px) 110px;
+}
+
+/* every glass surface becomes a printed plate: a rule, a faint field, square corners */
+.k-glass {
+  background: rgba(232, 219, 192, 0.018);
+  border: 1px solid rgba(232, 219, 192, 0.13);
+  border-radius: 3px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+.k-glass:hover { background: rgba(232, 219, 192, 0.028); }
+
+/* the hero numerals become engraved figures, not a glowing widget */
+.k-numerals {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(72px, 11vw, 156px);
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+  color: var(--k-ink);
+}
+.k-numerals i {
+  color: var(--k-violet);
+  opacity: 0.7;
+  animation: none;
+  transform: translateY(-0.02em);
+}
+.k-numerals small {
+  font-family: var(--sans);
+  font-weight: 300;
+  color: var(--k-dim);
+  font-size: 0.2em;
+}
+
+/* the top strip stops repeating the hero */
+.k-top {
+  border-bottom: 1px solid rgba(232, 219, 192, 0.14);
+  padding-bottom: 12px;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--k-dim);
+}
+.k-top__r { color: var(--k-faint); }
+.k-top__r span:first-child { display: none; }
+.k-top__dot { animation: none; box-shadow: none; background: var(--k-violet); }
+
+/* cards become ruled columns */
+.k-card { padding: 22px 22px 24px; }
+.k-card__h { font-size: 11.5px; letter-spacing: 0.02em; color: var(--k-faint); }
+
+/* the week bars sit on a baseline, not inside a widget */
+.k-week { border-top: 1px solid rgba(232, 219, 192, 0.1); padding-top: 14px; }
+.k-week__d { color: var(--k-faint); font-size: 11px; }
+
+/* one accent at a time: amber means "this one is short" */
+.k-barcode__band i.is-now { background: #efe9dd; box-shadow: none; }
+.k-barcode__band i.is-gap { background: linear-gradient(180deg, rgba(207, 118, 91, 0.75), rgba(207, 118, 91, 0.18)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-top__dot { animation: none; }
+}

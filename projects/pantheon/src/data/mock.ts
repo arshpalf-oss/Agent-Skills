@@ -63,7 +63,7 @@ export const TOOLS: Tool[] = [
     name: "Kronos",
     route: "/kronos",
     glyph: "clock",
-    accent: "#b79cff",
+    accent: "#cfa96b",
     tagline: "Plan against actual",
     role: "Time · tasks · close-out · memory",
     skills: ["workflow-score-to-target", "workflow-progress-screenshots", "workflow-threads-manager", "weekly-project-roundup"],
