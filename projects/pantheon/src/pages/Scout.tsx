@@ -3,6 +3,8 @@ import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { DEBATE, SCOUT_CLAIMS, SCOUT_SOURCES, SCOUT_STEPS } from "../data/mock";
 import { useSound } from "../hooks/useSound";
 import { useToasts } from "../hooks/useToasts";
+import { readStore, writeStore } from "../lib/store";
+import { useRaf } from "../motion/useRaf";
 import { geometry, paint } from "../lib/proofField";
 
 /* ─────────────────────────────────────────────────────────────
@@ -29,6 +31,8 @@ function ProofField({
   const revealed = useRef(false);
   const onRevealedRef = useRef(onRevealed);
   onRevealedRef.current = onRevealed;
+  /** the frame step lives in a ref so the shared RAF gate can drive it */
+  const stepRef = useRef<((t: number, dt: number) => void) | null>(null);
 
   useEffect(() => {
     const cvs = canvas.current;
@@ -40,7 +44,8 @@ function ProofField({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const touch = window.matchMedia("(hover: none)").matches;
 
-    let dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    // dpr 1: this is a soft painted field, extra pixels buy nothing
+    const dpr = 1;
     let W = 0;
     let H = 0;
     let geo = geometry(800, 600);
@@ -54,10 +59,11 @@ function ProofField({
     const stamps: Stamp[] = [];
     let lastX = 0;
     let lastY = 0;
-    let travel = 0;
     let hasPointer = false;
     let idleAt = 0;
-    let raf = 0;
+    let frameNo = 0;
+    let prevRing: { x: number; y: number; r: number } | null = null;
+    let lastActive = -1;
 
     const make = (w: number, h: number) => {
       const c = document.createElement("canvas");
@@ -70,7 +76,6 @@ function ProofField({
       const r = box.getBoundingClientRect();
       W = Math.max(320, r.width);
       H = Math.max(320, r.height);
-      dpr = Math.min(1.5, window.devicePixelRatio || 1);
       cvs.width = Math.round(W * dpr);
       cvs.height = Math.round(H * dpr);
       geo = geometry(W, H);
@@ -78,7 +83,7 @@ function ProofField({
       base = make(W * dpr, H * dpr);
       moss = make(W * dpr, H * dpr);
       layer = make(W * dpr, H * dpr);
-      maskC = make(Math.max(1, W * 0.5), Math.max(1, H * 0.5));
+      maskC = make(W * 0.5, H * 0.5);
       maskCtx = maskC.getContext("2d");
 
       const bctx = base.getContext("2d");
@@ -92,7 +97,6 @@ function ProofField({
         paint(mctx, geo, "moss");
       }
 
-      // brush sprite (mask space is half size)
       const R = Math.max(96, Math.min(W, H) * 0.26);
       const rr = Math.round(R * 0.5);
       brush = make(rr * 2, rr * 2);
@@ -105,7 +109,6 @@ function ProofField({
         br.fillStyle = grad;
         br.fillRect(0, 0, rr * 2, rr * 2);
       }
-
       if (touch) block = 1;
     };
     build();
@@ -117,12 +120,12 @@ function ProofField({
       const r = box.getBoundingClientRect();
       const px = e.clientX - r.left;
       const py = e.clientY - r.top;
+      if (px < 0 || py < 0 || px > r.width || py > r.height) return;
       if (!hasPointer) {
         lastX = px;
         lastY = py;
         hasPointer = true;
       }
-      // proximity to a claim node → lights the matching register row
       let best = -1;
       let bestD = 110;
       geo.nodes.forEach((n, i) => {
@@ -141,116 +144,161 @@ function ProofField({
       lastY = py;
       idleAt = performance.now();
     };
-    const onLeave = () => {
-      hasPointer = false;
-    };
     window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerout", onLeave);
 
-    const draw = () => {
+    const step = (t: number, dt: number) => {
+      if (!base || !moss || !layer || !maskC || !maskCtx || !brush) return;
+      frameNo++;
+      // while the preloader pixelates, we only need half the frames
+      if (block > 1.5 && frameNo % 2) return;
+
       const now = performance.now();
-      const d = now / 1000;
 
-      // stamps: one every 0.12 * R of travel while moving, one per 50 ms while resting
       if (hasPointer && !touch) {
         const R = Math.max(96, Math.min(W, H) * 0.26);
-        const step = R * 0.12;
-        const dx = lastX - (stamps.length ? stamps[stamps.length - 1].x : lastX);
-        const dy = lastY - (stamps.length ? stamps[stamps.length - 1].y : lastY);
+        const stepLen = R * 0.12;
+        const last = stamps[stamps.length - 1];
+        const dx = last ? lastX - last.x : lastX - lastX;
+        const dy = last ? lastY - last.y : 0;
         const dist = Math.hypot(dx, dy);
-        if (dist >= step) {
-          for (let dd = step; dd <= dist; dd += step) {
-            stamps.push({
-              x: (stamps.length ? stamps[stamps.length - 1].x : lastX) + (dx * dd) / dist,
-              y: (stamps.length ? stamps[stamps.length - 1].y : lastY) + (dy * dd) / dist,
-              strength: 0.5,
-              born: d,
-            });
+        if (last && dist >= stepLen) {
+          const n = Math.min(8, Math.floor(dist / stepLen));
+          for (let i = 1; i <= n; i++) {
+            stamps.push({ x: last.x + (dx * i) / n, y: last.y + (dy * i) / n, strength: 0.5, born: t });
           }
-          travel = 0;
         }
         if (now - idleAt > 50) {
-          stamps.push({ x: lastX, y: lastY, strength: 0.25, born: d });
+          stamps.push({ x: lastX, y: lastY, strength: 0.25, born: t });
           idleAt = now;
         }
       }
 
-      if (maskCtx && maskC && brush) {
-        maskCtx.clearRect(0, 0, maskC.width, maskC.height);
-        const R = Math.max(96, Math.min(W, H) * 0.26);
-        const rr = Math.round(R * 0.5);
-        for (let i = stamps.length - 1; i >= 0; i--) {
-          const s = stamps[i];
-          const a = s.strength * Math.exp(-(d - s.born) / 1.1);
-          if (a < 0.004) {
-            stamps.splice(i, 1);
-            continue;
-          }
-          maskCtx.globalAlpha = Math.min(1, a);
-          maskCtx.drawImage(brush, s.x * 0.5 - rr, s.y * 0.5 - rr);
+      // ── mask: rebuild from the live stamp list (half scale, cheap)
+      const R = Math.max(96, Math.min(W, H) * 0.26);
+      const rr = Math.round(R * 0.5);
+      maskCtx.clearRect(0, 0, maskC.width, maskC.height);
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      for (let i = stamps.length - 1; i >= 0; i--) {
+        const s = stamps[i];
+        const a = s.strength * Math.exp(-(t - s.born) / 1.1);
+        if (a < 0.004) {
+          stamps.splice(i, 1);
+          continue;
         }
-        maskCtx.globalAlpha = 1;
+        maskCtx.globalAlpha = Math.min(1, a);
+        maskCtx.drawImage(brush, s.x * 0.5 - rr, s.y * 0.5 - rr);
+        if (s.x < x0) x0 = s.x;
+        if (s.y < y0) y0 = s.y;
+        if (s.x > x1) x1 = s.x;
+        if (s.y > y1) y1 = s.y;
       }
+      maskCtx.globalAlpha = 1;
 
-      const lctx = layer?.getContext("2d");
-      if (lctx && layer && moss && maskC && base) {
+      // ── the dirty rectangle: live moss ∪ the ring's previous and current position
+      const n = geo.nodes[activeRef.current];
+      const ringR = 22;
+      const ringNow = n ? { x: n.x, y: n.y, r: ringR } : null;
+      const hasStamps = stamps.length > 0;
+      const ringMoved = ringNow && prevRing ? Math.hypot(ringNow.x - prevRing.x, ringNow.y - prevRing.y) > 0.5 : !!ringNow || !!prevRing;
+
+      if (!hasStamps && !ringMoved && lastActive === activeRef.current) return;
+      lastActive = activeRef.current;
+
+      let dx0 = hasStamps ? x0 - R : Infinity;
+      let dy0 = hasStamps ? y0 - R : Infinity;
+      let dx1 = hasStamps ? x1 + R : -Infinity;
+      let dy1 = hasStamps ? y1 + R : -Infinity;
+      for (const r2 of [prevRing, ringNow]) {
+        if (!r2) continue;
+        dx0 = Math.min(dx0, r2.x - r2.r - 6);
+        dy0 = Math.min(dy0, r2.y - r2.r - 6);
+        dx1 = Math.max(dx1, r2.x + r2.r + 6);
+        dy1 = Math.max(dy1, r2.y + r2.r + 6);
+      }
+      if (!isFinite(dx0)) return;
+
+      const full = block > 1.5;
+      const sx = full ? 0 : Math.max(0, Math.floor(dx0 * dpr) - 2);
+      const sy = full ? 0 : Math.max(0, Math.floor(dy0 * dpr) - 2);
+      const sw = full ? cvs.width : Math.min(cvs.width - sx, Math.ceil((dx1 - dx0) * dpr) + 4);
+      const sh = full ? cvs.height : Math.min(cvs.height - sy, Math.ceil((dy1 - dy0) * dpr) + 4);
+      if (sw <= 0 || sh <= 0) return;
+
+      const lctx = layer.getContext("2d");
+      if (!lctx) return;
+
+      if (!full) {
+        lctx.clearRect(sx, sy, sw, sh);
+        lctx.globalCompositeOperation = "source-over";
+        lctx.drawImage(moss, sx, sy, sw, sh, sx, sy, sw, sh);
+        lctx.globalCompositeOperation = "destination-in";
+        const k = maskC.width / cvs.width;
+        lctx.drawImage(maskC, sx * k, sy * k, sw * k, sh * k, sx, sy, sw, sh);
+        lctx.globalCompositeOperation = "source-over";
+
+        ctx.clearRect(sx, sy, sw, sh);
+        ctx.drawImage(base, sx, sy, sw, sh, sx, sy, sw, sh);
+        ctx.drawImage(layer, sx, sy, sw, sh, sx, sy, sw, sh);
+      } else {
         lctx.setTransform(1, 0, 0, 1, 0, 0);
         lctx.clearRect(0, 0, layer.width, layer.height);
-        if (touch) {
-          lctx.drawImage(moss, 0, 0);
-        } else {
-          lctx.drawImage(moss, 0, 0);
+        lctx.drawImage(moss, 0, 0);
+        if (!touch) {
           lctx.globalCompositeOperation = "destination-in";
           lctx.drawImage(maskC, 0, 0, layer.width, layer.height);
           lctx.globalCompositeOperation = "source-over";
         }
-
+        const tw = Math.max(1, Math.round(cvs.width / block));
+        const th = Math.max(1, Math.round(cvs.height / block));
+        const tiny = make(tw, th);
+        const tctx = tiny.getContext("2d");
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, cvs.width, cvs.height);
-        if (block > 1.5) {
-          const tw = Math.max(1, Math.round(cvs.width / block));
-          const th = Math.max(1, Math.round(cvs.height / block));
-          const tiny = make(tw, th);
-          const tctx = tiny.getContext("2d");
-          if (tctx) {
-            tctx.drawImage(base, 0, 0, tw, th);
-            tctx.drawImage(layer, 0, 0, tw, th);
-            ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(tiny, 0, 0, cvs.width, cvs.height);
-            ctx.imageSmoothingEnabled = true;
-          }
-        } else {
-          ctx.drawImage(base, 0, 0);
-          ctx.drawImage(layer, 0, 0);
-        }
-
-        // the active node always shows a ring, regardless of moss
-        const n = geo.nodes[activeRef.current];
-        if (n) {
-          const t = 0.5 + 0.5 * Math.sin(d * 2.4);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, 16 + t * 4, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(255,255,255,${0.34 + t * 0.4})`;
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = "#ffffff";
-          ctx.fill();
+        if (tctx) {
+          tctx.drawImage(base, 0, 0, tw, th);
+          tctx.drawImage(layer, 0, 0, tw, th);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(tiny, 0, 0, cvs.width, cvs.height);
+          ctx.imageSmoothingEnabled = true;
         }
       }
-      raf = requestAnimationFrame(draw);
+
+      // the active node ring
+      if (n) {
+        const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 16 + pulse * 4, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255,255,255,${0.34 + pulse * 0.4})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      }
+      prevRing = ringNow;
+
+      // the pixelated preloader resolves itself over ~1s
+      if (block > 1) block = Math.max(1, block - dt * 66);
+      void dt;
     };
-    draw();
+
+    stepRef.current = step;
 
     return () => {
-      cancelAnimationFrame(raf);
+      stepRef.current = null;
       ro.disconnect();
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerout", onLeave);
     };
   }, []);
+
+  // one gated loop for the whole field: stops offscreen, on blur, in hidden tabs
+  useRaf(host, (t, dt) => stepRef.current?.(t, dt));
 
   return (
     <div className="sc-field" ref={host} aria-hidden="true">
@@ -296,12 +344,12 @@ export function Scout() {
   // preloader: plays once per browser session
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || sessionStorage.getItem("scout.pre") === "1") {
+    if (reduce || readStore("session", "scout.pre") === "1") {
       setPre("done");
       setPct(100);
       return;
     }
-    sessionStorage.setItem("scout.pre", "1");
+    writeStore("session", "scout.pre", "1");
     const start = performance.now();
     let raf = 0;
     const step = () => {

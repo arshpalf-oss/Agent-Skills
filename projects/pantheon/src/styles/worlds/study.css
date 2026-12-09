@@ -95,8 +95,7 @@ body[data-world="study"] {
     radial-gradient(closest-side at 22% 18%, rgba(255, 255, 255, 0.42), transparent),
     radial-gradient(closest-side at 78% 76%, rgba(255, 255, 255, 0.22), transparent);
   filter: blur(2px);
-  opacity: 0.7;
-  mix-blend-mode: soft-light;
+  opacity: 0.5;
 }
 .pw-band > * { position: relative; z-index: 1; }
 .pw-band__top {
@@ -308,7 +307,15 @@ body[data-world="study"] {
 .pw-mini.is-live i { background: #fff; }
 
 .pw-wave { display: flex; align-items: center; gap: 2px; height: 30px; flex: 1; min-width: 90px; }
-.pw-wave i { display: block; width: 2px; border-radius: 2px; background: var(--blue); }
+.pw-wave i {
+  display: block;
+  width: 2px;
+  height: 30px;
+  border-radius: 2px;
+  background: var(--blue);
+  transform-origin: center;
+  will-change: transform;
+}
 
 /* timer */
 .pw-timer { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 2px; }

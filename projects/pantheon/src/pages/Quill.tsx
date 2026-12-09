@@ -4,6 +4,8 @@ import { ArrowUpRight, Mic, Square, Wand2 } from "lucide-react";
 import { QUILL_METRICS, STYLE_PACKS } from "../data/mock";
 import { useSound } from "../hooks/useSound";
 import { useToasts } from "../hooks/useToasts";
+import { SplitText } from "../components/SplitText";
+import { useReveal } from "../motion/useReveal";
 import { Orb } from "../components/Orb";
 
 const DOC = [
@@ -37,6 +39,7 @@ type Tab = "write" | "diff" | "voice";
 export function Quill() {
   const { play } = useSound();
   const { push } = useToasts();
+  useReveal([]);
   const [tab, setTab] = useState<Tab>("write");
   const [pack, setPack] = useState("letter");
   const [recording, setRecording] = useState(false);
@@ -77,9 +80,9 @@ export function Quill() {
         <header className="q-masthead">
           <div className="q-eyebrow">the writing desk</div>
           <h1 className="q-title">
-            Extension
+            <SplitText text="Extension" stagger={0.045} />
             <br />
-            <em>request</em>
+            <em><SplitText text="request" stagger={0.045} delay={0.12} /></em>
           </h1>
           <p className="q-dek">
             Registers are objects here, not settings: each pack fixes a register, a sentence length,
@@ -103,14 +106,14 @@ export function Quill() {
 
         <div className="q-folio">
           {/* ── left page: the sheet ─────────────────────── */}
-          <section className="q-col">
+          <section className="q-col" data-rv>
             <div className="q-sec-head">
               <b>01</b>
               <span>the sheet</span>
               <span style={{ marginLeft: "auto" }}>{active.name.toLowerCase()}</span>
             </div>
 
-            <article className="q-sheet">
+            <article className="q-sheet" data-rv>
               <div className="q-seal" aria-hidden="true">❧</div>
 
               <div className="q-sheet__head">

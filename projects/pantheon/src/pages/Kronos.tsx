@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, Moon, Zap } from "lucide-react";
 import { KRONOS_EVENTS, KRONOS_PATTERNS, KRONOS_TASKS, WEEK_BARS } from "../data/mock";
 import { useSound } from "../hooks/useSound";
+import { useReveal } from "../motion/useReveal";
 import { useToasts } from "../hooks/useToasts";
 
 const SLIP = ["underestimated", "interrupted", "avoidant", "blocked", "no time"];
@@ -29,19 +30,24 @@ const BARCODE = Array.from({ length: 96 }, (_, i) => {
 
 const NOW_H = 19 + 42 / 60;
 
+/** owns the once-a-second tick so the dial and 96 bars never re-render for it */
+function LiveSeconds() {
+  const [s, setS] = useState(8);
+  useEffect(() => {
+    const id = window.setInterval(() => setS((v) => (v + 1) % 60), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  return <>{String(s).padStart(2, "0")}</>;
+}
+
 export function Kronos() {
   const { play } = useSound();
   const { push } = useToasts();
-  const [seconds, setSeconds] = useState(8);
+  useReveal([]);
   const [reason, setReason] = useState<string | null>("interrupted");
   const [energy, setEnergy] = useState(2);
   const [mood, setMood] = useState(3);
   const [tasks, setTasks] = useState(KRONOS_TASKS);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setSeconds((s) => (s + 1) % 60), 1000);
-    return () => window.clearInterval(id);
-  }, []);
 
   const planned = KRONOS_EVENTS.reduce((a, e) => a + e.planned, 0);
   const actual = KRONOS_EVENTS.reduce((a, e) => a + e.actual, 0);
@@ -77,10 +83,10 @@ export function Kronos() {
         </header>
 
         {/* ── hero ─────────────────────────────────────────── */}
-        <section className="k-hero k-glass">
+        <section className="k-hero k-glass" data-rv>
           <div>
             <div className="k-numerals" aria-label="Current time 19:42">
-              19<i>:</i>42<small>:{String(seconds).padStart(2, "0")}</small>
+              19<i>:</i>42<small>:<LiveSeconds /></small>
             </div>
 
             <p className="k-sub">
@@ -124,6 +130,11 @@ export function Kronos() {
                 x1={polar(NOW_H, 0)[0]} y1={polar(NOW_H, 0)[1]}
                 x2={polar(NOW_H, 66)[0]} y2={polar(NOW_H, 66)[1]}
               />
+              <line
+                className="k-hand-sec"
+                x1={140} y1={140}
+                x2={polar(NOW_H, 92)[0]} y2={polar(NOW_H, 92)[1]}
+              />
               <circle cx="140" cy="140" r="3.2" fill="#f2edff" />
               <circle cx="140" cy="140" r="118" fill="none" stroke="rgba(183,156,255,0.16)" strokeWidth="1" />
             </svg>
@@ -154,7 +165,7 @@ export function Kronos() {
         {/* ── grid ─────────────────────────────────────────── */}
         <div className="k-grid">
           <div className="k-col">
-            <section className="k-glass k-card">
+            <section className="k-glass k-card" data-rv>
               <div className="k-card__h">
                 <span>timeline · <b>tuesday</b></span>
                 <span>{fidelity}% fidelity</span>
@@ -186,7 +197,7 @@ export function Kronos() {
               </div>
             </section>
 
-            <section className="k-glass k-card">
+            <section className="k-glass k-card" data-rv>
               <div className="k-card__h">
                 <span>open tasks</span>
                 <span>2 carried · 3 slipped</span>
@@ -214,7 +225,7 @@ export function Kronos() {
           </div>
 
           <div className="k-col">
-            <section className="k-glass k-card">
+            <section className="k-glass k-card" data-rv>
               <div className="k-card__h">
                 <span>close-out · <b>21:30</b></span>
                 <span>3 questions</span>
@@ -284,14 +295,14 @@ export function Kronos() {
               </button>
             </section>
 
-            <section className="k-glass k-card">
+            <section className="k-glass k-card" data-rv>
               <div className="k-card__h">
                 <span>week · plan vs actual</span>
                 <span>71%</span>
               </div>
               <div className="k-week">
                 {WEEK_BARS.map((d) => (
-                  <div key={d.d} className="k-week__day">
+                  <div key={d.id} className="k-week__day">
                     <div className="k-week__bars">
                       <i style={{ height: `${d.plan * 0.64}px`, background: "rgba(183,156,255,0.26)" }} />
                       <i
@@ -308,7 +319,7 @@ export function Kronos() {
               </div>
             </section>
 
-            <section className="k-glass k-card">
+            <section className="k-glass k-card" data-rv>
               <div className="k-card__h">
                 <span>patterns · from your own log</span>
                 <span>no score</span>
