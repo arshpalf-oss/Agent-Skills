@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "Pantheon — a personal intelligence OS. Seven surfaces, six distinct worlds: Scout, Quill, Forge, Kronos, Study Desk and Atlas.",
+  "description": "Pantheon \u2014 a personal intelligence OS. Seven surfaces, six distinct worlds: Scout, Quill, Forge, Kronos, Study Desk and Atlas.",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "tsc -b && vite build",
@@ -11,7 +11,9 @@
     "skills": "node scripts/build-skill-index.mjs",
     "typecheck": "tsc --noEmit",
     "smoke": "tsx scripts/smoke.tsx",
-    "field": "tsx scripts/render-field.ts"
+    "field": "tsx scripts/render-field.ts",
+    "mount": "tsx scripts/mount.tsx",
+    "verify": "tsc --noEmit && tsx scripts/smoke.tsx && for r in / /scout /quill /forge /kronos /study /atlas; do tsx scripts/mount.tsx $r || exit 1; done && echo VERIFIED"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
@@ -24,6 +26,7 @@
     "@fontsource/bebas-neue": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "framer-motion": "^11.18.2",
+    "gsap": "^3.15.1",
     "lucide-react": "^0.469.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -36,6 +39,7 @@
     "@types/react-dom": "^18.3.5",
     "@types/three": "^0.171.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "linkedom": "^0.18.15",
     "tsx": "^4.23.15",
     "typescript": "^5.7.2",
     "vite": "^6.0.7"

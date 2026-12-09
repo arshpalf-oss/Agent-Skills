@@ -4,6 +4,9 @@ import { SKILL_USAGE, toolById } from "../data/mock";
 import skillsRaw from "../data/skills.json";
 import { useSound } from "../hooks/useSound";
 import { useToasts } from "../hooks/useToasts";
+import { SplitText } from "../components/SplitText";
+import { useReveal } from "../motion/useReveal";
+import { Marquee } from "../components/Marquee";
 
 type Skill = {
   id: string; name: string; title: string; description: string;
@@ -28,6 +31,7 @@ export function Atlas() {
   const [cat, setCat] = useState<string | null>(null);
   const [limit, setLimit] = useState(36);
   const [sel, setSel] = useState<Skill | null>(SKILLS[0]);
+  useReveal([q, cat]);
 
   const cats = useMemo(() => {
     const m = new Map<string, number>();
@@ -54,7 +58,8 @@ export function Atlas() {
           <div>
             <div className="a-mast__k">The index · every SKILL.md in the repository</div>
             <h1 className="a-title">
-              {SKILLS.length} entries, <em>none wasted</em>.
+              {SKILLS.length} entries,{" "}
+              <em><SplitText text="none wasted" stagger={0.05} delay={0.1} /></em>.
             </h1>
           </div>
           <div className="a-mast__r">
@@ -63,6 +68,19 @@ export function Atlas() {
             <div><b>{cats.length}</b> classifications</div>
           </div>
         </header>
+
+        <div className="a-band">
+          <Marquee speed={52000}>
+            {cats.map(([name, n]) => (
+              <span key={name} className="a-band__i">
+                <i>{String(n).padStart(3, "0")}</i> {name}
+              </span>
+            ))}
+            <span className="a-band__i a-band__i--sum">
+              <i>{String(SKILLS.length).padStart(3, "0")}</i> indexed · {cats.length} classifications · 0 wasted
+            </span>
+          </Marquee>
+        </div>
 
         <div className="a-bar">
           <div className="a-search">
@@ -92,7 +110,7 @@ export function Atlas() {
 
         {/* ── selected slip ──────────────────────────────── */}
         {sel && (
-          <article className="a-slip">
+          <article className="a-slip" data-rv>
             <div className="a-slip__k">
               <span>{CAT_LABEL[sel.category] ?? sel.category} · {sel.words} words {sel.hasDemo ? "· demo" : ""}{sel.hasReferences ? " · references" : ""}</span>
               <button

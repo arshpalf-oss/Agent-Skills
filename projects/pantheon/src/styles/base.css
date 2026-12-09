@@ -244,3 +244,144 @@ img, svg, canvas { display: block; max-width: 100%; }
   }
   .portal { display: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   motion primitives — shared by every world
+   ══════════════════════════════════════════════════════════════════ */
+
+/* split-word reveal: one class flip on the container, CSS does the rest */
+.split { display: inline; }
+.split__u {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 0.42em, 0) rotate(1.2deg);
+  filter: blur(6px);
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s),
+    filter 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s);
+  will-change: transform, opacity;
+}
+.split.is-in .split__u { opacity: 1; transform: none; filter: blur(0); }
+
+/* magnetic wrapper */
+.magnetic {
+  display: inline-block;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* tilt card */
+.tilt {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty, 0px));
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+  position: relative;
+}
+.tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.16),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 260ms linear;
+}
+.tilt:hover::after { opacity: 1; }
+
+/* marquee — paused whenever it leaves the viewport */
+.marquee { overflow: hidden; position: relative; }
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee-x linear infinite;
+  will-change: transform;
+}
+.marquee--rev .marquee__track { animation-direction: reverse; }
+.marquee.is-offscreen .marquee__track { animation-play-state: paused; }
+.marquee__seq { display: flex; align-items: center; gap: 40px; padding-right: 40px; }
+@keyframes marquee-x {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* cursor trail */
+.cursor-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  contain: strict;
+}
+.cursor-trail canvas { width: 100%; height: 100%; display: block; }
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-trail { display: none; }
+}
+
+/* procedural film */
+.film {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #05060a;
+  aspect-ratio: 16 / 9;
+  contain: layout paint;
+}
+.film canvas { width: 100%; height: 100%; display: block; }
+.film__ui {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  background: linear-gradient(180deg, transparent, rgba(4, 5, 9, 0.72));
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.8);
+}
+.film__btn {
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  border: 1px solid rgba(244, 241, 234, 0.32);
+  color: #f4f1ea;
+  background: rgba(255, 255, 255, 0.06);
+}
+.film__btn:hover { background: rgba(255, 255, 255, 0.16); }
+.film__bar { position: relative; flex: 1; height: 2px; background: rgba(244, 241, 234, 0.18); }
+.film__bar > span { display: block; height: 100%; background: #d8b878; }
+.film__bar > i { position: absolute; top: -2px; width: 1px; height: 6px; background: rgba(244, 241, 234, 0.4); }
+.film__tc { font-variant-numeric: tabular-nums; opacity: 0.7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .split__u { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .marquee__track { animation: none; }
+  .tilt { transform: none !important; }
+  .magnetic { transform: none !important; }
+}
+
+/* scroll reveal — one shared observer flips `is-in`, CSS runs the motion */
+[data-rv] {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s),
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s);
+  will-change: transform, opacity;
+}
+[data-rv].is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-rv] { opacity: 1 !important; transform: none !important; }
+}

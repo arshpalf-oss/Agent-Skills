@@ -335,13 +335,13 @@ export const KRONOS_PATTERNS = [
 ];
 
 export const WEEK_BARS = [
-  { d: "M", plan: 78, actual: 64 },
-  { d: "T", plan: 70, actual: 71 },
-  { d: "W", plan: 82, actual: 48 },
-  { d: "T", plan: 74, actual: 79 },
-  { d: "F", plan: 66, actual: 58 },
-  { d: "S", plan: 40, actual: 35 },
-  { d: "S", plan: 30, actual: 12 },
+  { id: "mon", d: "M", plan: 78, actual: 64 },
+  { id: "tue", d: "T", plan: 70, actual: 71 },
+  { id: "wed", d: "W", plan: 82, actual: 48 },
+  { id: "thu", d: "T", plan: 74, actual: 79 },
+  { id: "fri", d: "F", plan: 66, actual: 58 },
+  { id: "sat", d: "S", plan: 40, actual: 35 },
+  { id: "sun", d: "S", plan: 30, actual: 12 },
 ];
 
 /* ── study desk ─────────────────────────────────────────────── */

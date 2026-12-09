@@ -298,3 +298,36 @@ body[data-world="kronos"] {
   .k-tl__row { grid-template-columns: 42px 10px minmax(0, 1fr); }
   .k-tl__v { display: none; }
 }
+
+/* the second hand sweeps for real — one CSS animation, no JS per frame */
+.k-hand-sec {
+  stroke: rgba(201, 182, 255, 0.85);
+  stroke-width: 1;
+  stroke-linecap: round;
+  transform-origin: 140px 140px;
+  animation: k-sec 60s linear infinite;
+  animation-delay: -8s;
+  filter: drop-shadow(0 0 3px rgba(183, 156, 255, 0.8));
+}
+@keyframes k-sec { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .k-hand-sec { animation: none; }
+}
+
+
+/* the week fills in, day by day, from the baseline up */
+@keyframes k-grow { from { transform: scaleY(0); opacity: 0.2; } }
+.k-week__bars i {
+  transform-origin: bottom center;
+  animation: k-grow 780ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.k-week__day:nth-child(1) i { animation-delay: 0.04s; }
+.k-week__day:nth-child(2) i { animation-delay: 0.10s; }
+.k-week__day:nth-child(3) i { animation-delay: 0.16s; }
+.k-week__day:nth-child(4) i { animation-delay: 0.22s; }
+.k-week__day:nth-child(5) i { animation-delay: 0.28s; }
+.k-week__day:nth-child(6) i { animation-delay: 0.34s; }
+.k-week__day:nth-child(7) i { animation-delay: 0.40s; }
+@media (prefers-reduced-motion: reduce) {
+  .k-week__bars i { animation: none; }
+}

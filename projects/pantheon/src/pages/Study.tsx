@@ -16,7 +16,8 @@ const TILE = {
   }),
 };
 
-function useCountUp(to: number, ms = 1100) {
+/** a counter that re-renders only its own span — the page never re-renders for it */
+function CountUp({ to, ms = 1100, className }: { to: number; ms?: number; className?: string }) {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -33,7 +34,7 @@ function useCountUp(to: number, ms = 1100) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [to, ms]);
-  return v;
+  return <span className={className}>{v}</span>;
 }
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -61,9 +62,6 @@ export function Study() {
   const [flip, setFlip] = useState(false);
   const [card, setCard] = useState(0);
   const [rated, setRated] = useState<{ [k: number]: string }>({});
-
-  const due = useCountUp(DUE);
-  const streak = useCountUp(23);
 
   useEffect(() => {
     if (!running) return;
@@ -142,7 +140,7 @@ export function Study() {
           </div>
           <div className="pw-head__r">
             <span>tue 08 dec · 19:42</span>
-            <span><b>{due}</b> cards due</span>
+            <span><b><CountUp to={DUE} /></b> cards due</span>
           </div>
         </header>
 
@@ -161,7 +159,7 @@ export function Study() {
               </h1>
             </div>
             <div className="pw-band__stat">
-              <span><b>{streak}</b>day streak</span>
+              <span><b><CountUp to={23} /></b>day streak</span>
               <span><b>4</b>courses</span>
             </div>
           </div>
@@ -230,8 +228,13 @@ export function Study() {
                 {Array.from({ length: 24 }).map((_, i) => (
                   <motion.i
                     key={i}
-                    animate={rec ? { height: [4, 8 + ((i * 7) % 17), 4] } : { height: 4 + ((i * 5) % 13) }}
-                    transition={rec ? { duration: 0.6 + (i % 4) * 0.12, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}
+                    initial={false}
+                    animate={{ scaleY: rec ? 0.3 + ((i * 7) % 10) / 10 : 0.12 + ((i * 5) % 8) / 20 }}
+                    transition={
+                      rec
+                        ? { duration: 0.5 + (i % 4) * 0.1, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }
+                        : { duration: 0.3 }
+                    }
                     style={{ opacity: rec ? 0.9 : 0.22 }}
                   />
                 ))}
@@ -289,7 +292,7 @@ export function Study() {
           {/* 3 · cards */}
           <motion.div className="pw-tile" variants={TILE} initial="hidden" animate="show" custom={2}>
             <div className="pw-label"><i />cards due<span className="pw-label__r">fsrs</span></div>
-            <div className="pw-num">{due}<small>cards</small></div>
+            <div className="pw-num"><CountUp to={DUE} /><small>cards</small></div>
             <div className="pw-sub">{OVERDUE} overdue · {CARDS.length} float</div>
             <div className="pw-bars">
               {WEEK.map((v, i) => (
@@ -427,7 +430,7 @@ export function Study() {
           {/* 9 · week */}
           <motion.div className="pw-tile" variants={TILE} initial="hidden" animate="show" custom={8}>
             <div className="pw-label"><i />this week<span className="pw-label__r">sessions</span></div>
-            <div className="pw-num">{streak}<small>day streak</small></div>
+            <div className="pw-num"><CountUp to={23} /><small>day streak</small></div>
             <div className="pw-sub">6h 40m · {COURSES[course].lectures} lectures logged</div>
             <div className="pw-bars" style={{ height: 44 }}>
               {WEEK.map((v, i) => (
