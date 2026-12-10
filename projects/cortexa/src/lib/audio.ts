@@ -1,0 +1,191 @@
+/**
+ * Axiom sound engine. Everything is synthesised with the Web Audio API (no files).
+ * Rules (from the build-game-audio-feedback skill): unlock on a user gesture, honour mute,
+ * cap simultaneous voices, release nodes when done, never restart the drone on state change.
+ */
+const SCALE = [392, 440, 523.25, 587.33, 659.25]; // G A C D E
+const MAX_VOICES = 10;
+
+class Sfx {
+  private ctx?: AudioContext;
+  private master?: GainNode;
+  private analyser?: AnalyserNode;
+  private droneFilter?: BiquadFilterNode;
+  private droneOsc: OscillatorNode[] = [];
+  private noise?: AudioBuffer;
+  private voices = 0;
+  muted = true;
+  private bins = new Uint8Array(32);
+
+  /** Call from a click. `on` = start with sound. */
+  init(on: boolean) {
+    if (!this.ctx) {
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0;
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 128;
+      this.analyser.smoothingTimeConstant = 0.8;
+      this.master.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
+      this.startDrone();
+      document.addEventListener("visibilitychange", () => {
+        if (!this.ctx) return;
+        if (document.hidden) void this.ctx.suspend();
+        else if (!this.muted) void this.ctx.resume();
+      });
+    }
+    this.setMuted(!on);
+  }
+
+  setMuted(m: boolean) {
+    this.muted = m;
+    if (!this.ctx || !this.master) return;
+    if (!m) void this.ctx.resume();
+    const t = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(t);
+    this.master.gain.setTargetAtTime(m ? 0 : 0.9, t, 0.12);
+  }
+
+  private startDrone() {
+    const c = this.ctx!;
+    this.droneFilter = c.createBiquadFilter();
+    this.droneFilter.type = "lowpass";
+    this.droneFilter.frequency.value = 220;
+    this.droneFilter.Q.value = 4;
+    const g = c.createGain();
+    g.gain.value = 0.05;
+    for (const [f, d] of [[55, 0], [55, 6], [82.4, -4]] as const) {
+      const o = c.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.value = f;
+      o.detune.value = d;
+      o.connect(this.droneFilter);
+      o.start();
+      this.droneOsc.push(o);
+    }
+    const lfo = c.createOscillator();
+    const lg = c.createGain();
+    lfo.frequency.value = 0.07;
+    lg.gain.value = 90;
+    lfo.connect(lg).connect(this.droneFilter.frequency);
+    lfo.start();
+    this.droneFilter.connect(g).connect(this.master!);
+  }
+
+  /** 0..1 from the dial: opens the drone filter and lifts its pitch a little. */
+  setEnergy(e: number) {
+    if (!this.ctx || !this.droneFilter) return;
+    const t = this.ctx.currentTime;
+    this.droneFilter.frequency.setTargetAtTime(200 + e * 1100, t, 0.15);
+    this.droneOsc.forEach((o, i) => o.frequency.setTargetAtTime([55, 55, 82.4][i] * (1 + e * 0.35), t, 0.2));
+  }
+
+  private live(): AudioContext | undefined {
+    if (!this.ctx || this.muted || this.voices >= MAX_VOICES) return undefined;
+    return this.ctx;
+  }
+
+  private tone(freq: number, dur: number, type: OscillatorType, vol: number, slideTo?: number, delay = 0) {
+    const c = this.live();
+    if (!c) return;
+    const t = c.currentTime + delay;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.master!);
+    this.voices++;
+    o.onended = () => {
+      this.voices--;
+      o.disconnect();
+      g.disconnect();
+    };
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+
+  private sweep(from: number, to: number, dur: number, vol: number) {
+    const c = this.live();
+    if (!c) return;
+    this.noise ??= (() => {
+      const b = c.createBuffer(1, c.sampleRate, c.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return b;
+    })();
+    const t = c.currentTime;
+    const s = c.createBufferSource();
+    s.buffer = this.noise;
+    s.loop = true;
+    const f = c.createBiquadFilter();
+    f.type = "bandpass";
+    f.Q.value = 2;
+    f.frequency.setValueAtTime(from, t);
+    f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(this.master!);
+    this.voices++;
+    s.onended = () => {
+      this.voices--;
+      s.disconnect();
+      g.disconnect();
+    };
+    s.start(t);
+    s.stop(t + dur + 0.05);
+  }
+
+  /** Row hover: a soft pitched blip, one note per tool. */
+  hover(i: number) {
+    this.tone(SCALE[i % 5], 0.16, "sine", 0.07);
+    this.tone(SCALE[i % 5] * 2, 0.08, "triangle", 0.02);
+  }
+  /** Dial detent / small UI tick. */
+  tick(pitch = 1) {
+    this.tone(1800 * pitch, 0.03, "square", 0.015);
+  }
+  /** Switch / toggle. */
+  toggle(on: boolean) {
+    this.tone(on ? 520 : 340, 0.09, "triangle", 0.06, on ? 780 : 220);
+  }
+  ping() {
+    this.tone(880, 0.5, "sine", 0.08, 440);
+    this.tone(1320, 0.35, "sine", 0.03, 660, 0.05);
+  }
+  /** Opening a tool: air sweep + a rising chord. */
+  open(i: number) {
+    this.sweep(300, 5200, 0.7, 0.16);
+    const r = SCALE[i % 5] / 2;
+    [1, 1.5, 2].forEach((m, k) => this.tone(r * m, 0.9, "sine", 0.05, undefined, 0.12 + k * 0.05));
+  }
+  back() {
+    this.sweep(4200, 260, 0.5, 0.1);
+    this.tone(220, 0.3, "sine", 0.05, 110);
+  }
+  /** Boot sound after the gate. */
+  boot() {
+    this.sweep(120, 3000, 1.2, 0.12);
+    [0, 2, 4].forEach((n, k) => this.tone(SCALE[n] / 2, 1.4, "sine", 0.04, undefined, 0.4 + k * 0.12));
+  }
+
+  /** 32 values 0..1 for the meter. */
+  bars(): Uint8Array {
+    if (this.analyser && !this.muted) {
+      const raw = new Uint8Array(this.analyser.frequencyBinCount);
+      this.analyser.getByteFrequencyData(raw);
+      for (let i = 0; i < 32; i++) this.bins[i] = raw[Math.min(raw.length - 1, i + 1)];
+    } else this.bins.fill(0);
+    return this.bins;
+  }
+}
+
+export const sfx = new Sfx();
