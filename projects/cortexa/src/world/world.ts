@@ -27,6 +27,13 @@ const CH: Ch[] = [
 
 const R = Math.random;
 
+// A prefix of the buffer is what low tiers and the density slider draw, so point order must be uniform, not sorted by latitude.
+const PERM = (() => { const a = Array.from({ length: 6000 }, (_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+function shuffled(src: Float32Array): Float32Array {
+  const out = new Float32Array(src.length);
+  for (let i = 0; i < src.length / 3; i++) { const j = PERM[i]; out[i * 3] = src[j * 3]; out[i * 3 + 1] = src[j * 3 + 1]; out[i * 3 + 2] = src[j * 3 + 2]; }
+  return out;
+}
 function sphere(n: number): Float32Array {
   const a = new Float32Array(n * 3);
   const g = Math.PI * (3 - Math.sqrt(5));
@@ -122,7 +129,7 @@ export function createWorld(canvas: HTMLCanvasElement, o: Opts): World {
 
   // core: morphing happens on the GPU (position -> aTo by uMorph); the CPU only touches the buffers when the shape changes
   const N = 6000;
-  const base = sphere(N);
+  const base = shuffled(sphere(N));
   const fromArr = new Float32Array(base);
   const toArr = new Float32Array(base);
   const shapes: (Float32Array | null)[] = [null, null, null, null, null];
@@ -238,7 +245,7 @@ export function createWorld(canvas: HTMLCanvasElement, o: Opts): World {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    mat.uniforms.uPx.value = dprFor() * Math.max(0.7, Math.min(1.3, h / 900));
+    mat.uniforms.uPx.value = dprFor() * Math.max(0.7, Math.min(1.3, h / 900)) * Math.min(1.35, Math.sqrt(6000 / (cfg.points * density)));
   }
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
@@ -261,7 +268,7 @@ export function createWorld(canvas: HTMLCanvasElement, o: Opts): World {
     // freeze the current blend as the new "from", then aim at the new target
     const m = morph * morph * (3 - 2 * morph);
     for (let k = 0; k < fromArr.length; k++) fromArr[k] += (toArr[k] - fromArr[k]) * m;
-    const tgt = i < 0 ? base : (shapes[i] ??= shapeFor(i, N));
+    const tgt = i < 0 ? base : (shapes[i] ??= shuffled(shapeFor(i, N)));
     toArr.set(tgt);
     posA.needsUpdate = true;
     toA.needsUpdate = true;
@@ -400,7 +407,7 @@ export function createWorld(canvas: HTMLCanvasElement, o: Opts): World {
     setHover: (i) => (extHover = i),
     setCoreShape: setShape,
     setEnergy: (e) => (energy = e),
-    setDensity: (f) => { density = clamp(f, 0.05, 1); geo.setDrawRange(0, Math.round(cfg.points * density)); },
+    setDensity: (f) => { density = clamp(f, 0.05, 1); geo.setDrawRange(0, Math.round(cfg.points * density)); resize(); },
     pulse: () => (pulse = 1),
     explode: () => (pulse = 2.6),
     nudge: (dx, dy) => {

@@ -96,12 +96,14 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
   // choreography
   useEffect(() => {
     const reduced = reducedMotion();
+    const fx = quality.tier() !== "low";
+    const B = (n: number) => (fx ? `blur(${n}px)` : "none");
     const ctx = gsap.context(() => {
       const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
       intro
         .fromTo(".topbar", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.7 }, 0.1)
-        .fromTo(".ch", { opacity: 0, xPercent: -30 }, { opacity: 1, xPercent: 0, duration: 0.9, stagger: 0.035, clearProps: "filter,transform" }, 0.25)
-        .fromTo(".h-in", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.09 }, 0.9)
+        .fromTo(".ch", { opacity: 0, filter: B(16), xPercent: -30 }, { opacity: 1, filter: "blur(0px)", xPercent: 0, duration: 0.9, stagger: 0.035, clearProps: "filter,transform" }, 0.25)
+        .fromTo(".h-in", { opacity: 0, y: 22, filter: B(8) }, { opacity: 1, y: 0, filter: "blur(0px)", clearProps: "filter", duration: 0.8, stagger: 0.09 }, 0.9)
         .fromTo(".word span", { yPercent: 110 }, { yPercent: 0, duration: 1.2, stagger: 0.06, ease: "expo.out" }, 0.6)
         .fromTo(".rail, .readout-l, .readout-r", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 1.4);
       if (skipIntro || reduced) intro.progress(1);
@@ -113,12 +115,12 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
 
       // generic reveals
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-        gsap.fromTo(el, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 1, ease: "power4.out",
+        gsap.fromTo(el, { opacity: 0, y: 36, filter: B(8) }, { opacity: 1, y: 0, filter: "blur(0px)", clearProps: "filter", duration: 1, ease: "power4.out",
           scrollTrigger: { trigger: el, start: "top 86%", once: true } });
       });
 
       // manifesto: words light up as you scroll
-      gsap.fromTo(".mw", { opacity: 0.12 }, { opacity: 1, stagger: 0.2, ease: "none",
+      gsap.fromTo(".mw", { opacity: 0.12, filter: B(4) }, { opacity: 1, filter: "blur(0px)", stagger: 0.2, ease: "none",
         scrollTrigger: { trigger: ".s-man", start: "top 15%", end: "bottom 85%", scrub: 0.8 } });
       gsap.to(".man-num", { yPercent: -60, ease: "none", scrollTrigger: { trigger: ".s-man", start: "top bottom", end: "bottom top", scrub: 1 } });
 
@@ -136,6 +138,7 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
         size();
         ScrollTrigger.addEventListener("refreshInit", size);
         gsap.to(track, { x: () => -(track.scrollWidth - innerWidth), ease: "none", scrollTrigger: { trigger: stage, start: "top top", end: "bottom bottom", scrub: 1, invalidateOnRefresh: true } });
+        if (fx) gsap.utils.toArray<HTMLElement>(".tp-ghost").forEach((g) => gsap.fromTo(g, { xPercent: 12 }, { xPercent: -12, ease: "none", scrollTrigger: { trigger: stage, start: "top top", end: "bottom bottom", scrub: 1 } }));
         gsap.to(".tprog i", { scaleX: 1, ease: "none", scrollTrigger: { trigger: stage, start: "top top", end: "bottom bottom", scrub: true } });
       }
 
@@ -198,6 +201,7 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
   return (
     <div className="home" ref={root}>
       <canvas ref={canvas} className="world" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
             <Hud chapter={chapter} sound={sound} onSound={onToggleSound} onPalette={() => setPalette(true)} onJump={jump} cursorLabel={cursorLabel} />
       <Palette open={palette} onClose={() => setPalette(false)} cmds={cmds} />
 

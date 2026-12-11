@@ -6,8 +6,8 @@ export type Tier = "low" | "med" | "high";
 export type Mode = "auto" | Tier;
 
 export const TIER_CFG: Record<Tier, { dpr: number; points: number; dust: number; extras: boolean; fps: number; aa: boolean }> = {
-  low: { dpr: 1, points: 1600, dust: 250, extras: false, fps: 30, aa: false },
-  med: { dpr: 1.25, points: 3600, dust: 700, extras: true, fps: 60, aa: false },
+  low: { dpr: 1.25, points: 3600, dust: 600, extras: true, fps: 60, aa: false },
+  med: { dpr: 1.5, points: 6000, dust: 1100, extras: true, fps: 60, aa: true },
   high: { dpr: 1.75, points: 6000, dust: 1400, extras: true, fps: 60, aa: true },
 };
 
