@@ -6,6 +6,9 @@ import "lenis/dist/lenis.css";
 import "./styles/tokens.css";
 import "./styles/app.css";
 import { App } from "./App";
+import { quality } from "./lib/quality";
+
+quality.init();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

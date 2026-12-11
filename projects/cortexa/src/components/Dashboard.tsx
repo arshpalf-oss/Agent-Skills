@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useVisibleLoop, useVisibleRaf } from "../lib/useVisible";
 import { Dial } from "./Dial";
 import { Meter } from "./Meter";
 import { sfx } from "../lib/audio";
@@ -26,25 +27,18 @@ export function Dashboard({ energy, onEnergy, onPing }: P) {
   const sec = useRef<SVGCircleElement>(null);
   const graph = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
-    const tick = () => {
-      const d = new Date();
-      if (clock.current) clock.current.textContent = d.toLocaleTimeString("en-GB");
-      sec.current?.setAttribute("stroke-dashoffset", String(1 - (d.getSeconds() + d.getMilliseconds() / 1000) / 60));
-    };
-    let raf = 0;
-    const loop = () => { tick(); raf = requestAnimationFrame(loop); };
-    loop();
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  useEffect(() => {
+  const clockWrap = useRef<HTMLDivElement>(null);
+  useVisibleRaf(clockWrap, () => {
+    const d = new Date();
+    if (clock.current) { const t = d.toLocaleTimeString("en-GB"); if (clock.current.textContent !== t) clock.current.textContent = t; }
+    sec.current?.setAttribute("stroke-dashoffset", String(1 - (d.getSeconds() + d.getMilliseconds() / 1000) / 60));
+  }, 20);
+  useVisibleLoop(graph, () => {
     const c = graph.current!, g = c.getContext("2d")!;
     c.width = 640; c.height = 200; g.scale(2, 2);
     const pts: number[] = Array.from({ length: 80 }, () => 0.5);
-    let raf = 0, last = 0;
+    let last = 0;
     const draw = (t: number) => {
-      raf = requestAnimationFrame(draw);
       if (t - last > 120) { last = t; pts.push(Math.min(0.95, Math.max(0.05, pts[pts.length - 1] + (Math.random() - 0.5) * 0.18))); pts.shift(); }
       g.clearRect(0, 0, 320, 100);
       g.strokeStyle = "rgba(255,255,255,.08)";
@@ -54,14 +48,13 @@ export function Dashboard({ energy, onEnergy, onPing }: P) {
       g.strokeStyle = "#fff"; g.lineWidth = 1.4; g.stroke();
       g.lineTo(316, 100); g.lineTo(0, 100); g.fillStyle = "rgba(255,255,255,.06)"; g.fill();
     };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+    return draw;
+  }, 30);
 
   const stats: [string, number][] = [["Facts checked", 311], ["Notes built", 42], ["Decks forged", 9], ["Tasks done", 128]];
   return (
     <div className="dash" data-ui>
-      <div className="tile t-clock" data-cursor="Live">
+      <div className="tile t-clock" data-cursor="Live" ref={clockWrap}>
         <span className="mono dim">LOCAL TIME</span>
         <div className="clock" ref={clock} />
         <svg viewBox="0 0 100 100" className="ring" aria-hidden="true">

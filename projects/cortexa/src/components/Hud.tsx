@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { quality, type Mode } from "../lib/quality";
+import { scrollStore } from "../lib/store";
 
-export const CHAPTERS = ["Hero", "Manifesto", "Constellation", "Tools", "Dashboard", "Flow", "Terminal"];
+export const CHAPTERS = ["Hero", "Manifesto", "Constellation", "Tools", "Dashboard", "Playground", "Flow", "Terminal"];
 
 type P = {
   chapter: number;
-  progress: number;
   sound: boolean;
   onSound: () => void;
   onPalette: () => void;
@@ -14,11 +15,19 @@ type P = {
 };
 
 /** Fixed interface above the world: top bar, chapter rail, readouts and the cursor follower. */
-export function Hud({ chapter, progress, sound, onSound, onPalette, onJump, cursorLabel }: P) {
+export function Hud({ chapter, sound, onSound, onPalette, onJump, cursorLabel }: P) {
   const clock = useRef<HTMLSpanElement>(null);
   const xy = useRef<HTMLSpanElement>(null);
   const cur = useRef<HTMLDivElement>(null);
   const [label, setLabel] = useState("");
+  const bar = useRef<HTMLElement>(null);
+  const pct = useRef<HTMLSpanElement>(null);
+  const [mode, setModeState] = useState<Mode>(quality.mode());
+  useEffect(() => scrollStore.subscribe((p) => {
+    if (bar.current) bar.current.style.transform = `scaleX(${p})`;
+    if (pct.current) pct.current.textContent = `${Math.round(p * 100)}%`;
+  }), []);
+  const cycle = () => { const n: Mode = mode === "auto" ? "low" : mode === "low" ? "high" : "auto"; quality.setMode(n); setModeState(n); };
 
   useEffect(() => {
     const tick = () => clock.current && (clock.current.textContent = new Date().toLocaleTimeString("en-GB"));
@@ -55,6 +64,7 @@ export function Hud({ chapter, progress, sound, onSound, onPalette, onJump, curs
         <span className="mono dim status"><i className="dot" /> {CHAPTERS[chapter].toUpperCase()}</span>
         <div className="top-right">
           <span className="mono dim" ref={clock} />
+          <button className="kbd mono" onClick={cycle} data-cursor="Graphics quality" aria-label="Graphics quality">GFX {mode.toUpperCase()}</button>
           <button className="kbd mono" onClick={onPalette} data-cursor="Commands">Ctrl K</button>
           <button className={`switch ${sound ? "on" : ""}`} role="switch" aria-checked={sound} onClick={onSound}>
             <span className="mono">SOUND</span>
@@ -74,12 +84,12 @@ export function Hud({ chapter, progress, sound, onSound, onPalette, onJump, curs
 
       <div className="readout-l mono dim">
         <span>{String(chapter + 1).padStart(2, "0")} / {String(CHAPTERS.length).padStart(2, "0")}</span>
-        <span className="rbar"><i style={{ transform: `scaleX(${progress})` }} /></span>
+        <span className="rbar"><i ref={bar as React.RefObject<HTMLElement>} style={{ transform: "scaleX(0)" }} /></span>
         <span>{CHAPTERS[chapter].toUpperCase()}</span>
       </div>
       <div className="readout-r mono dim">
         <span ref={xy}>0000 / 0000</span>
-        <span>{Math.round(progress * 100)}%</span>
+        <span ref={pct}>0%</span>
       </div>
 
       <div className="cursor" ref={cur} style={{ opacity: 0 }} aria-hidden="true"><span className="mono">{shown}</span></div>

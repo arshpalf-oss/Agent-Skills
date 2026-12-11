@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import { useVisibleLoop } from "../lib/useVisible";
 
 /** Small live mock of each tool. Sample content only; nothing here is connected to anything. */
 
 export function ScoutPreview() {
   const cv = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
+  useVisibleLoop(cv, () => {
     const c = cv.current!, g = c.getContext("2d")!;
     const S = 220; c.width = S * 2; c.height = S * 2; g.scale(2, 2);
     const blips = Array.from({ length: 8 }, (_, i) => ({ a: i * 2.1, r: 30 + ((i * 37) % 70) }));
-    let raf = 0;
     const draw = (t: number) => {
-      raf = requestAnimationFrame(draw);
       g.clearRect(0, 0, S, S);
       g.strokeStyle = "rgba(255,255,255,.2)";
       for (let r = 25; r <= 100; r += 25) { g.beginPath(); g.arc(110, 110, r, 0, 7); g.stroke(); }
@@ -26,9 +25,8 @@ export function ScoutPreview() {
         g.beginPath(); g.arc(110 + Math.cos(b.a) * b.r, 110 + Math.sin(b.a) * b.r, 3, 0, 7); g.fill();
       });
     };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+    return draw;
+  }, 30);
   const src = ["reuters.com", "who.int", "worldbank.org", "nature.com"];
   return (
     <div className="pv pv-scout">
@@ -92,12 +90,10 @@ export function KronosPreview() {
 
 export function StudyPreview() {
   const cv = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
+  useVisibleLoop(cv, () => {
     const c = cv.current!, g = c.getContext("2d")!;
     c.width = 480; c.height = 120; g.scale(2, 2);
-    let raf = 0;
     const draw = (t: number) => {
-      raf = requestAnimationFrame(draw);
       g.clearRect(0, 0, 240, 60);
       for (let i = 0; i < 80; i++) {
         const h = 4 + Math.abs(Math.sin(i * 0.3 + t / 400) * Math.sin(i * 0.11 + t / 900)) * 24;
@@ -105,9 +101,8 @@ export function StudyPreview() {
         g.fillRect(i * 3, 30 - h / 2, 2, h);
       }
     };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+    return draw;
+  }, 30);
   const kw = [["★", "NPV formula", "00:04:12"], ["●", "Porter's five forces", "00:11:40"], ["○", "Example: Tata", "00:19:05"]];
   return (
     <div className="pv pv-study">

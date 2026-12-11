@@ -11,6 +11,9 @@ import { Terminal } from "./Terminal";
 import { chapterProgress } from "../lib/conductor";
 import { sfx } from "../lib/audio";
 import { reducedMotion } from "../lib/motion";
+import { quality } from "../lib/quality";
+import { scrollStore } from "../lib/store";
+import { Playground } from "./Playground";
 import { FEATURES, FLOWS_TEXT, TOOLS, type Tool } from "../lib/tools";
 import { createWorld, type World } from "../world/world";
 
@@ -28,7 +31,6 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
   const lenis = useRef<Lenis | null>(null);
   const labels = useRef<(HTMLElement | null)[]>([]);
   const [chapter, setChapter] = useState(0);
-  const [progress, setProgress] = useState(0);
   const [sel, setSel] = useState(0);
   const [cursorLabel, setCursorLabel] = useState("");
   const [palette, setPalette] = useState(false);
@@ -53,7 +55,7 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
     const reduced = reducedMotion();
     const mobile = innerWidth < 900;
     const w = createWorld(canvas.current!, {
-      reduced, mobile,
+      reduced, mobile, tier: quality.tier(),
       labels: () => labels.current,
       onHover: (i) => { setCursorLabel(i >= 0 ? "Open" : ""); if (i >= 0) { setSel(i); sfx.node(i); } },
       onPick: (i) => openIdx(i),
@@ -66,7 +68,7 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
       const c = Math.min(secs.length - 1, Math.round(p));
       if (c !== chRef.current) { chRef.current = c; setChapter(c); sfx.chapter(); }
       const max = document.documentElement.scrollHeight - innerHeight;
-      setProgress(max > 0 ? y / max : 0);
+      scrollStore.set(max > 0 ? y / max : 0);
     };
     let l: Lenis | null = null;
     let tick: ((t: number) => void) | null = null;
@@ -98,8 +100,8 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
       const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
       intro
         .fromTo(".topbar", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.7 }, 0.1)
-        .fromTo(".ch", { opacity: 0, filter: "blur(16px)", xPercent: -30 }, { opacity: 1, filter: "blur(0px)", xPercent: 0, duration: 0.9, stagger: 0.035, clearProps: "filter,transform" }, 0.25)
-        .fromTo(".h-in", { opacity: 0, y: 22, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8, stagger: 0.09, clearProps: "filter" }, 0.9)
+        .fromTo(".ch", { opacity: 0, xPercent: -30 }, { opacity: 1, xPercent: 0, duration: 0.9, stagger: 0.035, clearProps: "filter,transform" }, 0.25)
+        .fromTo(".h-in", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.09 }, 0.9)
         .fromTo(".word span", { yPercent: 110 }, { yPercent: 0, duration: 1.2, stagger: 0.06, ease: "expo.out" }, 0.6)
         .fromTo(".rail, .readout-l, .readout-r", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 1.4);
       if (skipIntro || reduced) intro.progress(1);
@@ -111,12 +113,12 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
 
       // generic reveals
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-        gsap.fromTo(el, { opacity: 0, y: 36, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 1, ease: "power4.out", clearProps: "filter",
+        gsap.fromTo(el, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 1, ease: "power4.out",
           scrollTrigger: { trigger: el, start: "top 86%", once: true } });
       });
 
       // manifesto: words light up as you scroll
-      gsap.fromTo(".mw", { opacity: 0.12, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0px)", stagger: 0.2, ease: "none",
+      gsap.fromTo(".mw", { opacity: 0.12 }, { opacity: 1, stagger: 0.2, ease: "none",
         scrollTrigger: { trigger: ".s-man", start: "top 15%", end: "bottom 85%", scrub: 0.8 } });
       gsap.to(".man-num", { yPercent: -60, ease: "none", scrollTrigger: { trigger: ".s-man", start: "top bottom", end: "bottom top", scrub: 1 } });
 
@@ -135,7 +137,6 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
         ScrollTrigger.addEventListener("refreshInit", size);
         gsap.to(track, { x: () => -(track.scrollWidth - innerWidth), ease: "none", scrollTrigger: { trigger: stage, start: "top top", end: "bottom bottom", scrub: 1, invalidateOnRefresh: true } });
         gsap.to(".tprog i", { scaleX: 1, ease: "none", scrollTrigger: { trigger: stage, start: "top top", end: "bottom bottom", scrub: true } });
-        gsap.utils.toArray<HTMLElement>(".tp-ghost").forEach((g) => gsap.fromTo(g, { xPercent: 12 }, { xPercent: -12, ease: "none", scrollTrigger: { trigger: stage, start: "top top", end: "bottom bottom", scrub: 1 } }));
       }
 
       // dashboard
@@ -155,9 +156,11 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
       // terminal headline
       gsap.fromTo(".big-end span", { yPercent: 110 }, { yPercent: 0, stagger: 0.05, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: ".s-term", start: "top 70%", once: true } });
     }, root);
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("vis", e.isIntersecting)), { rootMargin: "0px" });
+    document.querySelectorAll(".tp").forEach((el) => io.observe(el));
     const r = () => ScrollTrigger.refresh();
     document.fonts.ready.then(r);
-    return () => { ScrollTrigger.removeEventListener("refreshInit", () => undefined); ctx.revert(); };
+    return () => { io.disconnect(); ctx.revert(); };
   }, [skipIntro]);
 
   // keyboard + drag to spin
@@ -195,8 +198,7 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
   return (
     <div className="home" ref={root}>
       <canvas ref={canvas} className="world" aria-hidden="true" />
-      <div className="grain" aria-hidden="true" />
-      <Hud chapter={chapter} progress={progress} sound={sound} onSound={onToggleSound} onPalette={() => setPalette(true)} onJump={jump} cursorLabel={cursorLabel} />
+            <Hud chapter={chapter} sound={sound} onSound={onToggleSound} onPalette={() => setPalette(true)} onJump={jump} cursorLabel={cursorLabel} />
       <Palette open={palette} onClose={() => setPalette(false)} cmds={cmds} />
 
       {TOOLS.map((t, i) => (
@@ -289,9 +291,14 @@ export function Home({ sound, onToggleSound, onOpen, skipIntro }: Props) {
           <Dashboard energy={energy} onEnergy={energize} onPing={ping} />
         </section>
 
-        {/* 06 flow */}
+        {/* 06 playground */}
+        <section className="s s-play" data-ch>
+          <Playground world={world} onPing={ping} />
+        </section>
+
+        {/* 07 flow */}
         <section className="s s-flow" data-ch>
-          <div className="sh-big" data-reveal><span className="mono dim">06 / HAND-OFFS</span><h2>Work moves between tools.</h2><p className="dim">A fact from Scout becomes a draft in Quill and a deck in Forge. Lecture notes from Study feed Kronos reminders.</p></div>
+          <div className="sh-big" data-reveal><span className="mono dim">07 / HAND-OFFS</span><h2>Work moves between tools.</h2><p className="dim">A fact from Scout becomes a draft in Quill and a deck in Forge. Lecture notes from Study feed Kronos reminders.</p></div>
           <Flow />
         </section>
 

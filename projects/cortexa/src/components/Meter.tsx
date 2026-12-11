@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useVisibleLoop } from "../lib/useVisible";
 import { sfx } from "../lib/audio";
 
 /** 32-bar level meter. Reads the live audio analyser; without sound it idles on a slow sine so it never looks dead. */
@@ -7,7 +8,7 @@ export function Meter({ energy }: { energy: number }) {
   const e = useRef(energy);
   e.current = energy;
 
-  useEffect(() => {
+  useVisibleLoop(cv, () => {
     const c = cv.current!;
     const g = c.getContext("2d")!;
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -16,10 +17,8 @@ export function Meter({ energy }: { energy: number }) {
     c.width = w * dpr;
     c.height = h * dpr;
     g.scale(dpr, dpr);
-    let raf = 0;
     const bars = new Float32Array(32);
     const draw = (now: number) => {
-      raf = requestAnimationFrame(draw);
       const live = sfx.bars();
       for (let i = 0; i < 32; i++) {
         const idle = (0.12 + 0.1 * e.current) * (0.5 + 0.5 * Math.sin(now / 700 + i * 0.5)) + 0.04;
@@ -33,9 +32,8 @@ export function Meter({ energy }: { energy: number }) {
         g.fillRect(i * 6, h - bh, 3, bh);
       }
     };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+    return draw;
+  }, 30);
 
   return (
     <div className="meter">
