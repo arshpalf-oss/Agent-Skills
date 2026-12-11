@@ -14,7 +14,7 @@ export function App() {
   const [tool, setTool] = useState<Tool | null>(null);
   const [sound, setSound] = useState(false);
   const [booted, setBooted] = useState(false);
-  const wipe = useRef<HTMLDivElement>(null);
+  const wipe = useRef<SVGSVGElement>(null);
   const busy = useRef(false);
 
   const enter = (withSound: boolean) => {
@@ -32,8 +32,8 @@ export function App() {
     sfx.toggle(next);
   };
 
-  /** A full-screen white panel wipes up, the stage swaps underneath, then it wipes away. */
-  const go = useCallback((to: Stage, t: Tool | null) => {
+  /** Kaleidoscope: 16 white wedges grow from the centre, the stage swaps underneath, they fold away. Each tool has its own pattern. */
+  const go = useCallback((to: Stage, t: Tool | null, variant = 0) => {
     const el = wipe.current;
     if (!el || busy.current) return;
     busy.current = true;
@@ -47,13 +47,16 @@ export function App() {
       busy.current = false;
       return;
     }
+    const ws = el.querySelectorAll("path");
+    const FROM = ["start", "end", "edges", "center", "random"] as const;
+    const from = FROM[variant % 5];
+    const rot = variant % 2 ? -30 : 30;
     gsap
       .timeline({ onComplete: () => void (busy.current = false) })
-      .set(el, { transformOrigin: "50% 100%", display: "block" })
-      .fromTo(el, { scaleY: 0 }, { scaleY: 1, duration: 0.55, ease: "expo.inOut" })
+      .set(el, { display: "block" })
+      .fromTo(ws, { scale: 0, rotation: rot, svgOrigin: "50 50" }, { scale: 1.08, rotation: 0, svgOrigin: "50 50", duration: 0.5, stagger: { each: 0.025, from }, ease: "expo.inOut" })
       .add(swap)
-      .set(el, { transformOrigin: "50% 0%" })
-      .to(el, { scaleY: 0, duration: 0.7, ease: "expo.inOut" }, "+=0.08")
+      .to(ws, { scale: 0, rotation: -rot, svgOrigin: "50 50", duration: 0.55, stagger: { each: 0.02, from }, ease: "expo.inOut" }, "+=0.05")
       .set(el, { display: "none" });
   }, []);
 
@@ -66,7 +69,7 @@ export function App() {
           onToggleSound={toggleSound}
           onOpen={(t) => {
             sfx.open(Number(t.n) - 1);
-            go("tool", t);
+            go("tool", t, Number(t.n) - 1);
           }}
           skipIntro={booted}
         />
@@ -80,7 +83,12 @@ export function App() {
           }}
         />
       )}
-      <div ref={wipe} className="wipe" aria-hidden="true" />
+      <svg ref={wipe} className="wipe" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {Array.from({ length: 16 }, (_, i) => {
+          const a0 = (i / 16) * Math.PI * 2, a1 = ((i + 1) / 16) * Math.PI * 2, R = 90;
+          return <path key={i} fill="#fff" d={`M50 50 L${50 + Math.cos(a0) * R} ${50 + Math.sin(a0) * R} L${50 + Math.cos(a1) * R} ${50 + Math.sin(a1) * R} Z`} />;
+        })}
+      </svg>
     </>
   );
 }

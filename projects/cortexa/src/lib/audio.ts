@@ -171,6 +171,37 @@ class Sfx {
     this.sweep(4200, 260, 0.5, 0.1);
     this.tone(220, 0.3, "sine", 0.05, 110);
   }
+
+  /** One timbre per tool so each node sounds like itself. */
+  node(i: number) {
+    if (i === 0) {
+      this.tone(1568, 0.35, "sine", 0.05, 1175);
+      this.tone(2349, 0.2, "sine", 0.015, undefined, 0.04);
+    } else if (i === 1) {
+      this.tone(392, 0.28, "triangle", 0.07, 330);
+      this.tone(784, 0.12, "sine", 0.02);
+    } else if (i === 2) {
+      this.tone(110, 0.18, "square", 0.06, 70);
+      this.sweep(900, 200, 0.12, 0.05);
+    } else if (i === 3) {
+      this.tone(1300, 0.04, "square", 0.025);
+      this.tone(900, 0.05, "square", 0.02, undefined, 0.14);
+    } else {
+      this.tone(523.25, 0.3, "sine", 0.06);
+      this.tone(1046.5, 0.18, "sine", 0.025, undefined, 0.03);
+    }
+  }
+  /** Chapter change while scrolling. */
+  chapter() {
+    this.tone(260, 0.25, "sine", 0.035, 180);
+  }
+  /** Terminal keystroke. */
+  key() {
+    this.tone(1300 + Math.random() * 500, 0.02, "square", 0.01);
+  }
+  error() {
+    this.tone(150, 0.22, "sawtooth", 0.05, 90);
+  }
   /** Boot sound after the gate. */
   boot() {
     this.sweep(120, 3000, 1.2, 0.12);
