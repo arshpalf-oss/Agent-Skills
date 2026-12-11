@@ -378,7 +378,7 @@ export function createWorld(canvas: HTMLCanvasElement, o: Opts): World {
         const lab = labels[i];
         if (lab) {
           lab.style.transform = `translate3d(${Math.round(((v3.x + 1) / 2) * innerWidth)}px, ${Math.round(((1 - v3.y) / 2) * innerHeight)}px, 0) translate(-50%, 0)`;
-          lab.style.opacity = String(clamp((nv - 0.2) * 1.6));
+          lab.style.opacity = String(clamp((nv - 0.45) * 2.4));
           lab.style.pointerEvents = nv > 0.6 ? "auto" : "none";
         }
       });
