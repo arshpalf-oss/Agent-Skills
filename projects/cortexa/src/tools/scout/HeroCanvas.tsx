@@ -11,7 +11,8 @@ type Card = { x: number; y: number; w: number; h: number; rot: number; head: str
 
 /** Paints the case file. `reveal` = the readable version (ink, marks, stamp); otherwise a faded, redacted look. */
 function paint(g: CanvasRenderingContext2D, W: number, H: number, u: number, reveal: boolean) {
-  const cx = W * 0.38, cy = H * 0.7;
+  const narrow = W < 700;
+  const cx = narrow ? W * 0.5 : W * 0.38, cy = narrow ? H * 0.5 : H * 0.66;
   const cw = 320 * u, ch = 214 * u;
   const cards: Card[] = [
     { x: cx - 450 * u, y: cy - 10 * u, w: cw, h: ch, rot: -0.1, tag: "CLAIM", head: "“More money always means higher prices.”", body: ["Said in a lecture", "Needs a source"] },
@@ -103,14 +104,15 @@ export function HeroCanvas({ intro, run, reduced }: { intro: MutableRefObject<In
     const ctx = c.getContext("2d")!;
     const base = document.createElement("canvas"), rev = document.createElement("canvas"), scene = document.createElement("canvas"), small = document.createElement("canvas"), mask = document.createElement("canvas"), brush = document.createElement("canvas");
     const touch = matchMedia("(hover: none)").matches;
-    let W = 0, H = 0, u = 1, dpr = 1, raf = 0, ready = false;
+    let W = 0, H = 0, u = 1, dpr = 1, raf = 0, ready = false, ox = 0, oy = 0;
     const stamps: { x: number; y: number; s: number; born: number }[] = [];
     let px = 0, py = 0, lx = 0, ly = 0, has = false, travel = 0, moved = false, lastMove = 0, inside = false, lastRest = 0;
 
     const size = () => {
       const r = c.getBoundingClientRect();
       W = r.width; H = r.height; dpr = DPR();
-      u = Math.min(W / 1440, H / 760) * 1.12;
+      u = W < 700 ? W / 1000 : Math.min(W / 1440, H / 760) * 1.12;
+      ox = W < 700 ? W * 0.5 : W * 0.38; oy = W < 700 ? H * 0.5 : H * 0.66;
       for (const k of [c, base, rev, scene]) { k.width = Math.round(W * dpr); k.height = Math.round(H * dpr); }
       mask.width = Math.round(W / 2); mask.height = Math.round(H / 2);
       const rr = Math.round(RADIUS * u * 0.5);
@@ -193,9 +195,9 @@ export function HeroCanvas({ intro, run, reduced }: { intro: MutableRefObject<In
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, c.width, c.height);
       ctx.save();
-      ctx.translate(c.width * 0.38, c.height * 0.7);
+      ctx.translate(ox * dpr, oy * dpr);
       ctx.scale(zoom, zoom);
-      ctx.translate(-c.width * 0.38, -c.height * 0.7);
+      ctx.translate(-ox * dpr, -oy * dpr);
       if (pixel > 1.05) {
         const pw = Math.max(1, Math.round(c.width / (pixel * dpr))), ph = Math.max(1, Math.round(c.height / (pixel * dpr)));
         const t2 = tmp(pw, ph);

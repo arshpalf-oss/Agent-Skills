@@ -25,11 +25,12 @@ type BoardProps = {
   result: Result;
   runId: number;
   list: boolean;
+  tidy: number;
   onHandoff: (id: "quill" | "forge" | "kronos") => void;
 };
 
 /** The evidence board: draggable cards, red strings that follow them, tilt and flip, pins, verdict stamp. */
-export function Board({ result, runId, list, onHandoff }: BoardProps) {
+export function Board({ result, runId, list, tidy, onHandoff }: BoardProps) {
   const board = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const pos = useRef<Record<string, Pos>>({});
@@ -38,6 +39,7 @@ export function Board({ result, runId, list, onHandoff }: BoardProps) {
   const [flipped, setFlipped] = useState<Record<number, boolean>>({});
   const [hot, setHot] = useState<number | null>(null);
   const [h, setH] = useState(520);
+  const lastTidy = useRef(tidy);
   const pinnedRef = useRef(pinned);
   pinnedRef.current = pinned;
 
@@ -79,6 +81,9 @@ export function Board({ result, runId, list, onHandoff }: BoardProps) {
     const cards = Array.from(b.querySelectorAll<HTMLElement>(".sc-card"));
     if (list) { cards.forEach((c) => (c.style.transform = "")); b.style.height = ""; return; }
     const W = b.clientWidth;
+    const animate = tidy !== lastTidy.current;
+    lastTidy.current = tidy;
+    if (animate) cards.forEach((c) => c.classList.add("tidying"));
     const debate = result.mode === "debate";
     const srcW = Math.min(320, W * 0.3), gap = 20;
     const mainW = debate ? (W - srcW - gap * 4) / 2 : Math.min(560, W - srcW - gap * 3);
@@ -99,7 +104,16 @@ export function Board({ result, runId, list, onHandoff }: BoardProps) {
       else place(el, "main", gap, mainW);
     });
     setH(Math.max(...Object.values(cols)) + gap * 2);
-  }, [result, list, runId]);
+    if (animate) {
+      const t0 = performance.now();
+      const loop = () => {
+        strings();
+        if (performance.now() - t0 < 700) requestAnimationFrame(loop);
+        else cards.forEach((c) => c.classList.remove("tidying"));
+      };
+      loop();
+    }
+  }, [result, list, runId, tidy]);
 
   // deal animation, then draw the strings, then the stamp
   useEffect(() => {
@@ -226,8 +240,7 @@ export function Board({ result, runId, list, onHandoff }: BoardProps) {
             <div className="sc-tilt"><div className="sc-tiltin"><div className={`sc-flip ${flipped[s.id] ? "on" : ""}`}>
               <div className="sc-face front">
                 <button className={`sc-pinbtn ${pinned[s.id] ? "on" : ""}`} data-pin={s.id} onClick={() => togglePin(s.id)} aria-pressed={!!pinned[s.id]} aria-label={pinned[s.id] ? "Unpin" : "Pin this source"} />
-                <span className="sc-num">{s.id}</span>
-                <p className="sc-domain">{s.domain}</p>
+                <p className="sc-domain"><span className="sc-num">{s.id}</span>{s.domain}</p>
                 <h4>{s.title}</h4>
                 <div className="sc-meta"><span className="sc-chip">{s.kind}</span>{s.stance && result.mode === "fact" && <span className={`sc-chip st-${s.stance}`}>{stanceLabel(s.stance)}</span>}</div>
                 <div className="sc-foot"><Dial value={s.cred} /><button className="sc-link" onClick={() => flip(s.id)}>Excerpt ↻</button></div>

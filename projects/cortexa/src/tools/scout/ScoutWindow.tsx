@@ -24,6 +24,11 @@ const PLACEHOLDER: Record<Exclude<Mode, "history">, string> = {
   fact: "Paste a claim to check",
   debate: "Name a topic to argue both sides",
 };
+const MODE_BLURB: Record<Exclude<Mode, "history">, { tag: string; text: string }> = {
+  ask: { tag: "Sourced answers", text: "A question in, a short answer out, every sentence tied to a numbered source." },
+  fact: { tag: "Verdict with proof", text: "Paste a claim. Get a stamped verdict and the sources for and against it." },
+  debate: { tag: "Both sides", text: "Turn a topic into points for and against, each pinned to a source." },
+};
 const KEY = "axiom-scout-history";
 
 function loadHistory(): Entry[] {
@@ -51,6 +56,13 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
   const [history, setHistory] = useState<Entry[]>(loadHistory);
   const [narrow, setNarrow] = useState(innerWidth < 900);
   const timers = useRef<number[]>([]);
+  const played = useRef(false); // true once the first intro reveal has finished
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const touch = useMemo(() => matchMedia("(hover: none)").matches, []);
+  const [tidy, setTidy] = useState(0);
+  const [qmode, setQmode] = useState<Exclude<Mode, "history">>("ask");
+  const [qtext, setQtext] = useState("");
 
   useEffect(() => {
     const r = () => setNarrow(innerWidth < 900);
@@ -61,7 +73,10 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
 
   // Esc goes back to Axiom
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && (e.target as HTMLElement).tagName !== "INPUT") onBack(); };
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || (e.target as HTMLElement).tagName === "INPUT") return;
+      if (viewRef.current === "board") { sfx.back(); setView("hero"); root.current?.scrollTo(0, 0); } else onBack();
+    };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onBack]);
@@ -80,11 +95,12 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
           .fromTo(".sc-in-1", { opacity: 0, filter: blur(10) }, { opacity: 1, filter: "blur(0px)", clearProps: "filter", duration: 0.6, ease: "power2.out" }, at + 1.1)
           .fromTo(".sc-in-2", { opacity: 0, filter: blur(10) }, { opacity: 1, filter: "blur(0px)", clearProps: "filter", duration: 0.6, ease: "power2.out" }, at + 1.5)
           .fromTo(".sc-in-3", { opacity: 0, filter: blur(10) }, { opacity: 1, filter: "blur(0px)", clearProps: "filter", duration: 0.6, ease: "power2.out" }, at + 1.7)
-          .fromTo(".sc-in-4", { opacity: 0, filter: blur(10) }, { opacity: 1, filter: "blur(0px)", clearProps: "filter", duration: 0.6, ease: "power2.out" }, at + 1.85);
+          .fromTo(".sc-in-4", { opacity: 0, filter: blur(10) }, { opacity: 1, filter: "blur(0px)", clearProps: "filter", duration: 0.6, ease: "power2.out", onComplete: () => { played.current = true; } }, at + 1.85);
       };
       if (reduced) {
         gsap.set(".sc-count", { display: "none" });
         gsap.fromTo(".sc-nav,.sc-ch,.sc-in-1,.sc-in-2,.sc-in-3,.sc-in-4", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" });
+        played.current = true;
         return;
       }
       intro.current.zoom = 2.6; intro.current.pixel = 64;
@@ -106,6 +122,27 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
     }, el);
     return () => ctx.revert();
   }, [reduced]);
+
+  // coming back to the home view: the hero is mounted fresh with its intro opacity at 0, so replay a short reveal
+  useEffect(() => {
+    if (view !== "hero" || !played.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(".sc-ch", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.02, ease: "power3.out", clearProps: "transform" });
+      gsap.fromTo(".sc-in-1,.sc-in-2,.sc-in-3,.sc-in-4,.sc-start", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power2.out", delay: 0.25, clearProps: "transform" });
+    }, root.current!);
+    return () => ctx.revert();
+  }, [view]);
+
+  // the case file fades out as the home view scrolls into the start section
+  useEffect(() => {
+    const el = root.current!;
+    const onScroll = () => {
+      const cv = el.querySelector<HTMLElement>(".sc-hero-cv");
+      if (cv) cv.style.opacity = String(Math.max(0, 1 - el.scrollTop / (innerHeight * 0.6)));
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, []);
 
   // cursor disc
   useEffect(() => {
@@ -150,6 +187,8 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
     timers.current.push(t);
   }, [busy, reduced]);
 
+  const goHome = () => { sfx.back(); setView("hero"); root.current?.scrollTo(0, 0); };
+  const open = (m: Exclude<Mode, "history">, q: string) => { setMode(m); setQuery(q); run(m, q); };
   const pickMode = (m: Mode) => {
     sfx.toggle(true);
     setMode(m);
@@ -177,49 +216,100 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
       <HeroCanvas intro={intro} run={view === "hero"} reduced={reduced} />
 
       <header className="sc-nav">
-        <button className="sc-logo" onClick={() => { sfx.back(); setView("hero"); }} aria-label="Scout home"><span>Scout</span><i>{tool.n}</i></button>
+        <button className="sc-logo" onClick={goHome} aria-label="Scout home"><span>Scout</span><i>{tool.n}</i></button>
         <nav className="sc-pill" aria-label="Scout modes">
+          <button className={view === "hero" ? "on" : ""} onClick={goHome} aria-current={view === "hero" ? "page" : undefined}>Home</button>
           {MODES.map((m) => (
-            <button key={m.id} className={view === "board" && mode === m.id ? "on" : ""} onClick={() => pickMode(m.id)}>{m.label}</button>
+            <button key={m.id} className={view === "board" && mode === m.id ? "on" : ""} onClick={() => pickMode(m.id)} aria-current={view === "board" && mode === m.id ? "page" : undefined}>{m.label}</button>
           ))}
         </nav>
         <button className="sc-menu" onClick={onBack}>← Axiom</button>
       </header>
 
       {view === "hero" && (
-        <main className="sc-hero">
-          <h1 aria-label={`${H1A} ${H1B}`}>
-            <span className="sc-l1" aria-hidden="true">{[...H1A].map((c, i) => <span className="sc-ch" key={i}>{c}</span>)}</span>
-            <span className="sc-l2" aria-hidden="true">{[...H1B].map((c, i) => <span className="sc-ch" key={i}>{c}</span>)}</span>
-          </h1>
-          <p className="sc-lead sc-in-1">Ask a question, check a claim, or prepare both sides of a debate. Every answer is pinned to the sources behind it.</p>
-          <div className="sc-action sc-in-3">
-            <p>Move your cursor over the case file to read what is written on it.</p>
-            <button className="sc-cta" onClick={() => pickMode("ask")}>Start a search</button>
-          </div>
-          <div className="sc-bar sc-in-2"><span className="sc-circle" aria-hidden="true">↓</span><span>Case file, sample</span><span className="sc-grow" /><span className="sc-in-4">Sample data</span></div>
-        </main>
+        <>
+          <main className="sc-hero">
+            <h1 aria-label={`${H1A} ${H1B}`}>
+              <span className="sc-l1" aria-hidden="true">{[...H1A].map((c, i) => <span className="sc-ch" key={i}>{c}</span>)}</span>
+              <span className="sc-l2" aria-hidden="true">{[...H1B].map((c, i) => <span className="sc-ch" key={i}>{c}</span>)}</span>
+            </h1>
+            <p className="sc-lead sc-in-1">Ask a question, check a claim, or prepare both sides of a debate. Every answer is pinned to the sources behind it.</p>
+            <div className="sc-action sc-in-3">
+              <p>{touch ? "The case file is open for reading. Pick a mode to start." : "Move your cursor over the case file to read what is written on it."}</p>
+              <div className="sc-ctas">
+                <button className="sc-cta" onClick={() => pickMode("ask")}>Start a search</button>
+                <button className="sc-cta ghost" onClick={() => pickMode("fact")}>Check a claim</button>
+              </div>
+            </div>
+            <div className="sc-bar sc-in-2">
+              <button className="sc-down" onClick={() => root.current?.scrollTo({ top: innerHeight * 0.95, behavior: "smooth" })}><span className="sc-circle" aria-hidden="true">↓</span><span>Pick a way in</span></button>
+              <span className="sc-grow" /><span className="sc-in-4">Sample data</span>
+            </div>
+          </main>
+
+          <section className="sc-start" aria-labelledby="sc-start-h">
+            <div className="sc-start-in">
+              <div className="sc-start-head">
+                <h2 id="sc-start-h">What do you want to do?</h2>
+                <p>Type it here or open a mode. Answers are samples until Scout is connected to live research.</p>
+              </div>
+              <form className="sc-quick" onSubmit={(e) => { e.preventDefault(); if (qtext.trim()) open(qmode, qtext); }}>
+                <div className="sc-seg" role="group" aria-label="Mode">
+                  {(["ask", "fact", "debate"] as const).map((m) => <button type="button" key={m} className={qmode === m ? "on" : ""} onClick={() => { sfx.toggle(true); setQmode(m); }}>{MODES.find((x) => x.id === m)!.label}</button>)}
+                </div>
+                <input value={qtext} onChange={(e) => setQtext(e.target.value)} placeholder={PLACEHOLDER[qmode]} aria-label="Query" onKeyDown={() => sfx.key()} />
+                <button className="sc-cta sm" type="submit">Go</button>
+              </form>
+              <div className="sc-modes">
+                {(["ask", "fact", "debate"] as const).map((m) => (
+                  <article key={m} className="sc-mode">
+                    <header><h3>{MODES.find((x) => x.id === m)!.label}</h3><span>{MODE_BLURB[m].tag}</span></header>
+                    <p>{MODE_BLURB[m].text}</p>
+                    <ul>{DEMOS[m].map((q) => <li key={q}><button onClick={() => open(m, q)}>{q}<i aria-hidden="true">→</i></button></li>)}</ul>
+                    <button className="sc-open" onClick={() => pickMode(m)}>Open {MODES.find((x) => x.id === m)!.label} →</button>
+                  </article>
+                ))}
+                <article className="sc-mode hist">
+                  <header><h3>History</h3><span>Your searches</span></header>
+                  <p>Pick up where you left off.</p>
+                  <ul>
+                    {history.slice(0, 3).map((h) => <li key={h.mode + h.query}><button onClick={() => open(h.mode, h.query)}>{h.query}<i aria-hidden="true">→</i></button></li>)}
+                    {history.length === 0 && <li className="sc-none">Nothing yet. Run a search and it shows up here.</li>}
+                  </ul>
+                  <button className="sc-open" onClick={() => pickMode("history")}>Open History →</button>
+                </article>
+              </div>
+            </div>
+          </section>
+        </>
       )}
 
       {view === "board" && (
         <main className="sc-wrap">
           <section className="sc-top">
-            <p className="sc-kicker">{MODES.find((m) => m.id === mode)!.label}{mode !== "history" && <em> · sample answers only</em>}</p>
+            <div className="sc-crumb"><button onClick={goHome}>← Home</button><span aria-hidden="true">/</span><b>{MODES.find((m) => m.id === mode)!.label}</b></div>
             {demoMode && (
-              <>
-                <form className="sc-ask" onSubmit={submit}>
-                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={PLACEHOLDER[demoMode]} aria-label="Query" onKeyDown={() => sfx.key()} />
-                  <button className="sc-cta sm" type="submit" disabled={busy}>{busy ? "Searching" : mode === "fact" ? "Check" : mode === "debate" ? "Prepare" : "Search"}</button>
-                </form>
-                <div className="sc-demos">{DEMOS[demoMode].map((d) => <button key={d} onClick={() => { setQuery(d); run(demoMode, d); }}>{d}</button>)}</div>
-              </>
+              <form className="sc-ask" onSubmit={submit}>
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={PLACEHOLDER[demoMode]} aria-label="Query" onKeyDown={() => sfx.key()} />
+                <button className="sc-cta sm" type="submit" disabled={busy}>{busy ? "Searching" : mode === "fact" ? "Check" : mode === "debate" ? "Prepare" : "Search"}</button>
+              </form>
             )}
+            {demoMode && result && <div className="sc-demos">{DEMOS[demoMode].map((d) => <button key={d} className={d === result.query ? "on" : ""} onClick={() => { setQuery(d); run(demoMode, d); }}>{d}</button>)}</div>}
           </section>
+
+          {demoMode && !result && !busy && (
+            <section className="sc-empty">
+              <h2>{MODE_BLURB[demoMode].tag}</h2>
+              <p>{MODE_BLURB[demoMode].text} Pick a sample to see how it works, or type your own above.</p>
+              <div className="sc-picks">{DEMOS[demoMode].map((d, i) => <button key={d} className="sc-note" style={{ ["--r" as string]: `${i % 2 ? 2 : -2}deg` }} onClick={() => { setQuery(d); run(demoMode, d); }}><span className="sc-chip">Sample</span><b>{d}</b><em>Open →</em></button>)}</div>
+            </section>
+          )}
 
           {mode === "history" && (
             <section className="sc-hist">
-              {(history.length ? history : []).concat((["ask", "fact", "debate"] as const).flatMap((m) => DEMOS[m].map((q) => ({ mode: m, query: q }))).filter((d) => !history.some((h) => h.query === d.query && h.mode === d.mode))).map((h, i) => (
-                <button key={h.mode + h.query} className="sc-note" style={{ ["--r" as string]: `${((i * 37) % 7) - 3}deg` }} onClick={() => { setMode(h.mode); setQuery(h.query); run(h.mode, h.query); }}>
+              {history.length === 0 && <p className="sc-hint">No searches of your own yet. These samples are here to start with.</p>}
+              {history.concat((["ask", "fact", "debate"] as const).flatMap((m) => DEMOS[m].map((q) => ({ mode: m, query: q }))).filter((d) => !history.some((h) => h.query === d.query && h.mode === d.mode))).map((h, i) => (
+                <button key={h.mode + h.query} className="sc-note" style={{ ["--r" as string]: `${((i * 37) % 7) - 3}deg` }} onClick={() => open(h.mode, h.query)}>
                   <span className="sc-chip">{MODES.find((m) => m.id === h.mode)!.label}</span>
                   <b>{h.query}</b>
                   <em>{history.some((x) => x.query === h.query && x.mode === h.mode) ? "Your search" : "Sample"}</em>
@@ -232,13 +322,17 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
           {result && demoMode && !busy && (
             <section className="sc-result">
               <div className="sc-rhead">
-                <h2>{result.headline}</h2>
+                <div className="sc-rtitle">
+                  <h2>{result.headline}</h2>
+                  <p className="sc-banner">Sample answer, not researched live.{note && ` ${note}`}</p>
+                </div>
                 <div className="sc-tools">
+                  {!narrow && !list && <button className="sc-tidy" onClick={() => { sfx.paper(false); setTidy((n) => n + 1); }}>Tidy up</button>}
                   {!narrow && <div className="sc-seg" role="group" aria-label="View"><button className={!list ? "on" : ""} onClick={() => { sfx.toggle(true); setList(false); }}>Map</button><button className={list ? "on" : ""} onClick={() => { sfx.toggle(false); setList(true); }}>List</button></div>}
                 </div>
               </div>
-              <p className="sc-banner">Sample answer. Nothing here was researched live.{note && ` ${note}`}</p>
-              <Board result={result} runId={runId} list={showList} onHandoff={handoff} />
+              {!showList && <p className="sc-hint">Drag cards. Red strings link each claim to its source. Pin a source to lock it, or flip it for the excerpt.</p>}
+              <Board result={result} runId={runId} tidy={tidy} list={showList} onHandoff={handoff} />
             </section>
           )}
         </main>
