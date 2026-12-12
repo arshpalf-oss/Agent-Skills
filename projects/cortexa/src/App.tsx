@@ -2,7 +2,10 @@ import { useCallback, useRef, useState } from "react";
 import gsap from "gsap";
 import { Gate } from "./components/Gate";
 import { Home } from "./components/Home";
+import { Suspense, lazy } from "react";
 import { ToolWindow } from "./components/ToolWindow";
+import { TOOLS } from "./lib/tools";
+const ScoutWindow = lazy(() => import("./tools/scout/ScoutWindow"));
 import { sfx } from "./lib/audio";
 import { reducedMotion } from "./lib/motion";
 import type { Tool } from "./lib/tools";
@@ -74,7 +77,16 @@ export function App() {
           skipIntro={booted}
         />
       )}
-      {stage === "tool" && tool && (
+      {stage === "tool" && tool?.id === "scout" && (
+        <Suspense fallback={null}>
+          <ScoutWindow
+            tool={tool}
+            onBack={() => { sfx.back(); go("home", null); }}
+            onSwitch={(id) => { const i = TOOLS.findIndex((t) => t.id === id); sfx.open(i); go("tool", TOOLS[i], i); }}
+          />
+        </Suspense>
+      )}
+      {stage === "tool" && tool && tool.id !== "scout" && (
         <ToolWindow
           tool={tool}
           onBack={() => {

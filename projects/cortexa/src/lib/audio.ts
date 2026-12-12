@@ -208,6 +208,38 @@ class Sfx {
     [0, 2, 4].forEach((n, k) => this.tone(SCALE[n] / 2, 1.4, "sine", 0.04, undefined, 0.4 + k * 0.12));
   }
 
+
+  /* Scout foley: paper, pins, stamps and string, all synthesised. */
+  /** Card picked up or set down. */
+  paper(up = true) {
+    this.sweep(up ? 2200 : 3400, up ? 5200 : 1400, 0.14, 0.07);
+  }
+  /** Card flips over. */
+  flip() {
+    this.sweep(1200, 4600, 0.2, 0.08);
+    this.tone(300, 0.06, "triangle", 0.03, undefined, 0.16);
+  }
+  /** Pushpin in or out. */
+  pin(on = true) {
+    this.tone(on ? 1900 : 1400, 0.03, "square", 0.03);
+    this.tone(on ? 160 : 220, 0.1, "sine", 0.06, on ? 90 : 160, 0.02);
+  }
+  /** Verdict stamp thump. */
+  stamp() {
+    this.tone(90, 0.22, "sine", 0.18, 45);
+    this.sweep(900, 180, 0.12, 0.1);
+    this.tone(260, 0.05, "square", 0.025, undefined, 0.01);
+  }
+  /** String plucked as a card is dragged or a link is highlighted. */
+  twang(pitch = 1) {
+    this.tone(330 * pitch, 0.35, "triangle", 0.045, 300 * pitch);
+    this.tone(660 * pitch, 0.18, "sine", 0.015, 600 * pitch);
+  }
+  /** Results landing on the board. */
+  deal() {
+    this.sweep(1800, 3600, 0.09, 0.05);
+  }
+
   /** 32 values 0..1 for the meter. */
   bars(): Uint8Array {
     if (this.analyser && !this.muted) {
