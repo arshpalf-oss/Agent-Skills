@@ -233,8 +233,20 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
               <span className="sc-l1" aria-hidden="true">{[...H1A].map((c, i) => <span className="sc-ch" key={i}>{c}</span>)}</span>
               <span className="sc-l2" aria-hidden="true">{[...H1B].map((c, i) => <span className="sc-ch" key={i}>{c}</span>)}</span>
             </h1>
-            <p className="sc-lead sc-in-1">Ask a question, check a claim, or prepare both sides of a debate. Every answer is pinned to the sources behind it.</p>
-            <div className="sc-action sc-in-3">
+            <aside className="sc-lead sc-panel sc-in-1">
+              <span className="sc-eyebrow"><i />Scout · research desk</span>
+              <p>Ask a question, check a claim, or prepare both sides of a debate. Every answer is pinned to the sources behind it.</p>
+              <ul className="sc-facts" aria-label="What Scout does">
+                <li><b>4</b><span>modes</span></li>
+                <li><b>1</b><span>board</span></li>
+                <li><b>∞</b><span>sources linked</span></li>
+              </ul>
+              <div className="sc-chips" role="group" aria-label="Jump to a mode">
+                {MODES.map((m) => <button key={m.id} onClick={() => pickMode(m.id)}>{m.label}</button>)}
+              </div>
+            </aside>
+            <div className="sc-action sc-panel sc-in-3">
+              <span className="sc-eyebrow"><i className="live" />Case file · sample</span>
               <p>{touch ? "The case file is open for reading. Pick a mode to start." : "Move your cursor over the case file to read what is written on it."}</p>
               <div className="sc-ctas">
                 <button className="sc-cta" onClick={() => pickMode("ask")}>Start a search</button>
