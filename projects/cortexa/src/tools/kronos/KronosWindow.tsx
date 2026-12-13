@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/instrument-serif/400.css";
 import "./kronos.css";
 import { sfx } from "../../lib/audio";
 import { reducedMotion } from "../../lib/motion";
@@ -11,19 +13,41 @@ import { Gears } from "./Gears";
 import { MonthGrid } from "./MonthGrid";
 import { Reminders, dueSoon } from "./Reminders";
 import { Tomorrow } from "./Tomorrow";
+import { Today } from "./Today";
+import { Vault } from "./Vault";
+import { useVault } from "./vault";
+import { useFocus } from "./focus";
 import { Workbook } from "./Workbook";
 import { parse, todayIso, type Kind } from "./data";
 import { useKronos } from "./store";
 
 type Props = { tool: Tool; onBack: () => void; onSwitch: (id: Tool["id"]) => void };
-type View = "day" | "month" | "tomorrow";
+type View = "today" | "day" | "month" | "plan";
+const DOCK: { id: View; label: string; icon: string }[] = [
+  { id: "today", label: "Today", icon: "M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" },
+  { id: "day", label: "Day", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2" },
+  { id: "month", label: "Month", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
+  { id: "plan", label: "Plan", icon: "M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM15 16h4M17 14v4" },
+];
+function Dock({ view, onView, className }: { view: View; onView: (v: View) => void; className: string }) {
+  return (
+    <nav className={className} aria-label="Views">
+      {DOCK.map((d) => (
+        <button key={d.id} className={view === d.id ? "on" : ""} aria-current={view === d.id ? "page" : undefined} onClick={() => onView(d.id)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={d.icon} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span>{d.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
 const BASE = import.meta.env.BASE_URL;
 
 export function KronosWindow({ onBack, onSwitch }: Props) {
   const { tasks, dispatch } = useKronos();
   const root = useRef<HTMLDivElement>(null);
   const today = useMemo(() => todayIso(), []);
-  const [view, setView] = useState<View>("day");
+  const [view, setView] = useState<View>("today");
   const [sel, setSel] = useState(today);
   const [ym, setYm] = useState(() => ({ y: parse(today).getFullYear(), m: parse(today).getMonth() }));
   const [open, setOpen] = useState<string | null>(null);
@@ -33,10 +57,13 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
   const [muted, setMuted] = useState(sfx.muted);
   const [hidden, setHidden] = useState(false);
   const toastT = useRef<number>(0);
+  const { vault, add: vAdd, del: vDel } = useVault();
 
   const say = useCallback((m: string) => { setToast(m); clearTimeout(toastT.current); toastT.current = window.setTimeout(() => setToast(""), 3600); }, []);
   const task = tasks.find((t) => t.id === open) ?? null;
   const due = dueSoon(tasks, today);
+  const nextTask = tasks.filter((t) => !t.done && t.date && t.date >= today).sort((a, b) => (a.date! + (a.time ?? "")).localeCompare(b.date! + (b.time ?? "")))[0];
+  const focus = useFocus((mins) => { sfx.kChime(1); if (nextTask) { dispatch({ type: "patch", id: nextTask.id, patch: { sessions: [...nextTask.sessions, { at: new Date().toISOString(), mins }] } }); say(`${mins} min logged to ${nextTask.title}`); } else say(`${mins} min session done`); });
   const kinds = useMemo(() => {
     const r: Record<string, Kind[]> = {};
     tasks.forEach((t) => { if (t.date && !t.done) (r[t.date] ??= []).push(t.kind); });
@@ -116,10 +143,8 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
 
       <header className="kr-nav kr-in">
         <button className="kr-back" onClick={() => { sfx.back(); onBack(); }} aria-label="Back to Axiom">‹ Axiom</button>
-        <h1>Kronos</h1>
-        <nav className="kr-views" aria-label="Views">
-          {([["day", "Day"], ["month", "Month"], ["tomorrow", "Tomorrow"]] as const).map(([id, l]) => <button key={id} className={view === id ? "on" : ""} onClick={() => setView2(id)}>{l}</button>)}
-        </nav>
+        <h1 className="kr-serif">Kronos<small className="kr-mono">time, kept</small></h1>
+        <Dock className="kr-dock" view={view} onView={setView2} />
         <div className="kr-tools">
           <button className="kr-bell" onClick={() => { setRem(true); }} aria-label={`Reminders, ${due.length} due soon`}>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zm-2 15a2 2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -130,21 +155,23 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
       </header>
 
       <main className="kr-stage">
+        {view === "today" && <Today today={today} tasks={tasks} vault={vault[today] ?? []} focus={focus} paused={hidden || !!open || adding} onOpen={(id) => { sfx.paper(true); setOpen(id); }} onReminders={() => setRem(true)} onDay={() => { pick(today); setView2("day"); }} onCapture={(t) => { vAdd(today, /^https?:\/\//i.test(t) ? "link" : "note", t); sfx.paper(true); say("Kept in today's vault"); }} />}
         {view === "day" && (
           <div className="kr-daywrap">
             <div className="kr-dial-col kr-in"><Dial year={ym.y} month={ym.m} selected={sel} today={today} kindsByDate={kinds} onSelect={pick} onMonth={stepMonth} />
               <button className="kr-btn ghost kr-today-btn" onClick={() => pick(today)}>Back to today</button></div>
-            <div className="kr-in kr-panel"><DaySheet date={sel} today={today} tasks={tasks} onToggle={(id) => dispatch({ type: "toggle", id })} onOpen={(id) => { sfx.paper(true); setOpen(id); }} onAdd={() => setAdding(true)} onCarry={(ids) => { ids.forEach((id) => dispatch({ type: "move", id, date: today })); sfx.kChime(0.9); say(`${ids.length} moved to today`); }} /></div>
+            <div className="kr-col kr-in">
+              <div className="kr-panel"><DaySheet date={sel} today={today} tasks={tasks} onToggle={(id) => dispatch({ type: "toggle", id })} onOpen={(id) => { sfx.paper(true); setOpen(id); }} onAdd={() => setAdding(true)} onCarry={(ids) => { ids.forEach((id) => dispatch({ type: "move", id, date: today })); sfx.kChime(0.9); say(`${ids.length} moved to today`); }} /></div>
+              <div className="kr-panel"><Vault date={sel} items={vault[sel] ?? []} onAdd={(k, t, m) => vAdd(sel, k, t, m)} onDel={(id) => vDel(sel, id)} /></div>
+            </div>
             <div className="kr-mobile-cal kr-in"><MonthGrid year={ym.y} month={ym.m} selected={sel} today={today} tasks={tasks} onSelect={pick} onMonth={stepMonth} /></div>
           </div>
         )}
         {view === "month" && <div className="kr-panel kr-monthwrap"><MonthGrid year={ym.y} month={ym.m} selected={sel} today={today} tasks={tasks} onSelect={(d) => { pick(d); setView("day"); }} onMonth={stepMonth} /></div>}
-        {view === "tomorrow" && <div className="kr-panel"><Tomorrow today={today} tasks={tasks} onMove={(id, date, slot) => dispatch({ type: "move", id, date, slot })} onOpen={(id) => setOpen(id)} /></div>}
+        {view === "plan" && <div className="kr-panel"><Tomorrow today={today} tasks={tasks} onMove={(id, date, slot) => dispatch({ type: "move", id, date, slot })} onOpen={(id) => setOpen(id)} /></div>}
       </main>
 
-      <nav className="kr-tabbar" aria-label="Views">
-        {([["day", "Day"], ["month", "Month"], ["tomorrow", "Tomorrow"]] as const).map(([id, l]) => <button key={id} className={view === id ? "on" : ""} onClick={() => setView2(id)}>{l}</button>)}
-      </nav>
+      <Dock className="kr-tabbar" view={view} onView={setView2} />
 
       {task && <Workbook key={task.id} task={task} onPatch={(p) => dispatch({ type: "patch", id: task.id, patch: p })} onClose={() => setOpen(null)} onHandoff={handoff} />}
       {adding && <AddDeadline today={today} defaultDate={sel} onAdd={(t) => { dispatch({ type: "add", task: t }); if (t.date) pick(t.date); say("Deadline saved"); }} onClose={() => setAdding(false)} />}

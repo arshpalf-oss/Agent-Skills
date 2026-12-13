@@ -43,7 +43,7 @@ export function DaySheet({ date, today, tasks, onToggle, onOpen, onAdd, onCarry 
       <header className="kr-day-head">
         <div>
           <p className="kr-eyebrow">{date === today ? "Today" : past ? "Earlier" : "Ahead"}</p>
-          <h2>{longDate(date)}</h2>
+          <h2><em className="kr-serif">{longDate(date).split(" ")[0]}</em> {longDate(date).split(" ").slice(1).join(" ")}</h2>
         </div>
         <div className="kr-prog" title={`${done} of ${day.length} done`}><span>{done} of {day.length} done</span><i><b style={{ width: `${pct * 100}%` }} /></i></div>
       </header>

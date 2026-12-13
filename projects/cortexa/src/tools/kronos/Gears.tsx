@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { metals, roughnessTexture, studioEnv } from "./studio";
 import { quality } from "../../lib/quality";
 import { reducedMotion } from "../../lib/motion";
 
 /** One gear: toothed outline extruded with a small bevel, a centre hole and spokes cut out. */
-function gearGeometry(teeth: number, rOut: number, depth: number, thick: number) {
+export function gearGeometry(teeth: number, rOut: number, depth: number, thick: number) {
   const s = new THREE.Shape();
   const rIn = rOut - depth;
   const step = (Math.PI * 2) / teeth;
@@ -61,26 +61,22 @@ export function Gears({ paused }: { paused: boolean }) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier !== "low", alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, tier === "high" ? 1.75 : tier === "med" ? 1.4 : 1));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.95;
+    renderer.toneMappingExposure = 0.9;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
     camera.position.set(0, 0, 9);
-    const pm = new THREE.PMREMGenerator(renderer);
-    const env = pm.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = env.texture;
-    const key = new THREE.DirectionalLight(0xcfd9ea, 1.6);
-    key.position.set(-4, 6, 6);
-    scene.add(key, new THREE.AmbientLight(0x1a1e24, 1.0));
-
-    const brass = new THREE.MeshStandardMaterial({ color: 0xc8a45c, metalness: 1, roughness: 0.4, envMapIntensity: 0.9 });
-    const steel = new THREE.MeshStandardMaterial({ color: 0x2f353d, metalness: 0.9, roughness: 0.55, envMapIntensity: 0.45 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x23282f, metalness: 0.9, roughness: 0.6, envMapIntensity: 0.4 });
+    const envRT = studioEnv(renderer);
+    const env = envRT;
+    scene.environment = envRT.texture;
+    const rough = roughnessTexture();
+    const mats = metals(rough, envRT.texture);
+    const brass = mats.brass, steel = mats.steel, dark = mats.dark;
     const specs = tier === "low" ? SPECS.slice(0, 3) : SPECS;
     const group = new THREE.Group();
     scene.add(group);
     const gears = specs.map((sp, i) => {
       const geo = gearGeometry(sp.teeth, sp.r, sp.r * 0.12, 0.5);
-      const m = new THREE.Mesh(geo, i % 2 ? dark : steel);
+      const m = new THREE.Mesh(geo, i === 0 ? brass : i % 2 ? dark : steel);
       m.position.set(sp.x, sp.y, sp.z);
       group.add(m);
       return { m, sp, geo, base: Math.random() * 6 };
@@ -130,7 +126,7 @@ export function Gears({ paused }: { paused: boolean }) {
     return () => {
       cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("pointermove", mv);
       gears.forEach((g) => g.geo.dispose());
-      screwGeo.dispose(); brass.dispose(); dark.dispose(); env.dispose(); pm.dispose(); renderer.dispose();
+      screwGeo.dispose(); brass.dispose(); steel.dispose(); dark.dispose(); rough.dispose(); env.dispose(); renderer.dispose();
     };
   }, []);
 
