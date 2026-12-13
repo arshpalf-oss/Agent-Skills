@@ -72,7 +72,8 @@ export function Today({ today, tasks, vault, focus, paused, onOpen, onReminders,
       gsap.to(c, { v: d.getDate(), duration: 1.1, delay: 0.2, ease: "power3.out", onUpdate: () => { const el = root.current?.querySelector(".kr-bignum"); if (el) el.textContent = String(Math.round(c.v)); } });
     }, root.current!);
     return () => ctx.revert();
-  }, [d]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [today]);
 
   return (
     <div className="kr-bento" ref={root}>
