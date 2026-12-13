@@ -1,5 +1,5 @@
-/* Kronos: graphite instrument panel, one brass accent. */
-.kr{--bg:#0d0f12;--s1:#13161a;--s2:#191d22;--line:#252a31;--line2:#323943;--tx:#e9e7e2;--mut:#8b919b;--dim:#5b616b;--acc:#c8a45c;--acc2:#e0c283;--ink:#14110a;
+/* Kronos: cobalt field, white hairlines, one amber accent. */
+.kr{--bg:#1a2ca0;--s1:rgba(9,16,72,.62);--s2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.28);--tx:#f5f7ff;--mut:rgba(228,235,255,.68);--dim:rgba(228,235,255,.42);--acc:#ffb81f;--acc2:#ffd166;--ink:#1a1405;
   position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--tx);font-family:"Geist Variable","Geist",system-ui,sans-serif;font-size:14px;overflow:hidden auto;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 .kr *{box-sizing:border-box}
 .kr button{font:inherit;color:inherit;cursor:pointer}
@@ -319,3 +319,150 @@ html[data-q="low"] .kr-loop{display:none}
 /* failsafe: if the entrance script never runs, the curtain still lifts */
 .kr-curtain{animation:krLift .01s 3.6s forwards}
 @keyframes krLift{to{visibility:hidden;pointer-events:none}}
+
+
+/* ===== v4: cobalt field, golden-ratio dial, chess bookmarks ===== */
+.kr{background:#1a2ca0}
+.kr-bg{background:radial-gradient(70% 60% at 82% 6%,#3a58de 0%,transparent 62%),radial-gradient(90% 80% at 10% 100%,#101a78 0%,transparent 70%),linear-gradient(160deg,#2640c4,#16238b 70%,#101a6c)}
+.kr-bg::before{content:"";position:absolute;inset:0;opacity:.5;background:
+  linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/ 61.8px 61.8px,
+  linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/ 61.8px 61.8px;
+  mask-image:radial-gradient(90% 90% at 50% 30%,#000 20%,transparent 85%);-webkit-mask-image:radial-gradient(90% 90% at 50% 30%,#000 20%,transparent 85%)}
+.kr-gears{opacity:.16;mix-blend-mode:screen}
+.kr-loop{opacity:.22}
+.kr-vignette{background:radial-gradient(100% 90% at 45% 35%,transparent 45%,rgba(4,8,50,.55) 100%)}
+.kr-curtain{background:#16238b}
+.kr-curtain p{color:var(--tx)}
+.kr-nav{background:linear-gradient(rgba(26,44,160,.92) 55%,transparent)}
+.kr-nav h1,.kr-day-head h2,.kr-tm h2,.kr-grid h2,.kr-book h2,.kr-sheet h2,.kr-rem h2{font-family:"Instrument Serif",serif;font-style:normal;font-weight:400;letter-spacing:-.01em}
+.kr-nav h1 small{color:var(--mut)}
+.kr-serif{font-style:italic}
+.kr-eyebrow,.kr-h3,.kr-gh{color:var(--mut)}
+.kr-eyebrow{color:var(--acc)}
+
+.kr-tile,.kr-panel,.kr-sheet,.kr-book,.kr-rem{border:1px solid rgba(255,255,255,.2);
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 38%,rgba(6,12,64,.38)),rgba(10,18,84,.5);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:0 34px 60px -34px rgba(3,6,50,.9),0 1px 0 rgba(255,255,255,.22) inset,0 -1px 0 rgba(0,0,10,.3) inset}
+html[data-q="low"] .kr-tile,html[data-q="low"] .kr-panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(12,22,98,.82)}
+.kr-tile::after{background:radial-gradient(260px 200px at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.14),transparent 70%)}
+.kr-scrim{background:rgba(6,10,56,.7)}
+.kr-bignum{background:linear-gradient(180deg,#fff 25%,#a9b8ff);-webkit-background-clip:text;background-clip:text}
+.kr-livetime{color:var(--acc2)}
+
+.kr-dock,.kr-tabbar{background:rgba(6,10,60,.55);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 2px 8px rgba(0,0,30,.5),0 1px 0 rgba(255,255,255,.1)}
+.kr-dock button.on,.kr-tabbar button.on{background:linear-gradient(180deg,#fff,#dfe5ff);color:#101a6c;box-shadow:0 8px 16px -8px rgba(0,0,40,.8),inset 0 1px 0 #fff}
+.kr-seg{background:rgba(6,10,60,.55);box-shadow:inset 0 2px 6px rgba(0,0,30,.5)}
+.kr-seg button.on{background:linear-gradient(180deg,#fff,#dfe5ff);color:#101a6c;box-shadow:inset 0 1px 0 #fff}
+.kr-tabbar{background:rgba(8,14,76,.88)}
+.kr-btn{border-color:rgba(255,255,255,.3)}
+.kr-btn:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:#fff}
+.kr-btn.brass{background:linear-gradient(180deg,#ffcb4d,#ffb81f);border-color:#ffb81f;box-shadow:0 8px 18px -8px rgba(255,184,31,.6)}
+.kr-btn.brass:hover:not(:disabled){background:#ffd166;border-color:#ffd166}
+.kr input,.kr select,.kr textarea{background:rgba(5,10,58,.55);border-color:rgba(255,255,255,.25)}
+.kr-vitems li{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 12px -8px rgba(0,0,40,.7)}
+.v-link svg{color:#9fd4ff!important}
+.kr-well{background:repeating-linear-gradient(180deg,rgba(255,255,255,.08) 0 1px,transparent 1px 11px),rgba(4,8,60,.4);box-shadow:inset 0 2px 5px rgba(0,0,40,.6)}
+.kr-well i{background:rgba(255,255,255,.14)}
+.kr-well b{background:linear-gradient(180deg,#fff,#b5c3ff)}
+.kr-wbar.today .kr-well b{background:linear-gradient(180deg,#ffd166,#ffb81f)}
+.kr-chip2{background:#fff;color:#101a6c}
+.kr-chip2.hot{background:var(--acc);color:var(--ink)}
+.kr-cell,.kr-gh,.kr-cell.empty{background:rgba(10,18,86,.55)}
+.kr-grid-days{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.16)}
+.kr-cell:hover{background:rgba(255,255,255,.12)}
+.kr-cell.on{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px var(--acc)}
+.kr-cell.trail::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tc,#ffb81f);opacity:.9}
+.kr-cell{position:relative}
+.kr-cglyph{margin-left:6px;font-weight:400;font-size:16px;color:var(--acc2)}
+.kr-toast{background:rgba(8,14,76,.95);border-color:var(--acc)}
+.kr-sw{border-color:rgba(255,255,255,.4)}
+.kr-fticks i{background:rgba(255,255,255,.3)}
+
+/* day-sheet bookmark row */
+.kr-markrow{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;margin:-4px 0 22px;padding:12px 14px;border-radius:12px;border:1px dashed rgba(255,255,255,.34);background:rgba(255,255,255,.04);transition:background .2s,border-color .2s}
+.kr-markrow:hover{background:rgba(255,255,255,.1);border-color:#fff}
+.kr-markrow b{font:400 26px/1 serif;color:var(--acc2);text-align:center}
+.kr-markrow span{font-family:"Instrument Serif",serif;font-style:italic;font-size:19px;line-height:1.25;color:var(--mut)}
+.kr-markrow.has span{color:var(--tx)}
+.kr-markrow em{font:500 10px "Geist Mono Variable",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-style:normal}
+
+/* composer */
+.kr-compose{width:min(560px,100%)}
+.kr-compose h2{margin:4px 0 18px;font-size:clamp(30px,4vw,42px)}
+.kr-meaning{font:500 11px "Geist Mono Variable",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-left:6px}
+.kr-pieces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.kr-pieces button{display:grid;gap:6px;justify-items:center;padding:12px 4px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);transition:background .2s,transform .2s,border-color .2s}
+.kr-pieces button:hover{transform:translateY(-3px);background:rgba(255,255,255,.12)}
+.kr-pieces button.on{background:linear-gradient(180deg,#fff,#dfe5ff);color:#101a6c;border-color:#fff}
+.kr-pieces b{font:400 30px/1 serif}
+.kr-pieces span{font:500 9.5px "Geist Mono Variable",monospace;letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.kr-lbl{display:grid;gap:8px;font:500 11px "Geist Mono Variable",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.kr-lbl textarea{font:italic 400 20px/1.35 "Instrument Serif",serif;letter-spacing:0;text-transform:none;color:var(--tx);resize:none}
+
+/* ===== the golden dial ===== */
+.kr-gd{position:relative;width:100%;padding:0 34px;box-sizing:border-box;max-width:min(498px,calc((100svh - 220px)*.625 + 68px));display:grid;gap:14px;justify-items:center}
+.kr-gd-stage{position:relative;width:100%;aspect-ratio:500/800;touch-action:none;cursor:crosshair;border-radius:16px;
+  background:linear-gradient(170deg,#2f4bd6,#1e33b4 60%,#17289a);border:1px solid rgba(255,255,255,.3);
+  box-shadow:0 50px 70px -40px rgba(2,4,40,.95),0 2px 0 rgba(255,255,255,.18) inset,0 0 0 6px rgba(8,14,80,.35)}
+.kr-gd-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;user-select:none;overflow:visible}
+.kr-gd-stage svg:focus-visible .kr-frame{stroke:var(--acc)}
+.kr-frame{fill:rgba(255,255,255,.015);stroke:rgba(255,255,255,.5);stroke-width:1}
+.kr-grid-l{fill:none;stroke:rgba(255,255,255,.2);stroke-width:.8}
+.kr-spiral{fill:none;stroke:#fff;stroke-width:1.6;opacity:.95}
+.kr-eye{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1}
+.kr-wedge{fill:rgba(255,255,255,.13);stroke:none}
+.kr-head{filter:drop-shadow(0 0 6px currentColor)}
+.kr-flow{animation:krFlow 1.6s linear infinite}
+@keyframes krFlow{to{stroke-dashoffset:-40}}
+.kr-numt{font:400 17px "Instrument Serif",serif;fill:#fff;opacity:.88;pointer-events:none}
+.kr-dd.today .kr-numt{fill:var(--acc2);opacity:1;font-weight:400;text-decoration:underline}
+.kr-selnum{font:400 30px "Instrument Serif",serif;fill:#fff;pointer-events:none}
+.kr-dot{fill:rgba(255,255,255,.9)}.kr-dot.hot{fill:var(--acc)}
+.kr-burst{stroke:var(--acc);stroke-width:2;opacity:0}
+.kr-droprg{fill:rgba(255,184,31,.18);stroke:var(--acc);stroke-width:1.5;stroke-dasharray:4 4}
+.kr-sweep{stroke:var(--acc);stroke-width:1.2;opacity:.95}
+.kr-sweepdot,.kr-pin{fill:var(--acc)}
+.kr-selring{fill:none;stroke:rgba(255,255,255,.8);stroke-width:1}
+.kr-hand{stroke:#fff;stroke-linecap:round;fill:none}
+.kr-hand.h{stroke-width:7}.kr-hand.m{stroke-width:2.2}
+.kr-cap{font:500 10px "Geist Mono Variable",monospace;letter-spacing:.1em;fill:rgba(255,255,255,.75)}
+.kr-bigdate{font:400 140px "Instrument Serif",serif;fill:rgba(255,255,255,.12);pointer-events:none;letter-spacing:-.04em}
+.kr-markhit{position:absolute;width:34px;height:46px;transform:translate(-50%,-70%);background:transparent;border:0;padding:0;border-radius:50%;z-index:3}
+.kr-chess3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.kr-tray{display:grid;grid-template-columns:repeat(6,1fr);width:100%;position:relative;z-index:3;height:92px}
+.kr-slot3d{background:none;border:0;display:grid;align-content:end;justify-items:center;padding:0 0 2px;cursor:grab;touch-action:none;color:var(--mut)}
+.kr-slot3d span{font:500 9px "Geist Mono Variable",monospace;letter-spacing:.1em;text-transform:uppercase}
+.kr-slot3d:hover{color:#fff}.kr-slot3d:active{cursor:grabbing}
+.kr-gd-ctl{display:flex;align-items:center;gap:10px;position:relative;z-index:4}
+.kr-gd-ctl>button{height:32px;min-width:32px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(6,10,60,.5);color:#fff;font-size:16px}
+.kr-gd-ctl>button:hover{background:rgba(255,255,255,.16)}
+.kr-gd-ctl .kr-trailbtn{display:flex;gap:8px;align-items:center;font-size:12px;margin-left:10px}
+.kr-trailbtn i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.kr-gd-ctl>span{min-width:76px;text-align:center;font-size:12px;letter-spacing:.14em}
+.kr-trailpanel{position:absolute;z-index:6;bottom:46px;left:50%;transform:translateX(-50%);width:min(320px,calc(100vw - 32px));display:grid;gap:14px;padding:16px;border-radius:16px;
+  background:rgba(8,14,84,.94);border:1px solid rgba(255,255,255,.3);box-shadow:0 30px 60px -20px rgba(0,0,30,.9);animation:krIn .3s cubic-bezier(.2,.8,.2,1)}
+.kr-trailpanel .kr-eyebrow{margin:0}
+.kr-sw-row{display:flex;gap:8px;align-items:center}
+.kr-sw-row button{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.4);padding:0}
+.kr-sw-row button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.kr-sw-row input[type=color]{width:34px;height:28px;padding:0;border:0;background:none}
+.kr-rng{display:grid;grid-template-columns:50px 1fr;gap:10px;align-items:center;font:500 11px "Geist Mono Variable",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.kr-rng input{padding:0;accent-color:var(--acc)}
+
+/* paper roll */
+.kr-scr{position:absolute;z-index:8;width:min(230px,56vw);pointer-events:none;filter:drop-shadow(0 18px 24px rgba(0,0,40,.55))}
+.kr-rod{display:block;height:11px;border-radius:6px;margin:0 -5px;background:linear-gradient(180deg,#ffe29a,#c98d12 55%,#8a5a06);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.kr-paper{overflow:hidden;background:linear-gradient(90deg,#efe7d2,#fbf6e6 12%,#fbf6e6 88%,#e4dac0);padding:0 16px;margin:0 2px;color:#2b2210;display:block}
+.kr-paper>*{margin-left:0;margin-right:0}
+.kr-paper .kr-eyebrow{padding-top:14px;color:#9a6a00;margin-bottom:8px}
+.kr-scr-text{font-size:19px;line-height:1.28;margin:0 0 10px;color:#2b2210;font-style:italic}
+.kr-paper small{display:block;padding-bottom:14px;color:#8a7a52;font-size:10px;letter-spacing:.14em}
+
+@media (max-width:640px){.kr-markrow em{display:none}.kr-markrow{grid-template-columns:34px 1fr}}
+@media (max-width:980px){
+  .kr-tabbar{background:rgba(8,14,76,.9);border:1px solid rgba(255,255,255,.22)}
+  .kr-pieces{grid-template-columns:repeat(3,1fr)}
+  .kr-cell{position:relative}
+}
+.kr-dial-col{top:70px}

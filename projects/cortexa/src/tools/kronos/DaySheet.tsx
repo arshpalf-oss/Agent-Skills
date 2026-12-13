@@ -1,10 +1,12 @@
 import { sfx } from "../../lib/audio";
+import type { Mark } from "./marks";
+import { PIECES } from "./pieces";
 import { KIND_LABEL, daysBetween, dueLabel, longDate, type Task } from "./data";
 
 type Props = {
   date: string; today: string; tasks: Task[];
   onToggle: (id: string) => void; onOpen: (id: string) => void; onAdd: () => void;
-  onCarry: (ids: string[]) => void;
+  onCarry: (ids: string[]) => void; mark?: Mark; onMark: () => void;
 };
 
 const byTime = (a: Task, b: Task) => (a.time ?? "99").localeCompare(b.time ?? "99");
@@ -15,7 +17,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; la
   );
 }
 
-export function DaySheet({ date, today, tasks, onToggle, onOpen, onAdd, onCarry }: Props) {
+export function DaySheet({ date, today, tasks, onToggle, onOpen, onAdd, onCarry, mark, onMark }: Props) {
   const day = tasks.filter((t) => t.date === date).sort(byTime);
   const done = day.filter((t) => t.done).length;
   const pct = day.length ? done / day.length : 0;
@@ -47,6 +49,12 @@ export function DaySheet({ date, today, tasks, onToggle, onOpen, onAdd, onCarry 
         </div>
         <div className="kr-prog" title={`${done} of ${day.length} done`}><span>{done} of {day.length} done</span><i><b style={{ width: `${pct * 100}%` }} /></i></div>
       </header>
+
+      <button className={`kr-markrow ${mark ? "has" : ""}`} onClick={onMark}>
+        <b aria-hidden="true">{mark ? PIECES.find((x) => x.id === mark.piece)?.glyph : "+"}</b>
+        <span>{mark ? mark.text : "Leave a bookmark on this day"}</span>
+        <em>{mark ? "Edit" : "Pawn, knight, rook…"}</em>
+      </button>
 
       <div className="kr-cols">
         <div>
