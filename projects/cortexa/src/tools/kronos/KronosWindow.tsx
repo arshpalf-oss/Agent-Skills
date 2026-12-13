@@ -19,7 +19,7 @@ import { Reminders, dueSoon } from "./Reminders";
 import { Tomorrow } from "./Tomorrow";
 import { Today } from "./Today";
 import { Vault } from "./Vault";
-import { useVault } from "./vault";
+import { useVault } from "./vaultStore";
 import { useFocus } from "./focus";
 import { Workbook } from "./Workbook";
 import { parse, todayIso, type Kind } from "./data";

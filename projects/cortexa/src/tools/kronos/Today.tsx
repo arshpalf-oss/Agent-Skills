@@ -6,7 +6,7 @@ import { Balance3D } from "./Balance3D";
 import { dueSoon } from "./Reminders";
 import { FOCUS_SECONDS } from "./focus";
 import { KIND_LABEL, MONTHS, WEEKDAYS, addDays, daysBetween, dueLabel, parse, type Task } from "./data";
-import type { VItem } from "./vault";
+import type { VItem } from "./vaultStore";
 
 /** A tile that leans toward the pointer (CSS 3D), like the object cards in the feature shelf. */
 export function Tile({ className = "", children, tilt = true }: { className?: string; children: ReactNode; tilt?: boolean }) {

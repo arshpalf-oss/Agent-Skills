@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { sfx } from "../../lib/audio";
 import { longDate } from "./data";
-import type { VItem, VKind } from "./vault";
+import type { VItem, VKind } from "./vaultStore";
 
 type Props = { date: string; items: VItem[]; onAdd: (kind: VKind, text: string, meta?: string) => void; onDel: (id: string) => void };
 const FILTERS: { id: "all" | VKind; label: string }[] = [{ id: "all", label: "All" }, { id: "note", label: "Notes" }, { id: "link", label: "Links" }, { id: "file", label: "Files" }, { id: "idea", label: "Ideas" }];
