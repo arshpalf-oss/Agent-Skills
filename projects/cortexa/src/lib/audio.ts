@@ -240,6 +240,28 @@ class Sfx {
     this.sweep(1800, 3600, 0.09, 0.05);
   }
 
+
+  /* Kronos foley: watch movement, switches and bell. */
+  /** Escapement tick; alternate `odd` for tick and tock. */
+  kTick(odd = false, vol = 1) {
+    this.tone(odd ? 2300 : 2700, 0.018, "square", 0.012 * vol);
+    this.sweep(odd ? 5200 : 6200, 2400, 0.03, 0.035 * vol);
+  }
+  /** Heavy brass switch thrown. */
+  kClunk(on = true) {
+    this.tone(on ? 140 : 110, 0.12, "sine", 0.12, 60);
+    this.tone(on ? 2100 : 1500, 0.025, "square", 0.025);
+    this.sweep(2600, 900, 0.05, 0.06);
+  }
+  /** Small bell: a few inharmonic partials with a long tail. */
+  kChime(pitch = 1) {
+    [[880, 0.07, 1.6], [1760, 0.035, 1.1], [2637, 0.02, 0.8], [3520, 0.012, 0.5]].forEach(([f, v, d], i) => this.tone(f * pitch, d, "sine", v, undefined, i * 0.004));
+  }
+  /** Crown wound: a short ratchet of n clicks. */
+  kWind(n = 5) {
+    for (let i = 0; i < n; i++) { this.tone(1500 + i * 60, 0.012, "square", 0.02, undefined, i * 0.045); this.sweep(4200, 1800, 0.02, 0.03); }
+  }
+
   /** 32 values 0..1 for the meter. */
   bars(): Uint8Array {
     if (this.analyser && !this.muted) {
