@@ -14,6 +14,8 @@ export function Balance3D({ paused, active }: { paused: boolean; active: boolean
   act.current = active;
 
   useEffect(() => {
+    try { return init(); } catch (e) { console.warn("Kronos 3D disabled:", e); return undefined; }
+    function init() {
     const canvas = cv.current!;
     const tier = quality.tier();
     const reduced = reducedMotion();
@@ -113,6 +115,7 @@ export function Balance3D({ paused, active }: { paused: boolean; active: boolean
       [springGeo, escGeo, postGeo, spokeGeo, screwGeo, rim.geometry, hub.geometry].forEach((g) => g.dispose());
       brass.dispose(); steel.dispose(); dark.dispose(); rough.dispose(); envRT.dispose(); renderer.dispose();
     };
+    }
   }, []);
 
   return <canvas ref={cv} className="kr-b3d" aria-hidden="true" />;

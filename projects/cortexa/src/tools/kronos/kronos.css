@@ -315,3 +315,7 @@ html[data-q="low"] .kr-loop{display:none}
 .kr-capl li{min-width:0}
 .kr-capl span{min-width:0;flex:1}
 .kr-well{background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 11px),rgba(255,255,255,.04)}
+
+/* failsafe: if the entrance script never runs, the curtain still lifts */
+.kr-curtain{animation:krLift .01s 3.6s forwards}
+@keyframes krLift{to{visibility:hidden;pointer-events:none}}

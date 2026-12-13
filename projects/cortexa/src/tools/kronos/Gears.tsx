@@ -55,6 +55,8 @@ export function Gears({ paused }: { paused: boolean }) {
   stop.current = paused;
 
   useEffect(() => {
+    try { return init(); } catch (e) { console.warn("Kronos 3D disabled:", e); return undefined; }
+    function init() {
     const canvas = cv.current!;
     const tier = quality.tier();
     const reduced = reducedMotion();
@@ -128,6 +130,7 @@ export function Gears({ paused }: { paused: boolean }) {
       gears.forEach((g) => g.geo.dispose());
       screwGeo.dispose(); brass.dispose(); steel.dispose(); dark.dispose(); rough.dispose(); env.dispose(); renderer.dispose();
     };
+    }
   }, []);
 
   return <canvas ref={cv} className="kr-gears" aria-hidden="true" />;

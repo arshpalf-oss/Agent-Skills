@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { Boundary, Loading } from "./components/Boundary";
 import gsap from "gsap";
 import { Gate } from "./components/Gate";
 import { Home } from "./components/Home";
@@ -79,22 +80,22 @@ export function App() {
         />
       )}
       {stage === "tool" && tool?.id === "scout" && (
-        <Suspense fallback={null}>
+        <Boundary name="Scout" onBack={() => { sfx.back(); go("home", null); }}><Suspense fallback={<Loading />}>
           <ScoutWindow
             tool={tool}
             onBack={() => { sfx.back(); go("home", null); }}
             onSwitch={(id) => { const i = TOOLS.findIndex((t) => t.id === id); sfx.open(i); go("tool", TOOLS[i], i); }}
           />
-        </Suspense>
+        </Suspense></Boundary>
       )}
       {stage === "tool" && tool?.id === "kronos" && (
-        <Suspense fallback={null}>
+        <Boundary name="Kronos" onBack={() => { sfx.back(); go("home", null); }}><Suspense fallback={<Loading />}>
           <KronosWindow
             tool={tool}
             onBack={() => { sfx.back(); go("home", null); }}
             onSwitch={(id) => { const i = TOOLS.findIndex((t) => t.id === id); sfx.open(i); go("tool", TOOLS[i], i); }}
           />
-        </Suspense>
+        </Suspense></Boundary>
       )}
       {stage === "tool" && tool && tool.id !== "scout" && tool.id !== "kronos" && (
         <ToolWindow
