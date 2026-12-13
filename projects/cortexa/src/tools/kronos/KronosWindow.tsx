@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
-import "@fontsource/cormorant-garamond/500.css";
-import "@fontsource/cormorant-garamond/600.css";
-import "@fontsource/cormorant-garamond/500-italic.css";
-import "@fontsource/dm-mono/400.css";
-import "@fontsource/dm-mono/500.css";
 import "./kronos.css";
 import { sfx } from "../../lib/audio";
 import { reducedMotion } from "../../lib/motion";
@@ -59,8 +54,8 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
     const ctx = gsap.context(() => {
       if (reducedMotion()) { gsap.set(".kr-curtain", { display: "none" }); return; }
       const tl = gsap.timeline();
-      tl.fromTo(".kr-crown-i", { rotate: -360 }, { rotate: 0, duration: 1.1, ease: "power3.inOut" }, 0)
-        .to(".kr-curtain", { clipPath: "circle(0% at 50% 50%)", duration: 1, ease: "expo.inOut" }, 0.7)
+      tl.fromTo(".kr-line", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.inOut" }, 0)
+        .to(".kr-curtain", { yPercent: -100, duration: 0.9, ease: "expo.inOut" }, 0.8)
         .set(".kr-curtain", { display: "none" })
         .fromTo(".kr-in", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.09, ease: "power3.out", clearProps: "transform" }, 1.05);
       sfx.kWind(8);
@@ -117,7 +112,7 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
         </video>
         <div className="kr-vignette" />
       </div>
-      <div className="kr-curtain" aria-hidden="true"><div className="kr-crown-i"><i /><i /><i /><i /><i /><i /></div><p>Kronos</p></div>
+      <div className="kr-curtain" aria-hidden="true"><span className="kr-line" /><p>Kronos</p></div>
 
       <header className="kr-nav kr-in">
         <button className="kr-back" onClick={() => { sfx.back(); onBack(); }} aria-label="Back to Axiom">‹ Axiom</button>

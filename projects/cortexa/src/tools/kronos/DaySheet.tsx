@@ -11,9 +11,7 @@ const byTime = (a: Task, b: Task) => (a.time ?? "99").localeCompare(b.time ?? "9
 
 function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
   return (
-    <button className={`kr-sw ${on ? "on" : ""}`} role="switch" aria-checked={on} aria-label={label} onClick={(e) => { e.stopPropagation(); sfx.kClunk(!on); onChange(); }}>
-      <i /><b />
-    </button>
+    <button className={`kr-sw ${on ? "on" : ""}`} role="checkbox" aria-checked={on} aria-label={label} onClick={(e) => { e.stopPropagation(); sfx.kClunk(!on); onChange(); }} />
   );
 }
 
@@ -24,15 +22,14 @@ export function DaySheet({ date, today, tasks, onToggle, onOpen, onAdd, onCarry 
   const past = daysBetween(today, date) < 0;
   // carry-over: anything unfinished from earlier days, shown on today's sheet only
   const carry = date === today ? tasks.filter((t) => t.date && daysBetween(t.date, today) > 0 && !t.done).sort(byTime) : [];
-  const R = 26, L = 2 * Math.PI * R;
-
+  
   const row = (t: Task, late = false) => (
     <li key={t.id} className={`kr-row ${t.done ? "done" : ""} ${late ? "late" : ""}`} onClick={() => onOpen(t.id)}>
       <Switch on={t.done} onChange={() => onToggle(t.id)} label={`Mark ${t.title} ${t.done ? "not done" : "done"}`} />
       <div className="kr-row-main">
         <span className="kr-row-title">{t.title}</span>
         <span className="kr-row-meta">
-          <em className={`kr-kind k-${t.kind}`}>{KIND_LABEL[t.kind]}</em>
+          <em className={`kr-kind k-${t.kind}`}>{KIND_LABEL[t.kind]}</em>{" · "}
           {t.subject} {t.time ? `· ${t.time}` : ""} {late && t.date ? `· ${dueLabel(t.date, today)}` : ""}
           {t.checklist.length > 0 && ` · ${t.checklist.filter((c) => c.done).length}/${t.checklist.length} steps`}
         </span>
@@ -48,13 +45,7 @@ export function DaySheet({ date, today, tasks, onToggle, onOpen, onAdd, onCarry 
           <p className="kr-eyebrow">{date === today ? "Today" : past ? "Earlier" : "Ahead"}</p>
           <h2>{longDate(date)}</h2>
         </div>
-        <div className="kr-ring-wrap" title={`${done} of ${day.length} done`}>
-          <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
-            <circle cx="32" cy="32" r={R} className="kr-ring-bg" />
-            <circle cx="32" cy="32" r={R} className="kr-ring-fg" strokeDasharray={L} strokeDashoffset={L * (1 - pct)} transform="rotate(-90 32 32)" />
-          </svg>
-          <span>{done}<small>/{day.length}</small></span>
-        </div>
+        <div className="kr-prog" title={`${done} of ${day.length} done`}><span>{done} of {day.length} done</span><i><b style={{ width: `${pct * 100}%` }} /></i></div>
       </header>
 
       <div className="kr-cols">

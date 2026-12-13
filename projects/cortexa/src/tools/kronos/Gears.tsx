@@ -68,18 +68,19 @@ export function Gears({ paused }: { paused: boolean }) {
     const pm = new THREE.PMREMGenerator(renderer);
     const env = pm.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = env.texture;
-    const key = new THREE.DirectionalLight(0xffd9a0, 2.2);
+    const key = new THREE.DirectionalLight(0xcfd9ea, 1.6);
     key.position.set(-4, 6, 6);
-    scene.add(key, new THREE.AmbientLight(0x3a2a1a, 1.2));
+    scene.add(key, new THREE.AmbientLight(0x1a1e24, 1.0));
 
-    const brass = new THREE.MeshStandardMaterial({ color: 0xc89a4a, metalness: 1, roughness: 0.34, envMapIntensity: 0.9 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x6b4a22, metalness: 1, roughness: 0.5, envMapIntensity: 0.6 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xc8a45c, metalness: 1, roughness: 0.4, envMapIntensity: 0.9 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0x2f353d, metalness: 0.9, roughness: 0.55, envMapIntensity: 0.45 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x23282f, metalness: 0.9, roughness: 0.6, envMapIntensity: 0.4 });
     const specs = tier === "low" ? SPECS.slice(0, 3) : SPECS;
     const group = new THREE.Group();
     scene.add(group);
     const gears = specs.map((sp, i) => {
       const geo = gearGeometry(sp.teeth, sp.r, sp.r * 0.12, 0.5);
-      const m = new THREE.Mesh(geo, i % 2 ? dark : brass);
+      const m = new THREE.Mesh(geo, i % 2 ? dark : steel);
       m.position.set(sp.x, sp.y, sp.z);
       group.add(m);
       return { m, sp, geo, base: Math.random() * 6 };
