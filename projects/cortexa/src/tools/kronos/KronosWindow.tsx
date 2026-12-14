@@ -14,6 +14,7 @@ import { useMarks } from "./marks";
 import { useTrail } from "./trail";
 import type { PieceType } from "./pieces";
 import { Gears } from "./Gears";
+import { Insights } from "./Insights";
 import { MonthGrid } from "./MonthGrid";
 import { Reminders, dueSoon } from "./Reminders";
 import { Tomorrow } from "./Tomorrow";
@@ -26,11 +27,12 @@ import { parse, todayIso, type Kind } from "./data";
 import { useKronos } from "./store";
 
 type Props = { tool: Tool; onBack: () => void; onSwitch: (id: Tool["id"]) => void };
-type View = "today" | "day" | "month" | "plan";
+type View = "today" | "day" | "month" | "insights" | "plan";
 const DOCK: { id: View; label: string; icon: string }[] = [
   { id: "today", label: "Today", icon: "M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" },
   { id: "day", label: "Day", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2" },
   { id: "month", label: "Month", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
+  { id: "insights", label: "Insights", icon: "M5 19V10M11 19V5M17 19v-6M3 19h18" },
   { id: "plan", label: "Plan", icon: "M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM15 16h4M17 14v4" },
 ];
 function Dock({ view, onView, className }: { view: View; onView: (v: View) => void; className: string }) {
@@ -177,6 +179,7 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
           </div>
         )}
         {view === "month" && <div className="kr-panel kr-monthwrap"><MonthGrid year={ym.y} month={ym.m} selected={sel} today={today} tasks={tasks} marks={marks} trail={trail} paused={hidden || !!open || adding || !!comp || view !== "month"} onPlace={(date, piece) => setComp({ date, piece })} onSelect={(d) => { pick(d); }} onMonth={stepMonth} /></div>}
+        {view === "insights" && <Insights today={today} tasks={tasks} vault={vault} marks={marks} onDay={(d) => { pick(d); setView2("day"); }} />}
         {view === "plan" && <div className="kr-panel"><Tomorrow today={today} tasks={tasks} onMove={(id, date, slot) => dispatch({ type: "move", id, date, slot })} onOpen={(id) => setOpen(id)} /></div>}
       </main>
 

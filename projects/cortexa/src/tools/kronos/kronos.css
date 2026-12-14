@@ -553,3 +553,45 @@ html[data-q="low"] .kr-tile,html[data-q="low"] .kr-panel{background:#18181b}
 .kr-mg .kr-scr{z-index:8}
 
 @media (max-width:640px){.kr-slot3d span{font-size:7.5px;letter-spacing:.04em}}
+
+/* ===== insights: heat map + tree map ===== */
+.kr-ins{position:relative;display:grid;gap:20px;max-width:1100px;margin:0 auto;padding-bottom:40px}
+.kr-ins-card{padding:24px 26px}
+.kr-ins-head{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+.kr-ins-head h2{margin:4px 0 0;font-size:clamp(26px,3.4vw,38px)}
+.kr-heatwrap{overflow-x:auto;padding-bottom:4px}
+.kr-heat{display:block;width:100%;min-width:560px;height:auto}
+.kr-hm{font:500 10px "Geist Mono Variable",monospace;letter-spacing:.08em;fill:#71717a;text-transform:uppercase}
+.kr-hc{cursor:pointer;transition:stroke .15s}
+.kr-hc:hover{stroke:#fafafa;stroke-width:1.5}
+.kr-hc.today{stroke:#fafafa;stroke-width:1}
+.kr-ins-foot{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:center;margin-top:16px}
+.kr-stats{display:flex;gap:30px;flex-wrap:wrap}
+.kr-stats div{display:grid;gap:2px}
+.kr-stats b{font:300 34px/1 "Geist Variable",sans-serif;color:#fafafa}
+.kr-stats span{font:500 10px "Geist Mono Variable",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.kr-legend{display:flex;gap:5px;align-items:center;font:500 10px "Geist Mono Variable",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.kr-legend i{width:14px;height:14px;border-radius:3px;display:block}
+.kr-ins .kr-fine{margin:14px 0 0}
+.kr-tip{position:absolute;z-index:20;transform:translate(-50%,-140%);pointer-events:none;padding:7px 11px;border-radius:8px;background:#fafafa;color:#09090b;font:500 12px "Geist Variable",sans-serif;white-space:nowrap}
+.kr-crumbs{display:flex;gap:10px;align-items:baseline}
+.kr-crumbs button{font:inherit;color:var(--mut);padding:0}
+.kr-crumbs button.on{color:var(--tx)}
+.kr-crumbs span{color:var(--dim)}
+.kr-tm{position:relative;height:clamp(300px,46vw,440px);perspective:1200px}
+.kr-tm-t{position:absolute;padding:3px;background:none;border:0;text-align:left;color:#fff;transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .2s}
+.kr-tm-in{display:flex;flex-direction:column;gap:6px;width:100%;height:100%;padding:12px 14px;border-radius:10px;overflow:hidden;background:var(--c);border:1px solid rgba(255,255,255,.12);transition:box-shadow .3s}
+.kr-tm-t:not(:disabled){cursor:pointer}
+.kr-tm-t:not(:disabled):hover{transform:translateZ(36px) rotateX(2deg);z-index:2;filter:brightness(1.15)}
+.kr-tm-t:not(:disabled):hover .kr-tm-in{box-shadow:0 26px 40px -18px rgba(0,0,0,.85)}
+.kr-tm-in em{font:400 clamp(16px,2.1vw,26px)/1.05 "Instrument Serif",serif;font-style:normal;text-transform:capitalize}
+.kr-tm-in small{font:500 10px "Geist Mono Variable",monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.82}
+.kr-tm-bar{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.22);margin-top:auto}
+.kr-tm-bar b{display:block;height:100%;border-radius:2px;background:#fff}
+.kr-tm-r{opacity:.7}
+@media (max-width:640px){.kr-ins-card{padding:18px 14px}.kr-stats{gap:20px}.kr-stats b{font-size:28px}.kr-tm-in{padding:8px 9px}}
+
+.kr-ins{grid-template-columns:minmax(0,1fr)}
+.kr-ins-card{min-width:0}
+.kr-ins-head>div:first-child{min-width:0}
+@media (max-width:640px){.kr-ins-head .kr-seg{width:100%}.kr-ins-head .kr-seg button{flex:1;padding-inline:6px}.kr-stats{display:grid;grid-template-columns:1fr 1fr;width:100%}}
