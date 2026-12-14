@@ -64,6 +64,8 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
   const { vault, add: vAdd, del: vDel } = useVault();
   const { marks, set: setMark, del: delMark } = useMarks();
   const { trail, patch: patchTrail } = useTrail();
+  const [narrow, setNarrow] = useState(() => window.matchMedia("(max-width: 980px)").matches);
+  useEffect(() => { const m = window.matchMedia("(max-width: 980px)"); const f = () => setNarrow(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const [comp, setComp] = useState<{ date: string; piece: PieceType } | null>(null);
 
   const say = useCallback((m: string) => { setToast(m); clearTimeout(toastT.current); toastT.current = window.setTimeout(() => setToast(""), 3600); }, []);
@@ -165,16 +167,16 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
         {view === "today" && <Today today={today} tasks={tasks} vault={vault[today] ?? []} focus={focus} paused={hidden || !!open || adding} onOpen={(id) => { sfx.paper(true); setOpen(id); }} onReminders={() => setRem(true)} onDay={() => { pick(today); setView2("day"); }} onCapture={(t) => { vAdd(today, /^https?:\/\//i.test(t) ? "link" : "note", t); sfx.paper(true); say("Kept in today's vault"); }} />}
         {view === "day" && (
           <div className="kr-daywrap">
-            <div className="kr-dial-col kr-in"><Dial year={ym.y} month={ym.m} selected={sel} today={today} paused={hidden || !!open || adding || !!comp || view !== "day"} kindsByDate={kinds} marks={marks} trail={trail} onTrail={patchTrail} onSelect={pick} onMonth={stepMonth} onPlace={(date, piece) => setComp({ date, piece })} />
+            <div className="kr-dial-col kr-in"><Dial year={ym.y} month={ym.m} selected={sel} today={today} kindsByDate={kinds} trail={trail} onTrail={patchTrail} onSelect={pick} onMonth={stepMonth} />
               <button className="kr-btn ghost kr-today-btn" onClick={() => pick(today)}>Back to today</button></div>
             <div className="kr-col kr-in">
               <div className="kr-panel"><DaySheet date={sel} today={today} tasks={tasks} mark={marks[sel]} onMark={() => setComp({ date: sel, piece: marks[sel]?.piece ?? "pawn" })} onToggle={(id) => dispatch({ type: "toggle", id })} onOpen={(id) => { sfx.paper(true); setOpen(id); }} onAdd={() => setAdding(true)} onCarry={(ids) => { ids.forEach((id) => dispatch({ type: "move", id, date: today })); sfx.kChime(0.9); say(`${ids.length} moved to today`); }} /></div>
               <div className="kr-panel"><Vault date={sel} items={vault[sel] ?? []} onAdd={(k, t, m) => vAdd(sel, k, t, m)} onDel={(id) => vDel(sel, id)} /></div>
             </div>
-            <div className="kr-mobile-cal kr-in"><MonthGrid year={ym.y} month={ym.m} selected={sel} today={today} tasks={tasks} marks={marks} trail={trail} onSelect={pick} onMonth={stepMonth} /></div>
+            <div className="kr-mobile-cal kr-in"><MonthGrid year={ym.y} month={ym.m} selected={sel} today={today} tasks={tasks} marks={marks} trail={trail} paused={hidden || !!open || adding || !!comp || view !== "day"} chess={narrow} onPlace={(date, piece) => setComp({ date, piece })} onSelect={pick} onMonth={stepMonth} /></div>
           </div>
         )}
-        {view === "month" && <div className="kr-panel kr-monthwrap"><MonthGrid year={ym.y} month={ym.m} selected={sel} today={today} tasks={tasks} marks={marks} trail={trail} onSelect={(d) => { pick(d); setView("day"); }} onMonth={stepMonth} /></div>}
+        {view === "month" && <div className="kr-panel kr-monthwrap"><MonthGrid year={ym.y} month={ym.m} selected={sel} today={today} tasks={tasks} marks={marks} trail={trail} paused={hidden || !!open || adding || !!comp || view !== "month"} onPlace={(date, piece) => setComp({ date, piece })} onSelect={(d) => { pick(d); }} onMonth={stepMonth} /></div>}
         {view === "plan" && <div className="kr-panel"><Tomorrow today={today} tasks={tasks} onMove={(id, date, slot) => dispatch({ type: "move", id, date, slot })} onOpen={(id) => setOpen(id)} /></div>}
       </main>
 

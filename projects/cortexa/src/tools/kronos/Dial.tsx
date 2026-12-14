@@ -2,10 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { sfx } from "../../lib/audio";
 import { reducedMotion } from "../../lib/motion";
-import { Chess3D, type SceneItem } from "./Chess3D";
-import { PIECES, type PieceType } from "./pieces";
 import { MONTHS, WEEKDAYS, daysIn, iso, parse, type Kind } from "./data";
-import type { Mark } from "./marks";
 import { TRAIL_COLORS, TRAIL_STYLES, type Trail } from "./trail";
 
 /* Golden-ratio dial: a 480 x 777 golden rectangle tiled by squares, a quarter-arc spiral through them.
@@ -40,58 +37,23 @@ function pointAt(s: number, inward = 0): [number, number] {
 const dateS = (i: number, n: number) => ((i + 0.5) / n) * LTOT;
 
 type Props = {
-  year: number; month: number; selected: string; today: string; paused: boolean;
-  kindsByDate: Record<string, Kind[]>; marks: Record<string, Mark>; trail: Trail; onTrail: (p: Partial<Trail>) => void;
-  onSelect: (date: string) => void; onMonth: (delta: number) => void; onPlace: (date: string, piece: PieceType) => void;
+  year: number; month: number; selected: string; today: string; paused?: boolean;
+  kindsByDate: Record<string, Kind[]>; trail: Trail; onTrail: (p: Partial<Trail>) => void;
+  onSelect: (date: string) => void; onMonth: (delta: number) => void;
 };
 
-function Scroll({ x, y, flip, mark, date }: { x: number; y: number; flip: boolean; mark: Mark; date: string }) {
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const r = root.current!;
-    const paper = r.querySelector<HTMLElement>(".kr-paper")!;
-    const full = paper.scrollHeight;
-    sfx.kWind(4);
-    if (reducedMotion()) { gsap.set(paper, { height: full }); return; }
-    const tl = gsap.timeline();
-    tl.fromTo(r, { opacity: 0, scale: 0.8, rotate: flip ? 4 : -4, transformOrigin: flip ? "100% 0" : "0 0" }, { opacity: 1, scale: 1, rotate: 0, duration: 0.3, ease: "back.out(1.6)" }, 0)
-      .fromTo(".kr-rod.top", { rotate: -10 }, { rotate: 0, duration: 0.5, ease: "elastic.out(1,.5)" }, 0)
-      .fromTo(paper, { height: 0 }, { height: full, duration: 0.65, ease: "power3.out" }, 0.05)
-      .fromTo(paper.children, { opacity: 0, y: -8 }, { opacity: 1, y: 0, stagger: 0.07, duration: 0.35, ease: "power2.out" }, 0.3);
-    return () => { tl.kill(); };
-  }, [flip]);
-  const piece = PIECES.find((p) => p.id === mark.piece)!;
-  return (
-    <div ref={root} className="kr-scr" style={{ left: x, top: y, transform: flip ? "translateX(-100%)" : undefined }} role="tooltip">
-      <i className="kr-rod top" />
-      <div className="kr-paper">
-        <p className="kr-eyebrow">{piece.label} · {piece.meaning}</p>
-        <p className="kr-scr-text kr-serif">{mark.text}</p>
-        <small className="kr-mono">{date}</small>
-      </div>
-      <i className="kr-rod bot" />
-    </div>
-  );
-}
-
-export function Dial({ year, month, selected, today, paused, kindsByDate, marks, trail, onTrail, onSelect, onMonth, onPlace }: Props) {
+export function Dial({ year, month, selected, today, kindsByDate, trail, onTrail, onSelect, onMonth }: Props) {
   const N = daysIn(year, month);
-  const box = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const sceneItems = useRef<SceneItem[]>([]);
   const trailMain = useRef<SVGPathElement>(null);
   const trailGlow = useRef<SVGPathElement>(null);
   const trailHead = useRef<SVGCircleElement>(null);
   const segs = useRef<(SVGPathElement | null)[]>([]);
   const wedge = useRef<SVGPathElement>(null);
   const prog = useRef({ p: 0 });
-  const [dims, setDims] = useState({ w: 400, h: 700, sx: 0, sy: 0, sw: 400, sh: 640 });
-  const [hover, setHover] = useState<string | null>(null);
-  const [drag, setDrag] = useState<{ piece: PieceType; x: number; y: number; over: number } | null>(null);
   const [panel, setPanel] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const hoverT = useRef<number>(0);
   const first = useRef(true);
 
   const idxOf = (d: string) => { const p = parse(d); return p.getFullYear() === year && p.getMonth() === month ? p.getDate() - 1 : -1; };
@@ -102,13 +64,6 @@ export function Dial({ year, month, selected, today, paused, kindsByDate, marks,
   const dayPts = useMemo(() => Array.from({ length: N }, (_, i) => dateS(i, N)), [N]);
 
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(id); }, []);
-  useEffect(() => {
-    const el = box.current!, st = stage.current!;
-    const m = () => { const b = el.getBoundingClientRect(), s = st.getBoundingClientRect(); setDims({ w: b.width, h: b.height, sx: s.left - b.left, sy: s.top - b.top, sw: s.width, sh: s.height }); };
-    const ro = new ResizeObserver(m); ro.observe(el); m();
-    return () => ro.disconnect();
-  }, []);
-  const px = useCallback((X: number, Y: number) => ({ x: dims.sx + (X / VW) * dims.sw, y: dims.sy + (Y / VH) * dims.sh }), [dims]);
 
   /* ---- trail ---- */
   const draw = useCallback((p: number) => {
@@ -162,26 +117,6 @@ export function Dial({ year, month, selected, today, paused, kindsByDate, marks,
     return () => ctx.revert();
   }, [sel, dayPts]);
 
-  /* ---- 3D scene: tray, bookmarks and the piece being dragged ---- */
-  const trayY = dims.sy + dims.sh + 40;
-  useEffect(() => {
-    const out: SceneItem[] = [];
-    PIECES.forEach((p, i) => {
-      const x = dims.sx + dims.sw * ((i + 0.5) / PIECES.length);
-      out.push({ id: "tray-" + p.id, type: p.id, x, y: trayY + 14, h: 46, lift: drag?.piece === p.id ? 0 : 0, spin: true });
-    });
-    Object.entries(marks).forEach(([d, m]) => {
-      const i = idxOf(d);
-      if (i < 0) return;
-      const [X, Y] = pointAt(dayPts[i], -22);
-      const q = px(X, Y);
-      out.push({ id: "mark-" + d, type: m.piece, x: q.x, y: q.y + 14, h: Math.max(30, dims.sw * 0.075), lift: hover === d ? 1 : 0, glow: hover === d });
-    });
-    if (drag) out.push({ id: "ghost", type: drag.piece, x: drag.x, y: drag.y + 20, h: 56, lift: 0.4, ghost: true, spin: true });
-    sceneItems.current = out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [marks, dims, hover, drag, year, month, dayPts]);
-
   /* ---- pointer: scrub along the spiral, and drag pieces ---- */
   const toSvg = (cx: number, cy: number) => { const r = stage.current!.getBoundingClientRect(); return [((cx - r.left) / r.width) * VW, ((cy - r.top) / r.height) * VH] as const; };
   const nearest = (cx: number, cy: number, maxD = Infinity) => {
@@ -196,38 +131,18 @@ export function Dial({ year, month, selected, today, paused, kindsByDate, marks,
   const move = (e: React.PointerEvent) => { if (scrub.current) pick(nearest(e.clientX, e.clientY, 140)); };
   const up = () => { scrub.current = false; };
 
-  const startDrag = (piece: PieceType, e: React.PointerEvent) => {
-    e.preventDefault();
-    sfx.paper(true);
-    const b = box.current!.getBoundingClientRect();
-    setDrag({ piece, x: e.clientX - b.left, y: e.clientY - b.top, over: -1 });
-    const mv = (ev: PointerEvent) => setDrag((d) => d && { ...d, x: ev.clientX - b.left, y: ev.clientY - b.top, over: nearest(ev.clientX, ev.clientY, 64) });
-    const end = (ev: PointerEvent) => {
-      window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", end);
-      const i = nearest(ev.clientX, ev.clientY, 64);
-      setDrag(null);
-      if (i >= 0) { sfx.kClunk(true); onSelect(dateAt(i)); onPlace(dateAt(i), piece); }
-    };
-    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", end);
-  };
-
-  const showHover = (d: string | null) => { clearTimeout(hoverT.current); if (d) setHover(d); else hoverT.current = window.setTimeout(() => setHover(null), 140); };
-
   /* ---- render ---- */
   const [selX, selY] = pointAt(dayPts[sel], 0);
   const [selNX, selNY] = pointAt(dayPts[sel], 20);
   const hr = ((now.getHours() % 12) + now.getMinutes() / 60) * 30, mn = now.getMinutes() * 6 + now.getSeconds() * 0.1;
   const hand = (deg: number, len: number) => `${PIVOT[0] + Math.sin((deg * Math.PI) / 180) * len} ${PIVOT[1] - Math.cos((deg * Math.PI) / 180) * len}`;
   const selD = parse(selected);
-  const hovMark = hover ? marks[hover] : null;
-  const hovIdx = hover ? idxOf(hover) : -1;
-  const sc = hovIdx >= 0 ? (() => { const [X, Y] = pointAt(dayPts[hovIdx], -22); const q = px(X, Y); return { ...q, flip: q.x > dims.w * 0.55 }; })() : null;
   const trailStroke = { stroke: trail.color, strokeWidth: trail.width, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
   const dash = trail.style === "dashed" ? `${trail.width * 3} ${trail.width * 2.4}` : trail.style === "dotted" ? `0.1 ${trail.width * 2.6}` : undefined;
   const flowing = trail.flow && (trail.style === "dashed" || trail.style === "dotted");
 
   return (
-    <div className="kr-gd" ref={box}>
+    <div className="kr-gd">
       <div className="kr-gd-stage" ref={stage} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         <svg ref={svg} viewBox={`0 0 ${VW} ${VH}`} role="slider" aria-label="Month dial" aria-valuemin={1} aria-valuemax={N} aria-valuenow={sel + 1} aria-valuetext={`${MONTHS[month]} ${sel + 1}`} tabIndex={0}
           onKeyDown={(e) => { if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); if (sel < N - 1) onSelect(dateAt(sel + 1)); } if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); if (sel > 0) onSelect(dateAt(sel - 1)); } }}>
@@ -254,14 +169,13 @@ export function Dial({ year, month, selected, today, paused, kindsByDate, marks,
               const kinds = kindsByDate[d] ?? [];
               const big = i === sel;
               return (
-                <g key={i} className={`kr-dd ${big ? "on" : ""} ${i === todayIdx ? "today" : ""} ${drag && drag.over === i ? "drop" : ""}`}>
+                <g key={i} className={`kr-dd ${big ? "on" : ""} ${i === todayIdx ? "today" : ""}`}>
                   {kinds.length > 0 && <circle cx={dx} cy={dy} r={kinds.includes("exam") ? 3.2 : 2.2} className={kinds.includes("exam") ? "kr-dot hot" : "kr-dot"} />}
                   <text x={x} y={y + 4} textAnchor="middle" className={big ? "kr-selnum" : "kr-numt"}>{i + 1}</text>
                 </g>
               );
             })}
             <circle className="kr-burst" cx="0" cy="0" r="5" fill="none" />
-            {drag && drag.over >= 0 && (() => { const [x, y] = pointAt(dayPts[drag.over], 6); return <circle cx={x} cy={y} r="22" className="kr-droprg" />; })()}
             {/* pointer to the selected date + live hands */}
             <line x1={PIVOT[0]} y1={PIVOT[1]} x2={selX} y2={selY} className="kr-sweep" />
             <circle cx={selX} cy={selY} r="4.5" className="kr-sweepdot" />
@@ -275,24 +189,7 @@ export function Dial({ year, month, selected, today, paused, kindsByDate, marks,
           <text x="478" y="742" textAnchor="end" className="kr-bigdate">{selD.getDate()}</text>
           <text x="478" y="778" textAnchor="end" className="kr-cap">{WEEKDAYS[selD.getDay()].toUpperCase()} · {MONTHS[month].toUpperCase()}</text>
         </svg>
-        {/* bookmark hit areas */}
-        {Object.keys(marks).map((d) => {
-          const i = idxOf(d); if (i < 0) return null;
-          const [X, Y] = pointAt(dayPts[i], -22);
-          return <button key={d} className="kr-markhit" style={{ left: `${(X / VW) * 100}%`, top: `${(Y / VH) * 100}%` }} aria-label={`Bookmark on ${d}: ${marks[d].text}`}
-            onPointerEnter={() => showHover(d)} onPointerLeave={() => showHover(null)} onFocus={() => showHover(d)} onBlur={() => showHover(null)} onClick={() => onSelect(d)} />;
-        })}
       </div>
-
-      <div className="kr-tray" aria-label="Bookmark pieces">
-        {PIECES.map((p) => (
-          <button key={p.id} className="kr-slot3d" onPointerDown={(e) => startDrag(p.id, e)} onClick={(e) => { if (e.detail === 0) onPlace(selected, p.id); }} title={`${p.label}: ${p.meaning}. Drag onto a date.`} aria-label={`${p.label}, ${p.meaning}. Drag onto a date, or press Enter to place on the selected date.`}>
-            <span>{p.meaning}</span>
-          </button>
-        ))}
-      </div>
-      <Chess3D scene={sceneItems} paused={paused} />
-      {sc && hovMark && hover && <Scroll key={hover} x={sc.x + (sc.flip ? -26 : 26)} y={sc.y - 40} flip={sc.flip} mark={hovMark} date={hover} />}
 
       <div className="kr-gd-ctl">
         <button onClick={() => onMonth(-1)} aria-label="Previous month">‹</button>

@@ -539,3 +539,17 @@ html[data-q="low"] .kr-tile,html[data-q="low"] .kr-panel{background:#18181b}
 .kr-scr-text,.kr-paper small{color:#18181b}
 .kr-paper small{color:#71717a}
 @media (max-width:980px){.kr-tabbar{background:#18181b;border:1px solid #27272a}}
+
+/* month: chess tray, trail overlay, drop target */
+.kr-mg{position:relative}
+.kr-mg .kr-grid-days{position:relative;z-index:1}
+.kr-mtrail{position:absolute;left:0;top:0;pointer-events:none;z-index:2;overflow:visible}
+.kr-mg .kr-chess3d{z-index:3}
+.kr-mg .kr-tray{margin-top:18px;max-width:640px;margin-left:auto;margin-right:auto}
+.kr-trayhint{text-align:center;margin:0}
+.kr-cell{position:relative;will-change:auto}
+.kr-cell.drop{background:#27272a;box-shadow:inset 0 0 0 1px var(--acc),0 0 0 3px rgba(249,115,22,.25)}
+.kr-cell.marked .kr-cell-n{color:var(--acc)}
+.kr-mg .kr-scr{z-index:8}
+
+@media (max-width:640px){.kr-slot3d span{font-size:7.5px;letter-spacing:.04em}}
