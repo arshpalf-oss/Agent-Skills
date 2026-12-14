@@ -26,22 +26,35 @@ export function Chess3D({ scene: items, paused }: { scene: MutableRefObject<Scen
       const camera = new THREE.OrthographicCamera(0, 1, 1, 0, -2000, 2000);
       let envRT: THREE.WebGLRenderTarget | null = null;
       try { envRT = studioEnv(renderer); scene.environment = envRT.texture; } catch { /* lights only */ }
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3a9a, 0.9));
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x4a4540, 0.9));
+      const rim = new THREE.DirectionalLight(0xffd9a0, 1.1); rim.position.set(500, 200, -300); scene.add(rim);
       const key = new THREE.DirectionalLight(0xffffff, 2.2);
       key.position.set(-300, 500, 600);
       scene.add(key);
 
-      const ivory = new THREE.MeshPhysicalMaterial({ color: 0xf3ecd8, roughness: 0.32, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.2, envMapIntensity: 0.9 });
+      const ivory = new THREE.MeshPhysicalMaterial({ color: 0xf2e9d3, roughness: 0.26, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.1, sheen: 0.6, sheenColor: new THREE.Color(0xffe6b8), sheenRoughness: 0.5, envMapIntensity: 1.15 });
+      const brass = new THREE.MeshPhysicalMaterial({ color: 0xd4a84a, roughness: 0.22, metalness: 1, envMapIntensity: 1.4 });
+      const felt = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.95, metalness: 0 });
       const ghostM = ivory.clone(); ghostM.transparent = true; ghostM.opacity = 0.8;
-      const glowM = new THREE.MeshPhysicalMaterial({ color: 0xffc94a, roughness: 0.3, metalness: 0.9, envMapIntensity: 1.1 });
+      const glowM = new THREE.MeshPhysicalMaterial({ color: 0xfb923c, roughness: 0.28, metalness: 0.85, clearcoat: 0.6, envMapIntensity: 1.2 });
+      const mats = { body: ivory, trim: brass, felt } as const;
+      // soft contact shadow so each piece reads as standing on its square
+      const sc = document.createElement("canvas"); sc.width = sc.height = 128;
+      const sx = sc.getContext("2d")!; const grd = sx.createRadialGradient(64, 64, 4, 64, 64, 62);
+      grd.addColorStop(0, "rgba(0,0,0,.75)"); grd.addColorStop(0.55, "rgba(0,0,0,.3)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+      sx.fillStyle = grd; sx.fillRect(0, 0, 128, 128);
+      const shadowTex = new THREE.CanvasTexture(sc);
+      const shadowGeo = new THREE.PlaneGeometry(1.35, 1.35); shadowGeo.rotateX(-Math.PI / 2);
       const proto = new Map<PieceType, THREE.Group>();
-      const live = new Map<string, { g: THREE.Group; lift: number; rot: number }>();
+      const live = new Map<string, { g: THREE.Group; inner: THREE.Group; shadow: THREE.Mesh; lift: number; rot: number }>();
       const getProto = (t: PieceType) => { let p = proto.get(t); if (!p) { p = buildPiece(t); proto.set(t, p); } return p; };
       const spawn = (it: SceneItem) => {
         const g = getProto(it.type).clone(true);
-        const holder = new THREE.Group(); holder.add(g);
+        const holder = new THREE.Group(); const inner = new THREE.Group(); inner.add(g); holder.add(inner);
+        const shadow = new THREE.Mesh(shadowGeo, new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.8 }));
+        shadow.position.y = 0.004; shadow.renderOrder = -1; holder.add(shadow);
         scene.add(holder);
-        const rec = { g: holder, lift: 0, rot: Math.random() * 6 };
+        const rec = { g: holder, inner, shadow, lift: 0, rot: Math.random() * 6 };
         live.set(it.id, rec);
         return rec;
       };
@@ -73,21 +86,24 @@ export function Chess3D({ scene: items, paused }: { scene: MutableRefObject<Scen
           const key2 = it.id + (it.glow ? "g" : "") + (it.ghost ? "x" : "");
           const rec = live.get(key2) ?? (() => {
             const r = spawn({ ...it, id: key2 });
-            r.g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = it.ghost ? ghostM : it.glow ? glowM : ivory; });
+            r.g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m === r.shadow) return; const role = (m.userData.role ?? "body") as keyof typeof mats; m.material = it.ghost ? ghostM : it.glow && role === "body" ? glowM : mats[role]; });
             return r;
           })();
           rec.lift += (it.lift - rec.lift) * (1 - Math.exp(-9 * dt));
           if (it.spin && !reduced) rec.rot += dt * 0.7; else rec.rot += (it.lift > 0 ? dt * 1.6 : 0);
           rec.g.scale.setScalar(it.h);
           rec.g.position.set(it.x, h - it.y + rec.lift * it.h * 0.45, 40);
-          rec.g.rotation.set(-0.42 + rec.lift * 0.1, rec.rot, 0);
+          rec.g.rotation.set(-0.42 + rec.lift * 0.1, 0, 0);
+          rec.inner.rotation.y = rec.rot;
+          rec.shadow.scale.setScalar(1 + rec.lift * 0.5);
+          (rec.shadow.material as THREE.MeshBasicMaterial).opacity = (it.ghost ? 0.3 : 0.8) * (1 - rec.lift * 0.55);
         }
         renderer.render(scene, camera);
       };
       raf = requestAnimationFrame(frame);
       return () => {
         cancelAnimationFrame(raf); ro.disconnect();
-        ivory.dispose(); ghostM.dispose(); glowM.dispose(); envRT?.dispose();
+        ivory.dispose(); brass.dispose(); felt.dispose(); ghostM.dispose(); glowM.dispose(); shadowTex.dispose(); shadowGeo.dispose(); envRT?.dispose();
         proto.forEach((g) => g.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); }));
         renderer.dispose();
       };

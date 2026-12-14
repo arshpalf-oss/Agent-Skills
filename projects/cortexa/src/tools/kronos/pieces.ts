@@ -10,55 +10,80 @@ export const PIECES: { id: PieceType; label: string; meaning: string; glyph: str
   { id: "king", label: "King", meaning: "Exam", glyph: "♚" },
 ];
 
-const lathe = (pts: [number, number][], seg = 40) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
-const BASE: [number, number][] = [[0, 0], [0.34, 0], [0.37, 0.04], [0.37, 0.07], [0.3, 0.1], [0.21, 0.15]];
+/** A smooth centripetal Catmull-Rom curve through (radius, height) points, sampled for a lathe profile. */
+const curve = (pts: [number, number][], per = 8): THREE.Vector2[] => {
+  if (pts.length < 3) return pts.map(([r, y]) => new THREE.Vector2(r, y));
+  const c = new THREE.CatmullRomCurve3(pts.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, "centripetal");
+  return c.getPoints((pts.length - 1) * per).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y));
+};
+const turned = (sections: [number, number][][], seg = 96) => {
+  const out: THREE.Vector2[] = [];
+  sections.forEach((s) => curve(s).forEach((p) => { const l = out[out.length - 1]; if (!l || l.distanceTo(p) > 1e-4) out.push(p); }));
+  return new THREE.LatheGeometry(out, seg);
+};
+/** Foot of every piece: rounded plinth, cove, step, then the stem begins at (0.25, 0.14). */
+const FOOT: [number, number][][] = [
+  [[0, 0], [0.34, 0], [0.395, 0.018], [0.405, 0.06], [0.37, 0.092]],
+  [[0.37, 0.092], [0.31, 0.104], [0.305, 0.126], [0.25, 0.14]],
+];
+export type Role = "body" | "trim" | "felt";
 
-/** Each piece is built about the origin, 1 unit tall, standing on y = 0. */
+/** Each piece is built about the origin, 1 unit tall, standing on y = 0. Meshes carry userData.role so the scene can give brass trim and a felt sole their own materials. */
 export function buildPiece(type: PieceType): THREE.Group {
   const g = new THREE.Group();
-  const add = (geo: THREE.BufferGeometry, y = 0, x = 0) => { const m = new THREE.Mesh(geo); m.position.set(x, y, 0); g.add(m); return m; };
-  const ball = (r: number, y: number, sy = 1) => { const m = add(new THREE.SphereGeometry(r, 24, 18), y); m.scale.y = sy; return m; };
+  const put = (geo: THREE.BufferGeometry, role: Role = "body", y = 0) => { const m = new THREE.Mesh(geo); m.position.y = y; m.userData.role = role; g.add(m); return m; };
+  const ball = (r: number, y: number, sy = 1, role: Role = "body") => { const m = put(new THREE.SphereGeometry(r, 40, 28), role, y); m.scale.y = sy; return m; };
+  const ring = (r: number, y: number, tube = 0.014) => { const t = new THREE.TorusGeometry(r, tube, 14, 72); t.rotateX(Math.PI / 2); return put(t, "trim", y); };
+  // felt sole and a brass band on the plinth: the same on every piece
+  const sole = new THREE.CircleGeometry(0.33, 48); sole.rotateX(Math.PI / 2); put(sole, "felt", 0.002).rotation.x = Math.PI;
+  ring(0.392, 0.095, 0.012);
+  const stem = (top: number): [number, number][] => [[0.25, 0.14], [0.165, 0.22], [0.115, 0.32], [0.098, top]];
   switch (type) {
     case "pawn":
-      add(lathe([...BASE, [0.12, 0.2], [0.1, 0.4], [0.2, 0.44], [0.21, 0.48], [0.1, 0.5], [0, 0.5]]));
-      ball(0.17, 0.62);
-      g.scale.setScalar(1 / 0.8);
+      put(turned([...FOOT, stem(0.42), [[0.098, 0.42], [0.19, 0.445], [0.205, 0.47], [0.17, 0.492], [0.105, 0.505], [0.088, 0.54]]]));
+      ring(0.2, 0.465, 0.012);
+      ball(0.168, 0.665);
+      g.scale.setScalar(1 / 0.833);
       break;
     case "rook": {
-      add(lathe([...BASE, [0.15, 0.2], [0.14, 0.52], [0.24, 0.58], [0.25, 0.64], [0.28, 0.66], [0.28, 0.8], [0.19, 0.8], [0.19, 0.76], [0, 0.76]]));
-      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; const b = add(new THREE.BoxGeometry(0.12, 0.1, 0.1), 0.84); b.position.x = Math.cos(a) * 0.22; b.position.z = Math.sin(a) * 0.22; b.rotation.y = -a; }
-      g.scale.setScalar(1 / 0.9);
+      put(turned([...FOOT, [[0.25, 0.14], [0.17, 0.22], [0.13, 0.4], [0.122, 0.55]], [[0.122, 0.55], [0.18, 0.6], [0.255, 0.64], [0.275, 0.675]], [[0.275, 0.675], [0.275, 0.78], [0.285, 0.8], [0.285, 0.84]], [[0.285, 0.84], [0.2, 0.84], [0.2, 0.8], [0, 0.8]]]));
+      ring(0.28, 0.69, 0.013);
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + Math.PI / 6; const b = put(new THREE.BoxGeometry(0.115, 0.1, 0.075), "body", 0.89); b.position.x = Math.cos(a) * 0.245; b.position.z = Math.sin(a) * 0.245; b.rotation.y = -a + Math.PI / 2; }
+      g.scale.setScalar(1 / 0.94);
       break;
     }
     case "bishop":
-      add(lathe([...BASE, [0.13, 0.2], [0.09, 0.42], [0.21, 0.47], [0.2, 0.52], [0.09, 0.55], [0, 0.55]]));
-      ball(0.17, 0.72, 1.45);
-      ball(0.05, 0.99);
-      g.scale.setScalar(1 / 1.04);
+      put(turned([...FOOT, stem(0.4), [[0.098, 0.4], [0.195, 0.43], [0.21, 0.455], [0.165, 0.48], [0.105, 0.495]], [[0.105, 0.495], [0.16, 0.56], [0.19, 0.66], [0.165, 0.79], [0.1, 0.89], [0.04, 0.945], [0, 0.955]]]));
+      ring(0.208, 0.452, 0.012);
+      ball(0.048, 0.985);
+      g.scale.setScalar(1 / 1.03);
       break;
     case "queen": {
-      add(lathe([...BASE, [0.14, 0.2], [0.09, 0.5], [0.2, 0.58], [0.2, 0.64], [0.12, 0.68], [0.17, 0.78], [0.25, 0.9], [0.2, 0.92], [0.1, 0.9], [0, 0.9]]));
-      for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; const s = ball(0.045, 0.95); s.position.x = Math.cos(a) * 0.2; s.position.z = Math.sin(a) * 0.2; }
-      ball(0.06, 1.0);
-      g.scale.setScalar(1 / 1.05);
+      put(turned([...FOOT, stem(0.46), [[0.098, 0.46], [0.19, 0.495], [0.215, 0.525], [0.16, 0.56]], [[0.16, 0.56], [0.118, 0.62], [0.16, 0.73], [0.24, 0.86], [0.255, 0.905]], [[0.255, 0.905], [0.2, 0.925], [0.1, 0.9], [0, 0.89]]]));
+      ring(0.215, 0.522, 0.012);
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; const s2 = ball(0.04, 0.935); s2.position.x = Math.cos(a) * 0.222; s2.position.z = Math.sin(a) * 0.222; }
+      ball(0.06, 0.96, 1, "trim");
+      g.scale.setScalar(1 / 1.02);
       break;
     }
     case "king":
-      add(lathe([...BASE, [0.14, 0.2], [0.09, 0.5], [0.2, 0.58], [0.21, 0.65], [0.13, 0.7], [0.19, 0.85], [0.2, 0.92], [0.1, 0.94], [0, 0.94]]));
-      add(new THREE.BoxGeometry(0.07, 0.24, 0.07), 1.06);
-      add(new THREE.BoxGeometry(0.2, 0.07, 0.07), 1.08);
-      g.scale.setScalar(1 / 1.2);
+      put(turned([...FOOT, stem(0.46), [[0.098, 0.46], [0.19, 0.495], [0.215, 0.525], [0.16, 0.56]], [[0.16, 0.56], [0.118, 0.63], [0.16, 0.75], [0.23, 0.87], [0.24, 0.915]], [[0.24, 0.915], [0.18, 0.94], [0.1, 0.92], [0, 0.91]]]));
+      ring(0.215, 0.522, 0.012);
+      put(new THREE.BoxGeometry(0.075, 0.26, 0.075), "trim", 1.06);
+      put(new THREE.BoxGeometry(0.21, 0.07, 0.075), "trim", 1.08);
+      g.scale.setScalar(1 / 1.19);
       break;
     case "knight": {
-      add(lathe([...BASE, [0.22, 0.17], [0.2, 0.2], [0, 0.2]]));
-      const s = new THREE.Shape();
-      s.moveTo(-0.2, 0.2); s.lineTo(0.22, 0.2); s.bezierCurveTo(0.26, 0.45, 0.2, 0.62, 0.12, 0.74);
-      s.lineTo(0.3, 0.64); s.lineTo(0.36, 0.7); s.lineTo(0.28, 0.82); s.lineTo(0.12, 0.96);
-      s.lineTo(0.08, 1.04); s.lineTo(-0.02, 0.98); s.bezierCurveTo(-0.2, 0.92, -0.3, 0.62, -0.2, 0.2);
-      const geo = new THREE.ExtrudeGeometry(s, { depth: 0.24, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 12 });
-      geo.translate(0, 0, -0.12);
-      add(geo);
-      g.scale.setScalar(1 / 1.08);
+      put(turned([...FOOT, [[0.25, 0.14], [0.24, 0.17], [0.22, 0.19], [0, 0.19]]]));
+      const pts: [number, number][] = [[-0.26, 0.17], [0.25, 0.17], [0.28, 0.3], [0.21, 0.45], [0.245, 0.55], [0.38, 0.6], [0.445, 0.66], [0.41, 0.745], [0.31, 0.83], [0.235, 0.92], [0.215, 1.03], [0.12, 0.96], [0.0, 0.93], [-0.12, 0.81], [-0.2, 0.64], [-0.27, 0.42]];
+      const cr = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0)), true, "centripetal");
+      const sh = new THREE.Shape(cr.getPoints(160).map((p) => new THREE.Vector2(p.x, p.y)));
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.05, bevelSegments: 6, curveSegments: 1, steps: 1 });
+      geo.translate(0, 0, -0.1);
+      put(geo);
+      for (const z of [0.155, -0.155]) { const e = ball(0.026, 0.8, 1, "felt"); e.position.set(0.28, 0.8, z); }
+      ring(0.255, 0.19, 0.012).position.y = 0.19;
+      g.scale.setScalar(1 / 1.1);
       break;
     }
   }

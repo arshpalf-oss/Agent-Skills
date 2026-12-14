@@ -182,8 +182,8 @@ html[data-q="low"] .kr-loop{display:none}
 
 @media (max-width:980px){
   .kr-daywrap{grid-template-columns:minmax(0,1fr)}
-  .kr-dial-col{display:none}
-  .kr-mobile-cal{display:block;order:-1}
+  .kr-dial-col{position:static;order:-1;width:100%}
+  .kr-gd-stage{touch-action:pan-y}
   .kr-views{display:none}
   .kr-nav{gap:14px;padding:14px}
   .kr-tools{margin-left:auto;gap:14px}
@@ -595,3 +595,5 @@ html[data-q="low"] .kr-tile,html[data-q="low"] .kr-panel{background:#18181b}
 .kr-ins-card{min-width:0}
 .kr-ins-head>div:first-child{min-width:0}
 @media (max-width:640px){.kr-ins-head .kr-seg{width:100%}.kr-ins-head .kr-seg button{flex:1;padding-inline:6px}.kr-stats{display:grid;grid-template-columns:1fr 1fr;width:100%}}
+
+.kr-cell.marked{background:#111113}
