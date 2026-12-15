@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { TYPE_META, type FNode, type Graph } from "./flow";
+import { TYPE_META, type FNode, type Graph } from "./flowGraph";
 
 type Props = { graph: Graph; selected: string | null; linkFrom: string | null; onNode: (id: string) => void };
 const W = 190, H = 58;

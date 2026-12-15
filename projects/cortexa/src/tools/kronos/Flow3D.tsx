@@ -3,7 +3,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { quality } from "../../lib/quality";
 import { reducedMotion } from "../../lib/motion";
-import { TYPE_META, type FNode, type Graph } from "./flow";
+import { TYPE_META, type FNode, type Graph } from "./flowGraph";
 
 type Props = { graph: Graph; selected: string | null; linkFrom: string | null; paused: boolean; onNode: (id: string) => void };
 const S = 100; // pixels per world unit

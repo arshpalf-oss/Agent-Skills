@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { sfx } from "../../lib/audio";
-import { TYPE_META, buildGraph, useCustomEdges, type NType } from "./flow";
+import { TYPE_META, buildGraph, useCustomEdges, type NType } from "./flowGraph";
 import { Flow2D } from "./Flow2D";
 import type { Mark } from "./marks";
 import type { Task } from "./data";
