@@ -61,7 +61,7 @@ export function MonthGrid({ year, month, selected, today, tasks, marks, trail, p
     Object.entries(marks).forEach(([d, m]) => {
       const r = rects[d]; if (!r) return;
       const on = hover === d;
-      out.push({ id: "mark-" + d, type: m.piece, x: r.x + r.w * 0.5, y: r.y + r.h - 9, h: Math.max(30, Math.min(r.h * 0.66, 58)), lift: on ? 1 : 0, glow: on });
+      out.push({ id: "mark-" + d, type: m.piece, x: r.x + r.w - Math.max(14, Math.min(r.h * 0.2, 20)) - 6, y: r.y + r.h - 7, h: Math.max(26, Math.min(r.h * 0.5, 40)), lift: on ? 1 : 0, glow: on });
     });
     if (drag) out.push({ id: "ghost", type: drag.piece, x: drag.x, y: drag.y + 22, h: 60, lift: 0.4, ghost: true, spin: true });
     scene.current = out;
@@ -130,7 +130,7 @@ export function MonthGrid({ year, month, selected, today, tasks, marks, trail, p
   };
   const showHover = (d: string | null) => { clearTimeout(hoverT.current); if (d) setHover(d); else hoverT.current = window.setTimeout(() => setHover(null), 160); };
 
-  const sc = hover && rects[hover] ? (() => { const r = rects[hover]; const flip = r.x + r.w / 2 > size.w * 0.55; return { x: flip ? r.x + r.w * 0.5 : r.x + r.w * 0.5, y: Math.max(0, r.y - 70), flip }; })() : null;
+  const sc = hover && rects[hover] ? (() => { const r = rects[hover]; const flip = r.x + r.w / 2 > size.w * 0.55; return { x: r.x + r.w - 20, y: Math.max(0, r.y - 70), flip }; })() : null;
   const dash = trail.style === "dashed" ? `${trail.width * 3} ${trail.width * 2.4}` : trail.style === "dotted" ? `0.1 ${trail.width * 2.6}` : undefined;
   const flowing = trail.flow && (trail.style === "dashed" || trail.style === "dotted");
   const last = segs[segs.length - 1];
@@ -151,6 +151,7 @@ export function MonthGrid({ year, month, selected, today, tasks, marks, trail, p
               onPointerEnter={() => marks[d] && showHover(d)} onPointerLeave={() => marks[d] && showHover(null)} onFocus={() => marks[d] && showHover(d)} onBlur={() => marks[d] && showHover(null)}
               aria-label={`${d}, ${by(d).length} tasks${marks[d] ? `, bookmark: ${marks[d].text}` : ""}`}>
               <span className="kr-cell-n">{Number(d.slice(8))}</span>
+              {marks[d] && <span className="kr-cnote">{marks[d].text}</span>}
               <span className="kr-dots">{by(d).slice(0, 4).map((t) => <i key={t.id} className={`k-${t.kind as Kind} ${t.done ? "off" : ""}`} />)}</span>
             </button>
           ) : <span key={`e${i}`} className="kr-cell empty" />)}

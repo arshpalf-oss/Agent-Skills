@@ -644,3 +644,65 @@ html[data-q="low"] .kr-tile,html[data-q="low"] .kr-panel{background:#18181b}
 .kr-fl3-fallback{display:none;position:absolute;inset:0;margin:0;place-items:center;text-align:center;padding:24px;color:var(--mut)}
 .kr-fl3[data-failed] .kr-fl3-fallback,.kr-fl3-fallback.show{display:grid}
 @media (max-width:640px){.kr-flow-board{height:70vh}.kr-fl2-ctl{left:10px;right:10px;top:10px;justify-content:space-between}.kr-fl2-ctl input{width:110px}.kr-flow-card{left:10px;bottom:10px;width:calc(100% - 20px)}.kr-tabbar button{padding-inline:0}.kr-tabbar button span{font-size:10.5px}}
+
+/* bookmark note preview fills the space beside the piece */
+.kr-cell{overflow:hidden}
+.kr-cnote{position:absolute;left:12px;right:46px;bottom:9px;font:italic 400 13px/1.2 "Instrument Serif",serif;color:#a1a1aa;text-align:left;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;pointer-events:none}
+.kr-cell.marked .kr-dots{opacity:.9}
+@media (max-width:640px){.kr-cnote{display:none}}
+
+/* flow full screen */
+.kr-flow-wrap.fs{position:fixed;inset:0;z-index:200;max-width:none;margin:0;padding:14px 18px;background:#09090b;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+.kr-flow-wrap.fs .kr-flow-board{height:auto;min-height:0}
+.kr-flow-wrap:fullscreen{background:#09090b;padding:14px 18px;max-width:none;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+.kr-flow-wrap:fullscreen .kr-flow-board{height:auto;min-height:0}
+
+/* ---- Notes tab ---- */
+.nt-wrap{max-width:1280px;margin:0 auto;padding-bottom:40px}
+.nt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.nt-head h2{margin:0;font:400 clamp(28px,4vw,40px)/1.05 "Instrument Serif",serif}
+.nt-head .kr-seg{margin-bottom:0}
+/* book */
+.nb-stage{perspective:1800px;height:clamp(360px,62vh,560px);display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:16px;background:var(--s1);overflow:hidden;position:relative}
+.nb-stage::after{content:"";position:absolute;left:12%;right:12%;bottom:9%;height:18px;border-radius:50%;background:#000;opacity:.45;filter:blur(14px);pointer-events:none}
+.nb{--P:clamp(150px,min(36vw,50vh),330px);--H:calc(var(--P)*1.38)}
+.nb-book{position:relative;width:var(--P);height:var(--H);transform-style:preserve-3d}
+.nb-base,.nb-leaf,.nb-cover{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d}
+.nb-base{background:#e8e3d6;border-radius:0 6px 6px 0;box-shadow:0 12px 30px rgba(0,0,0,.5);transform:translateZ(-2px)}
+.nb-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(90deg,#d9d3c2 0,#f4f0e4 9%,#f7f4ea 100%);border-radius:0 6px 6px 0;overflow:hidden;color:#1c1917}
+.nb-back{transform:rotateY(180deg);background:linear-gradient(270deg,#d9d3c2 0,#f4f0e4 9%,#f7f4ea 100%);border-radius:6px 0 0 6px}
+.nb-face textarea{position:absolute;inset:0;width:100%;height:100%;border:0;background:repeating-linear-gradient(transparent 0 25px,#d6d0bf 25px 26px) 0 14px/100% 26px;padding:14px 16px 28px 26px;resize:none;outline:0;font:400 clamp(14px,1.5vw,17px)/26px "Instrument Serif",serif;color:#1c1917}
+.nb-back textarea{padding:14px 26px 28px 16px}
+.nb-face textarea::placeholder{color:#a8a29e;font-style:italic}
+.nb-no{position:absolute;bottom:8px;left:0;right:0;text-align:center;font:500 10px "Geist Mono",monospace;color:#a8a29e;font-style:normal;pointer-events:none}
+.nb-corner{position:absolute;right:0;bottom:0;width:30px;height:30px;border:0;cursor:pointer;background:linear-gradient(135deg,transparent 50%,#cfc8b4 50%,#b9b29c);border-radius:6px 0 0 0;opacity:.8;transition:width .2s,height .2s}
+.nb-corner:hover{width:42px;height:42px}
+.nb-corner.l{right:auto;left:0;background:linear-gradient(225deg,transparent 50%,#cfc8b4 50%,#b9b29c);border-radius:0 6px 0 0}
+.nb-cover{z-index:9}
+.nb-cf,.nb-cb{position:absolute;inset:-3px;border-radius:0 8px 8px 0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.nb-cf{background:#18181b;border:1px solid #3f3f46;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;cursor:pointer;box-shadow:inset 6px 0 0 #09090b}
+.nb-cf em{font:italic 400 clamp(30px,5vw,46px)/1 "Instrument Serif",serif;color:#fafafa}
+.nb-cf small{font:500 10px "Geist Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:#a1a1aa}
+.nb-band{position:absolute;right:18px;top:0;bottom:0;width:7px;background:#f97316}
+.nb-cb{transform:rotateY(180deg);background:#18181b;border:1px solid #3f3f46;border-radius:8px 0 0 8px}
+.nb-ctl{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:14px}
+/* board + diagram shared */
+.wb-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.wb-bar .kr-btn{padding:7px 12px;font-size:13px}
+.wb-bar .kr-btn.on{border-color:var(--acc);color:var(--acc2)}
+.wb-sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);padding:0;cursor:pointer}
+.wb-sw.on{border-color:#fafafa;transform:scale(1.15)}
+.wb-surf{position:relative;height:clamp(380px,62vh,600px);border:1px solid var(--line);border-radius:16px;background:#101012;overflow:hidden;touch-action:none;background-image:radial-gradient(#27272a 1px,transparent 1px);background-size:22px 22px}
+.wb-surf svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wb-stk{position:absolute;width:150px;min-height:110px;padding:20px 10px 10px;border-radius:4px;box-shadow:0 8px 18px rgba(0,0,0,.45);color:#18181b;touch-action:none}
+.wb-stk b{position:absolute;left:0;right:0;top:0;height:18px;cursor:grab;background:rgba(0,0,0,.14)}
+.wb-stk button{position:absolute;right:2px;top:-1px;background:none;border:0;font-size:15px;color:#18181b;cursor:pointer;z-index:2}
+.wb-stk textarea{width:100%;height:80px;background:none;border:0;resize:none;outline:0;font:500 14px/1.3 "Geist",sans-serif;color:#18181b}
+.dg-node{cursor:grab}
+.dg-node text{font:500 13px "Geist",sans-serif;fill:#fafafa;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.dg-node .sh{fill:#18181b;stroke:#52525b;stroke-width:1.5}
+.dg-node.sel .sh{stroke:#f97316;stroke-width:2.5}
+.dg-node.from .sh{stroke:#fb923c;stroke-dasharray:5 4}
+.dg-edit{position:absolute;transform:translate(-50%,-50%);width:150px;padding:6px 8px;border-radius:6px;border:1px solid var(--acc);background:#09090b;color:#fafafa;font:500 13px "Geist",sans-serif;text-align:center;outline:0}
+@media (max-width:640px){.nt-wrap{padding-inline:0}.nb{--P:clamp(140px,40vw,200px)}}
+@media (max-width:640px){.nt-wrap{padding-bottom:120px}.nb-face textarea{font-size:13px;padding:12px 10px 26px 18px}.nb-back textarea{padding:12px 18px 26px 10px}}

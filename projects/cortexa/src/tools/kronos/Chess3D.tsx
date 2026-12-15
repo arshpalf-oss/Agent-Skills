@@ -32,7 +32,20 @@ export function Chess3D({ scene: items, paused }: { scene: MutableRefObject<Scen
       key.position.set(-300, 500, 600);
       scene.add(key);
 
-      const ivory = new THREE.MeshPhysicalMaterial({ color: 0xf2e9d3, roughness: 0.26, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.1, sheen: 0.6, sheenColor: new THREE.Color(0xffe6b8), sheenRoughness: 0.5, envMapIntensity: 1.15 });
+      // veined marble: soft grey veins on warm white, drawn once on a canvas
+      const mc = document.createElement("canvas"); mc.width = mc.height = 512;
+      const mx = mc.getContext("2d")!;
+      const bg = mx.createLinearGradient(0, 0, 512, 512); bg.addColorStop(0, "#f7f3ea"); bg.addColorStop(0.5, "#ece6d8"); bg.addColorStop(1, "#f4efe3");
+      mx.fillStyle = bg; mx.fillRect(0, 0, 512, 512);
+      let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      for (let i = 0; i < 26; i++) {
+        mx.beginPath(); let x = rnd() * 512, y = rnd() * 512; mx.moveTo(x, y);
+        const n = 5 + Math.floor(rnd() * 5);
+        for (let k = 0; k < n; k++) { const nx = x + (rnd() - 0.5) * 170, ny = y + (rnd() - 0.2) * 150; mx.quadraticCurveTo(x + (rnd() - 0.5) * 90, y + (rnd() - 0.5) * 90, nx, ny); x = nx; y = ny; }
+        mx.strokeStyle = `rgba(${96 + rnd() * 40 | 0},${92 + rnd() * 36 | 0},${88 + rnd() * 34 | 0},${0.1 + rnd() * 0.22})`; mx.lineWidth = 0.6 + rnd() * 2.4; mx.stroke();
+      }
+      const marbleTex = new THREE.CanvasTexture(mc); marbleTex.wrapS = marbleTex.wrapT = THREE.RepeatWrapping; marbleTex.colorSpace = THREE.SRGBColorSpace; marbleTex.anisotropy = 4;
+      const ivory = new THREE.MeshPhysicalMaterial({ map: marbleTex, color: 0xffffff, roughness: 0.26, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.1, sheen: 0.6, sheenColor: new THREE.Color(0xffe6b8), sheenRoughness: 0.5, envMapIntensity: 1.15 });
       const brass = new THREE.MeshPhysicalMaterial({ color: 0xd4a84a, roughness: 0.22, metalness: 1, envMapIntensity: 1.4 });
       const felt = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.95, metalness: 0 });
       const ghostM = ivory.clone(); ghostM.transparent = true; ghostM.opacity = 0.8;
@@ -103,7 +116,7 @@ export function Chess3D({ scene: items, paused }: { scene: MutableRefObject<Scen
       raf = requestAnimationFrame(frame);
       return () => {
         cancelAnimationFrame(raf); ro.disconnect();
-        ivory.dispose(); brass.dispose(); felt.dispose(); ghostM.dispose(); glowM.dispose(); shadowTex.dispose(); shadowGeo.dispose(); envRT?.dispose();
+        ivory.dispose(); marbleTex.dispose(); brass.dispose(); felt.dispose(); ghostM.dispose(); glowM.dispose(); shadowTex.dispose(); shadowGeo.dispose(); envRT?.dispose();
         proto.forEach((g) => g.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); }));
         renderer.dispose();
       };

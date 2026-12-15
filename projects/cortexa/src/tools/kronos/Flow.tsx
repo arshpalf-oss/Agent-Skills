@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { sfx } from "../../lib/audio";
 import { TYPE_META, buildGraph, useCustomEdges, type NType } from "./flowGraph";
 import { Flow2D } from "./Flow2D";
@@ -13,6 +13,23 @@ const TYPES = Object.keys(TYPE_META) as NType[];
 /** Flow: tasks, dates, events, notes, links and bookmarks as one connected graph, in a tilted 2D plane or a full 3D room. */
 export function Flow({ today, tasks, vault, marks, paused, onOpenTask, onDay }: Props) {
   const [mode, setMode] = useState<"2d" | "3d">("2d");
+  const wrap = useRef<HTMLDivElement>(null);
+  const [fs, setFs] = useState(false);
+  // real Fullscreen API where it exists (desktop, Android); iOS Safari has none for divs, so .fs also works as a fixed overlay
+  const toggleFs = () => {
+    sfx.kClunk(true);
+    const el = wrap.current; if (!el) return;
+    if (fs) { if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); setFs(false); return; }
+    setFs(true);
+    if (el.requestFullscreen) void el.requestFullscreen().catch(() => {});
+  };
+  useEffect(() => {
+    const on = () => { if (!document.fullscreenElement) setFs(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape" && fs) { e.stopPropagation(); if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); setFs(false); } };
+    document.addEventListener("fullscreenchange", on);
+    window.addEventListener("keydown", key, true);
+    return () => { document.removeEventListener("fullscreenchange", on); window.removeEventListener("keydown", key, true); };
+  }, [fs]);
   const [hidden, setHidden] = useState<Set<NType>>(new Set());
   const [sel, setSel] = useState<string | null>(null);
   const [link, setLink] = useState(false);
@@ -39,7 +56,7 @@ export function Flow({ today, tasks, vault, marks, paused, onOpenTask, onDay }: 
   const flip = (t: NType) => { sfx.kTick(false); setHidden((h) => { const n = new Set(h); if (n.has(t)) n.delete(t); else n.add(t); return n; }); };
 
   return (
-    <div className="kr-flow-wrap">
+    <div ref={wrap} className={`kr-flow-wrap ${fs ? "fs" : ""}`}>
       <header className="kr-flow-head">
         <div><p className="kr-eyebrow">Flow</p><h2>How it all connects</h2></div>
         <div className="kr-flow-ctl">
@@ -49,6 +66,7 @@ export function Flow({ today, tasks, vault, marks, paused, onOpenTask, onDay }: 
             ))}
           </div>
           <button className={`kr-btn ${link ? "brass" : ""}`} aria-pressed={link} onClick={() => { sfx.kTick(true); setLink((v) => !v); setFrom(null); }}>{link ? (from ? "Pick the second item" : "Pick the first item") : "Connect items"}</button>
+          <button className="kr-btn" aria-pressed={fs} onClick={toggleFs} aria-label={fs ? "Exit full screen" : "Full screen"}>{fs ? "Exit full screen" : "Full screen"}</button>
         </div>
       </header>
       <div className="kr-flow-chips" role="group" aria-label="Show">
