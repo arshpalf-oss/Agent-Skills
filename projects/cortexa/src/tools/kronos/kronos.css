@@ -597,3 +597,50 @@ html[data-q="low"] .kr-tile,html[data-q="low"] .kr-panel{background:#18181b}
 @media (max-width:640px){.kr-ins-head .kr-seg{width:100%}.kr-ins-head .kr-seg button{flex:1;padding-inline:6px}.kr-stats{display:grid;grid-template-columns:1fr 1fr;width:100%}}
 
 .kr-cell.marked{background:#111113}
+
+/* ===== flow ===== */
+.kr-flow-wrap{display:grid;gap:14px;max-width:1280px;margin:0 auto;padding-bottom:30px;grid-template-columns:minmax(0,1fr)}
+.kr-flow-head{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end}
+.kr-flow-head h2{margin:4px 0 0;font-size:clamp(26px,3.4vw,38px)}
+.kr-flow-ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kr-flow-chips{display:flex;flex-wrap:wrap;gap:8px}
+.kr-flow-chips button{display:flex;gap:8px;align-items:center;height:32px;padding:0 12px;border-radius:999px;border:1px solid #3f3f46;background:#18181b;color:var(--tx);font-size:12.5px}
+.kr-flow-chips button i{width:9px;height:9px;border-radius:50%}
+.kr-flow-chips button small{color:var(--mut);font-family:"Geist Mono Variable",monospace}
+.kr-flow-chips button.off{opacity:.45}
+.kr-flow-chips button:hover{border-color:#71717a}
+.kr-flow-board{position:relative;height:clamp(460px,66vh,720px);border:1px solid #27272a;border-radius:16px;overflow:hidden;background:#09090b}
+.kr-flow-board.linking{box-shadow:inset 0 0 0 1px var(--acc)}
+.kr-flow-card{position:absolute;left:16px;bottom:16px;z-index:5;width:min(340px,calc(100% - 32px));display:grid;gap:8px;padding:16px;border-radius:14px;background:#18181b;border:1px solid #3f3f46;border-left:3px solid var(--c);box-shadow:0 20px 40px -20px rgba(0,0,0,.9);animation:krIn .3s cubic-bezier(.2,.8,.2,1)}
+.kr-flow-card h3{margin:0;font:400 26px/1.1 "Instrument Serif",serif}
+.kr-flow-card .kr-eyebrow{margin:0;color:var(--c)}
+.kr-flow-card .kr-fine{margin:0}
+.kr-flow-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+/* 2D plane */
+.kr-fl2{position:absolute;inset:0;perspective:2200px;perspective-origin:50% 10%;cursor:grab;touch-action:none;overflow:hidden}
+.kr-fl2:active{cursor:grabbing}
+.kr-fl2-plane{position:absolute;left:50%;top:42%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.kr-fl2-floor{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:24px;border:1px solid #27272a;background:
+  linear-gradient(#1b1b1f 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#1b1b1f 1px,transparent 1px) 0 0/44px 44px,#0d0d10;pointer-events:none}
+.kr-fl2-edges{position:absolute;left:0;top:0;pointer-events:none}
+.kr-fe{stroke:#71717a;stroke-width:1.6;opacity:.7;transition:opacity .2s,stroke .2s}
+.kr-fe.spine{stroke:#3f3f46;stroke-width:2.4;stroke-dasharray:2 7;stroke-linecap:round;opacity:1}
+.kr-fe.custom{stroke:#fbbf24;stroke-width:2;stroke-dasharray:7 6;animation:krFlow 1.4s linear infinite}
+.kr-fe.on{stroke:#f97316;stroke-width:2.4;opacity:1}
+.kr-fn{position:absolute;display:flex;text-align:left;border-radius:10px;background:#18181b;border:1px solid #3f3f46;color:#fafafa;padding:0;overflow:visible;transform:translateZ(var(--z));box-shadow:0 14px 22px -10px rgba(0,0,0,.9);cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s,border-color .2s}
+.kr-fn:hover,.kr-fn.sel{transform:translateZ(calc(var(--z) + 18px));border-color:var(--c)}
+.kr-fn.from{border-color:var(--acc);border-style:dashed;transform:translateZ(calc(var(--z) + 18px))}
+.kr-fn.dim{opacity:.3}
+.kr-fn-bar{flex:none;width:5px;border-radius:9px 0 0 9px;background:var(--c)}
+.kr-fn-t{display:grid;gap:3px;align-content:center;padding:0 10px 0 11px;min-width:0}
+.kr-fn-t small{font:500 9px "Geist Mono Variable",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kr-fn-t b{font:400 17px/1.1 "Instrument Serif",serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kr-fl2-ctl{position:absolute;right:14px;top:14px;z-index:4;display:flex;gap:12px;align-items:center;padding:8px 12px;border-radius:12px;background:#18181b;border:1px solid #3f3f46}
+.kr-fl2-ctl label{display:flex;gap:10px;align-items:center;font:500 10px "Geist Mono Variable",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.kr-fl2-ctl input{width:96px;accent-color:var(--acc);padding:0}
+/* 3D */
+.kr-fl3{position:absolute;inset:0}
+.kr-fl3-cv{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.kr-fl3-fallback{display:none;position:absolute;inset:0;margin:0;place-items:center;text-align:center;padding:24px;color:var(--mut)}
+.kr-fl3[data-failed] .kr-fl3-fallback,.kr-fl3-fallback.show{display:grid}
+@media (max-width:640px){.kr-flow-board{height:70vh}.kr-fl2-ctl{left:10px;right:10px;top:10px;justify-content:space-between}.kr-fl2-ctl input{width:110px}.kr-flow-card{left:10px;bottom:10px;width:calc(100% - 20px)}.kr-tabbar button{padding-inline:0}.kr-tabbar button span{font-size:10.5px}}
