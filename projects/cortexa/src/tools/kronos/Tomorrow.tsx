@@ -31,7 +31,7 @@ export function Tomorrow({ today, tasks, onMove, onOpen }: Props) {
     </li>
   );
   return (
-    <section className="kr-tm" aria-label="Tomorrow's plan">
+    <section className="kr-plan" aria-label="Tomorrow's plan">
       <header><p className="kr-eyebrow">Plan</p><h2>{longDate(tm)}</h2></header>
       <div className="kr-tm-grid">
         <div className={`kr-pool ${over === "pool" ? "over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver("pool"); }} onDragLeave={() => setOver(null)} onDrop={(e) => drop(e, null)}>

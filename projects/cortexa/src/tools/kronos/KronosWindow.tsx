@@ -14,6 +14,7 @@ import { useMarks } from "./marks";
 import { useTrail } from "./trail";
 import type { PieceType } from "./pieces";
 import { Gears } from "./Gears";
+import { Backup } from "./Backup";
 import { Notes, type NotesJump } from "./Notes";
 import { DayNotebook } from "./DayNotebook";
 import { Flow } from "./Flow";
@@ -165,6 +166,7 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zm-2 15a2 2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             {due.length > 0 && <b>{due.length}</b>}
           </button>
+          <Backup />
           <button className="kr-mute" onClick={() => { const m = !muted; sfx.setMuted(m); setMuted(m); if (!m) sfx.kClunk(true); }} aria-pressed={!muted} aria-label={muted ? "Turn sound on" : "Turn sound off"}>{muted ? "Sound off" : "Sound on"}</button>
         </div>
       </header>

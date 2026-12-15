@@ -68,6 +68,7 @@ const emit = () => subs.forEach((f) => f());
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 function flush() {
   clearTimeout(timer); timer = undefined;
+  if ((window as unknown as { __axiomRestoring?: boolean }).__axiomRestoring) return; // a restore is replacing the data
   try { localStorage.setItem(KEY, JSON.stringify(data)); status = { state: "saved", at: Date.now() }; }
   catch { status = { state: "error", at: Date.now() }; } // quota full or storage blocked
   emit();

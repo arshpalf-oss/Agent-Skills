@@ -59,13 +59,13 @@ html[data-q="low"] .kr-loop{display:none}
 .kr-sub{margin:6px 0 0;color:var(--mut)}
 .kr-fine{color:var(--dim);font-size:12px;line-height:1.5;margin:8px 0}
 .kr-day-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:26px;padding-bottom:20px;border-bottom:1px solid var(--line)}
-.kr-day-head h2,.kr-tm h2,.kr-grid h2,.kr-book h2,.kr-sheet h2,.kr-rem h2{font-size:clamp(26px,3vw,38px);line-height:1.05;font-weight:400}
+.kr-day-head h2,.kr-plan h2,.kr-grid h2,.kr-book h2,.kr-sheet h2,.kr-rem h2{font-size:clamp(26px,3vw,38px);line-height:1.05;font-weight:400}
 .kr-prog{display:grid;gap:8px;min-width:150px;font:400 12px "Geist Mono Variable",monospace;color:var(--mut)}
 .kr-prog i{display:block;height:2px;background:var(--line2)}.kr-prog b{display:block;height:100%;background:var(--acc);transition:width .6s cubic-bezier(.2,.8,.2,1)}
 .kr-cols{display:grid;grid-template-columns:1fr 1fr;gap:36px}
 .kr-h3{margin:0 0 12px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);font-weight:500;display:flex;gap:8px;align-items:center}
 .kr-h3 span{color:var(--dim);letter-spacing:.04em;text-transform:none}
-.kr-list,.kr-steps,.kr-log,.kr-links,.kr-rem ul,.kr-tm ul{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.kr-list,.kr-steps,.kr-log,.kr-links,.kr-rem ul,.kr-plan ul{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .kr-row{display:flex;gap:14px;align-items:center;padding:14px 4px;border-top:1px solid var(--line);cursor:pointer;transition:background .2s,padding .25s}
 .kr-list .kr-row:last-child{border-bottom:1px solid var(--line)}
 .kr-row:hover{background:linear-gradient(90deg,rgba(200,164,92,.07),transparent);padding-left:10px}
@@ -116,7 +116,7 @@ html[data-q="low"] .kr-loop{display:none}
 .kr-monthwrap{max-width:960px;margin:0 auto}
 
 /* tomorrow */
-.kr-tm header{margin-bottom:22px}
+.kr-plan header{margin-bottom:22px}
 .kr-tm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px}
 .kr-slots{display:grid;gap:14px}
 .kr-pool,.kr-slot{padding:16px;border-radius:8px;border:1px dashed var(--line2);min-height:110px;transition:background .2s,border-color .2s}
@@ -207,8 +207,8 @@ html[data-q="low"] .kr-loop{display:none}
 .kr-serif{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;letter-spacing:-.015em}
 .kr-nav h1{font-size:34px;font-weight:400;letter-spacing:-.01em;text-transform:none;display:flex;align-items:baseline;gap:12px}
 .kr-nav h1 small{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);font-style:normal}
-.kr-day-head h2,.kr-tm h2,.kr-grid h2{font-size:clamp(30px,3.4vw,46px);font-weight:300;letter-spacing:-.03em}
-.kr-day-head h2 em,.kr-tm h2 em{font-size:1.18em;color:var(--tx);margin-right:.08em}
+.kr-day-head h2,.kr-plan h2,.kr-grid h2{font-size:clamp(30px,3.4vw,46px);font-weight:300;letter-spacing:-.03em}
+.kr-day-head h2 em,.kr-plan h2 em{font-size:1.18em;color:var(--tx);margin-right:.08em}
 .kr-vault h3{font-size:24px;margin:0;font-weight:400}
 
 .kr-tile,.kr-panel{position:relative;border:1px solid transparent;border-radius:22px;
@@ -334,7 +334,7 @@ html[data-q="low"] .kr-loop{display:none}
 .kr-curtain{background:#16238b}
 .kr-curtain p{color:var(--tx)}
 .kr-nav{background:linear-gradient(rgba(26,44,160,.92) 55%,transparent)}
-.kr-nav h1,.kr-day-head h2,.kr-tm h2,.kr-grid h2,.kr-book h2,.kr-sheet h2,.kr-rem h2{font-family:"Instrument Serif",serif;font-style:normal;font-weight:400;letter-spacing:-.01em}
+.kr-nav h1,.kr-day-head h2,.kr-plan h2,.kr-grid h2,.kr-book h2,.kr-sheet h2,.kr-rem h2{font-family:"Instrument Serif",serif;font-style:normal;font-weight:400;letter-spacing:-.01em}
 .kr-nav h1 small{color:var(--mut)}
 .kr-serif{font-style:italic}
 .kr-eyebrow,.kr-h3,.kr-gh{color:var(--mut)}
@@ -793,3 +793,11 @@ body.kr-noselect,body.kr-noselect *{-webkit-user-select:none!important;user-sele
 .kr-dnl em{font-style:normal;font-size:12px;color:var(--mut)}
 .kr-dnf{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .kr-dnf input,.kr-dnf select{flex:1 1 220px;min-width:0;background:#09090b;border:1px solid var(--line2);border-radius:6px;padding:9px 11px;color:var(--tx);font:400 14px "Geist",sans-serif}
+.kr-stage>*{flex-shrink:0}.kr-panel{flex:none}.kr-plan{min-width:0}
+
+.kr-bk{position:relative;display:inline-block}
+.kr-bk-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(320px,86vw);padding:14px;border:1px solid var(--line2);border-radius:12px;background:var(--s1);box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.kr-bk-pop p{margin:0 0 10px;font-size:13px;line-height:1.4;color:var(--mut)}.kr-bk-pop b{color:var(--tx);font-weight:500}
+.kr-bk-row{display:flex;gap:8px;margin-bottom:10px}
+.kr-bk-msg{color:var(--acc2)!important;margin:10px 0 0!important}
+@media (max-width:640px){.kr-bk{position:static}.kr-bk-pop{position:fixed;left:12px;right:12px;top:68px;width:auto}}
