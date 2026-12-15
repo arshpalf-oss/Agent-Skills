@@ -14,7 +14,8 @@ import { useMarks } from "./marks";
 import { useTrail } from "./trail";
 import type { PieceType } from "./pieces";
 import { Gears } from "./Gears";
-import { Notes } from "./Notes";
+import { Notes, type NotesJump } from "./Notes";
+import { DayNotebook } from "./DayNotebook";
 import { Flow } from "./Flow";
 import { Insights } from "./Insights";
 import { MonthGrid } from "./MonthGrid";
@@ -68,6 +69,7 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
   const [hidden, setHidden] = useState(false);
   const toastT = useRef<number>(0);
   const { vault, add: vAdd, del: vDel } = useVault();
+  const [jump, setJump] = useState<NotesJump | null>(null);
   const { marks, set: setMark, del: delMark } = useMarks();
   const { trail, patch: patchTrail } = useTrail();
   const [comp, setComp] = useState<{ date: string; piece: PieceType } | null>(null);
@@ -175,6 +177,7 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
               <button className="kr-btn ghost kr-today-btn" onClick={() => pick(today)}>Back to today</button></div>
             <div className="kr-col kr-in">
               <div className="kr-panel"><DaySheet date={sel} today={today} tasks={tasks} mark={marks[sel]} onMark={() => setComp({ date: sel, piece: marks[sel]?.piece ?? "pawn" })} onToggle={(id) => dispatch({ type: "toggle", id })} onOpen={(id) => { sfx.paper(true); setOpen(id); }} onAdd={() => setAdding(true)} onCarry={(ids) => { ids.forEach((id) => dispatch({ type: "move", id, date: today })); sfx.kChime(0.9); say(`${ids.length} moved to today`); }} /></div>
+              <div className="kr-panel"><DayNotebook date={sel} onOpen={(page) => { setJump({ page, n: Date.now() }); setView2("notes"); }} /></div>
               <div className="kr-panel"><Vault date={sel} items={vault[sel] ?? []} onAdd={(k, t, m) => vAdd(sel, k, t, m)} onDel={(id) => vDel(sel, id)} /></div>
             </div>
 
@@ -183,7 +186,7 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
         {view === "month" && <div className="kr-panel kr-monthwrap"><MonthGrid year={ym.y} month={ym.m} selected={sel} today={today} tasks={tasks} marks={marks} trail={trail} paused={hidden || !!open || adding || !!comp || view !== "month"} onPlace={(date, piece) => setComp({ date, piece })} onSelect={(d) => { pick(d); }} onMonth={stepMonth} /></div>}
         {view === "insights" && <Insights today={today} tasks={tasks} vault={vault} marks={marks} onDay={(d) => { pick(d); setView2("day"); }} />}
         {view === "flow" && <Flow today={today} tasks={tasks} vault={vault} marks={marks} paused={hidden || !!open || adding || !!comp || view !== "flow"} onOpenTask={(id) => { sfx.paper(true); setOpen(id); }} onDay={(d) => { pick(d); setView2("day"); }} />}
-        {view === "notes" && <Notes />}
+        {view === "notes" && <Notes date={sel} jump={jump} onDay={(d) => { pick(d); setView2("day"); }} />}
         {view === "plan" && <div className="kr-panel"><Tomorrow today={today} tasks={tasks} onMove={(id, date, slot) => dispatch({ type: "move", id, date, slot })} onOpen={(id) => setOpen(id)} /></div>}
       </main>
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 /** Local-only storage for the Notes tab (book pages, whiteboard, diagram). */
 export type Stroke = { id: string; kind: "pen" | "line" | "rect" | "ellipse"; color: string; w: number; pts: [number, number][] };
@@ -8,7 +8,9 @@ export type Board = { id: string; name: string; strokes: Stroke[]; stickies: Sti
 export type DNode = { id: string; x: number; y: number; label: string; shape: "box" | "pill" | "diamond" | "image"; src?: string };
 export type DEdge = { id: string; a: string; b: string };
 export type Diagram = { nodes: DNode[]; edges: DEdge[] };
-export type NotesData = { pages: string[]; pageImgs: Record<string, string[]>; leaf: number; boards: Board[]; boardId: string; diagram: Diagram };
+export type PImg = { id: string; src: string; x: number; y: number; w: number; locked: boolean };
+export type PageLink = { id: string; page: number; date: string; title: string };
+export type NotesData = { pages: string[]; pageImgs: Record<string, PImg[]>; links: PageLink[]; leaf: number; boards: Board[]; boardId: string; diagram: Diagram };
 
 const KEY = "axiom-kronos-notes-v1";
 export const uid = () => Math.random().toString(36).slice(2, 9);
@@ -20,6 +22,7 @@ const START: NotesData = {
     "", "",
   ],
   pageImgs: {},
+  links: [],
   leaf: 0,
   boardId: "b1",
   boards: [{ id: "b1", name: "Board 1", strokes: [], images: [], stickies: [{ id: "s1", x: 60, y: 50, text: "Drag me. Double-click the board to add more.", color: "#fb923c" }] }],
@@ -44,7 +47,10 @@ function load(): NotesData {
         // older saves had a single `board`
         const boards: Board[] = d.boards?.length ? d.boards : [{ id: "b1", name: "Board 1", strokes: d.board?.strokes ?? [], stickies: d.board?.stickies ?? [], images: [] }];
         boards.forEach((b) => { b.images ??= []; });
-        return { pages, pageImgs: d.pageImgs ?? {}, leaf: d.leaf ?? 0, boards, boardId: boards.some((b) => b.id === d.boardId) ? d.boardId! : boards[0].id, diagram: d.diagram };
+        // older saves held plain image strings in a strip: float them onto the page
+        const pageImgs: Record<string, PImg[]> = {};
+        for (const [k, v] of Object.entries((d.pageImgs ?? {}) as Record<string, (string | PImg)[]>)) pageImgs[k] = v.map((m, i) => (typeof m === "string" ? { id: uid(), src: m, x: 0.1 + i * 0.05, y: 0.45 + i * 0.05, w: 0.6, locked: false } : m));
+        return { pages, pageImgs, links: d.links ?? [], leaf: d.leaf ?? 0, boards, boardId: boards.some((b) => b.id === d.boardId) ? d.boardId! : boards[0].id, diagram: d.diagram };
       }
     }
   } catch { /* private mode or corrupt: fall through */ }
@@ -53,28 +59,40 @@ function load(): NotesData {
 
 export type SaveState = { state: "saved" | "saving" | "error"; at: number };
 
-/** Notes data with autosave: written 400 ms after the last change, and again when the tab is hidden or the tab view closes. */
-export function useNotes() {
-  const [d, setD] = useState<NotesData>(load);
-  const [status, setStatus] = useState<SaveState>({ state: "saved", at: Date.now() });
-  const latest = useRef(d); latest.current = d;
-  const dirty = useRef(false);
-  const mounted = useRef(false);
-  const flush = useCallback(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(latest.current)); dirty.current = false; setStatus({ state: "saved", at: Date.now() }); }
-    catch { setStatus({ state: "error", at: Date.now() }); } // quota full or storage blocked
-  }, []);
-  useEffect(() => {
-    if (!mounted.current) { mounted.current = true; return; }
-    dirty.current = true; setStatus((s) => (s.state === "saving" ? s : { ...s, state: "saving" }));
-    const t = setTimeout(flush, 400);
-    return () => clearTimeout(t);
-  }, [d, flush]);
-  useEffect(() => {
-    const h = () => { if (dirty.current) flush(); };
-    window.addEventListener("pagehide", h); document.addEventListener("visibilitychange", h);
-    return () => { window.removeEventListener("pagehide", h); document.removeEventListener("visibilitychange", h); h(); };
-  }, [flush]);
-  const patch = useCallback((p: Partial<NotesData> | ((x: NotesData) => Partial<NotesData>)) => setD((x) => ({ ...x, ...(typeof p === "function" ? p(x) : p) })), []);
-  return [d, patch, status] as const;
+// One shared store, so the Day tab and the Notes tab see the same notebook. Autosave: 400 ms after the last change, and when the tab is hidden.
+let data = load();
+let status: SaveState = { state: "saved", at: Date.now() };
+let timer: ReturnType<typeof setTimeout> | undefined;
+const subs = new Set<() => void>();
+const emit = () => subs.forEach((f) => f());
+const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+function flush() {
+  clearTimeout(timer); timer = undefined;
+  try { localStorage.setItem(KEY, JSON.stringify(data)); status = { state: "saved", at: Date.now() }; }
+  catch { status = { state: "error", at: Date.now() }; } // quota full or storage blocked
+  emit();
 }
+function patch(p: Partial<NotesData> | ((x: NotesData) => Partial<NotesData>)) {
+  data = { ...data, ...(typeof p === "function" ? p(data) : p) };
+  if (status.state !== "saving") status = { ...status, state: "saving" };
+  clearTimeout(timer); timer = setTimeout(flush, 400);
+  emit();
+}
+if (typeof window !== "undefined") {
+  const h = () => { if (timer) flush(); };
+  window.addEventListener("pagehide", h); document.addEventListener("visibilitychange", h);
+}
+
+export function useNotes() {
+  const d = useSyncExternalStore(subscribe, () => data);
+  const st = useSyncExternalStore(subscribe, () => status);
+  return [d, patch, st] as const;
+}
+
+/** Add two fresh pages for a day, link the first to that date, return its page index. */
+export function addDayPage(date: string, topic: string, heading: string): number {
+  let at = 0;
+  patch((x) => { at = x.pages.length; return { pages: [...x.pages, `${heading}\n${topic}\n\n`, ""], links: [...x.links, { id: uid(), page: at, date, title: topic || heading }] }; });
+  return at;
+}
+export const leafOfPage = (p: number) => (p % 2 === 0 ? p / 2 : (p + 1) / 2);

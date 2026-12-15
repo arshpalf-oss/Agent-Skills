@@ -754,3 +754,42 @@ body.kr-noselect,body.kr-noselect *{-webkit-user-select:none!important;user-sele
 .nb-cb::after{content:"";position:absolute;inset:12px 0 12px 12px;border-radius:4px 0 0 4px;background:linear-gradient(270deg,#cfc8b4 0,#ece6d6 10%,#e7e1d0 100%);box-shadow:inset 0 0 0 1px #c9c2ad}
 .nb-stage{padding-bottom:40px}.nb-stage::after{bottom:14px;height:14px;z-index:0}
 @media (max-width:640px){.wb-bar{gap:5px}.wb-bar .kr-btn,.wb-tabs button{padding:5px 9px;font-size:12px}.wb-sw{width:20px;height:20px}.nt-wrap{padding-bottom:110px}.nt-wrap.fs{padding-bottom:14px}.wb-surf{height:58vh}}
+
+/* v13: floating page images, day links, jump flash */
+.nb-fl{position:absolute;margin:0;z-index:3;touch-action:none;cursor:grab}
+.nb-fl img{display:block;width:100%;height:auto;border-radius:3px;box-shadow:0 5px 14px rgba(0,0,0,.3);pointer-events:none;background:#fff}
+.nb-fl:not(.locked):hover{outline:1.5px dashed var(--acc);outline-offset:2px}
+.nb-fl.locked{pointer-events:none;cursor:default}
+.nb-fl .lk{position:absolute;left:-8px;top:-8px;width:24px;height:24px;border-radius:50%;border:1px solid #3f3f46;background:#18181b;font-size:12px;line-height:22px;padding:0;cursor:pointer;pointer-events:auto;z-index:2;opacity:0;transition:opacity .15s}
+.nb-fl:hover .lk,.nb-fl.locked .lk,.nb-fl .lk:focus-visible{opacity:1}
+.nb-fl.locked .lk{opacity:.55}.nb-fl.locked:hover .lk{opacity:1}
+@media (hover:none){.nb-fl .lk{opacity:1}}
+.nb-fl .rm{position:absolute;right:-8px;top:-8px;width:22px;height:22px;border-radius:50%;border:0;background:#18181b;color:#fff;cursor:pointer;line-height:20px;padding:0;opacity:0;transition:opacity .15s}
+.nb-fl:hover .rm,.nb-fl .rm:focus-visible{opacity:1}
+@media (hover:none){.nb-fl .rm{opacity:1}}
+.nb-fl .rs{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid #fff;cursor:nwse-resize}
+.nb-tag{position:absolute;top:8px;right:34px;font:500 9px "Geist Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#f97316;pointer-events:none}
+.nb-back .nb-tag{right:auto;left:34px}
+.nb-flash{animation:nbflash 1.6s ease-out}
+@keyframes nbflash{0%{box-shadow:inset 0 0 0 3px #f97316,0 0 26px rgba(249,115,22,.55)}100%{box-shadow:inset 0 0 0 0 transparent,0 0 0 transparent}}
+.nb-links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.nb-chip{display:inline-flex;border:1px solid var(--line2);border-radius:999px;background:var(--s1);overflow:hidden;font-size:12.5px}
+.nb-chip button{background:none;border:0;color:var(--tx);padding:6px 12px;cursor:pointer}
+.nb-chip button:last-child{padding-inline:9px;color:var(--mut);border-left:1px solid var(--line)}
+.nb-chip button:first-child:hover{color:var(--acc2)}
+.nb-linkform{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:center;margin:12px auto 0;padding:12px;border:1px solid var(--line2);border-radius:12px;background:var(--s1);max-width:760px}
+.nb-linkform label{display:grid;gap:4px;font:500 10px "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.nb-linkform label.grow{flex:1 1 220px}
+.nb-linkform select,.nb-linkform input{background:#09090b;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;color:var(--tx);font:400 14px "Geist",sans-serif;min-width:0}
+.kr-daynb{padding:4px}
+.kr-daynb header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.kr-daynb h3{margin:0;font:400 24px/1.1 "Instrument Serif",serif}
+.kr-dnl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.kr-dnl li{display:flex;gap:6px;align-items:stretch}
+.kr-dnl li>button:first-child{flex:1;display:flex;align-items:center;gap:12px;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--tx);cursor:pointer;min-width:0;transition:border-color .2s}
+.kr-dnl li>button:first-child:hover{border-color:var(--acc)}
+.kr-dnl b{font:500 11px "Geist Mono",monospace;color:var(--acc)}
+.kr-dnl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kr-dnl em{font-style:normal;font-size:12px;color:var(--mut)}
+.kr-dnf{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.kr-dnf input,.kr-dnf select{flex:1 1 220px;min-width:0;background:#09090b;border:1px solid var(--line2);border-radius:6px;padding:9px 11px;color:var(--tx);font:400 14px "Geist",sans-serif}
