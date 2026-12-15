@@ -663,9 +663,9 @@ html[data-q="low"] .kr-tile,html[data-q="low"] .kr-panel{background:#18181b}
 .nt-head h2{margin:0;font:400 clamp(28px,4vw,40px)/1.05 "Instrument Serif",serif}
 .nt-head .kr-seg{margin-bottom:0}
 /* book */
-.nb-stage{perspective:1800px;height:clamp(360px,62vh,560px);display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:16px;background:var(--s1);overflow:hidden;position:relative}
-.nb-stage::after{content:"";position:absolute;left:12%;right:12%;bottom:9%;height:18px;border-radius:50%;background:#000;opacity:.45;filter:blur(14px);pointer-events:none}
-.nb{--P:clamp(150px,min(36vw,50vh),330px);--H:calc(var(--P)*1.38)}
+.nb-stage{perspective:2200px;min-height:clamp(420px,74vh,720px);display:flex;align-items:center;justify-content:center;position:relative;padding:30px 0 20px}
+.nb-stage::after{content:"";position:absolute;left:18%;right:18%;bottom:6%;height:18px;border-radius:50%;background:#000;opacity:.5;filter:blur(16px);pointer-events:none}
+.nb{--P:clamp(150px,min(38vw,56vh),440px);--H:calc(var(--P)*1.38)}
 .nb-book{position:relative;width:var(--P);height:var(--H);transform-style:preserve-3d}
 .nb-base,.nb-leaf,.nb-cover{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d}
 .nb-base{background:#e8e3d6;border-radius:0 6px 6px 0;box-shadow:0 12px 30px rgba(0,0,0,.5);transform:translateZ(-2px)}
@@ -706,3 +706,51 @@ html[data-q="low"] .kr-tile,html[data-q="low"] .kr-panel{background:#18181b}
 .dg-edit{position:absolute;transform:translate(-50%,-50%);width:150px;padding:6px 8px;border-radius:6px;border:1px solid var(--acc);background:#09090b;color:#fafafa;font:500 13px "Geist",sans-serif;text-align:center;outline:0}
 @media (max-width:640px){.nt-wrap{padding-inline:0}.nb{--P:clamp(140px,40vw,200px)}}
 @media (max-width:640px){.nt-wrap{padding-bottom:120px}.nb-face textarea{font-size:13px;padding:12px 10px 26px 18px}.nb-back textarea{padding:12px 18px 26px 10px}}
+
+/* v12: roomy notebook, fullscreen shell, boards, images, no accidental text selection */
+.nt-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nt-save{font:500 11px "Geist Mono",monospace;letter-spacing:.06em;color:var(--dim)}
+.nt-save.saving{color:var(--acc2)}.nt-save.error{color:#f87171}
+.nt-fsb{padding:7px 12px;font-size:13px}
+.nt-pane{display:block}
+.nt-wrap.fs{position:fixed;inset:0;z-index:200;max-width:none;margin:0;padding:14px 20px 18px;background:#09090b;display:flex;flex-direction:column;overflow:auto}
+.nt-wrap.fs .nt-pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.nt-wrap.fs .wb-surf{flex:1;height:auto;min-height:0}
+.nt-wrap.fs .nb-stage{flex:1;min-height:0}
+.nt-wrap.fs .nb{--P:clamp(150px,min(40vw,58vh),620px)}
+.nt-wrap:fullscreen{background:#09090b;padding:14px 20px 18px;max-width:none;display:flex;flex-direction:column;overflow:auto}
+.nt-wrap:fullscreen .nt-pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.nt-wrap:fullscreen .wb-surf{flex:1;height:auto;min-height:0}
+.nt-wrap:fullscreen .nb-stage{flex:1;min-height:0}
+.nt-wrap:fullscreen .nb{--P:clamp(150px,min(40vw,58vh),620px)}
+body.kr-noselect,body.kr-noselect *{-webkit-user-select:none!important;user-select:none!important}
+.wb-surf,.wb-surf *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wb-surf textarea,.wb-surf input{-webkit-user-select:text;user-select:text}
+.wb-surf svg{-webkit-user-select:none;user-select:none}
+.wb-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.wb-tabs button{background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--mut);font-size:13px;cursor:pointer}
+.wb-tabs button.on{color:var(--tx);border-color:var(--acc)}
+.wb-tabs button.wb-add{border-style:dashed}
+.wb-tabs button.wb-del{margin-left:auto}.wb-tabs button.wb-del.armed{background:#7f1d1d;border-color:#ef4444;color:#fff}
+.wb-tabs input{width:110px;background:none;border:0;outline:0;color:var(--tx);font:inherit}
+.wb-item{position:absolute}
+.wb-img{touch-action:none;border:1px solid var(--line2);border-radius:6px;background:#18181b;overflow:visible}
+.wb-img img{display:block;width:100%;height:auto;border-radius:5px;pointer-events:none}
+.wb-img b{position:absolute;left:0;right:0;top:0;height:20px;cursor:grab;background:linear-gradient(rgba(0,0,0,.55),transparent);border-radius:5px 5px 0 0}
+.wb-img button{position:absolute;right:3px;top:1px;background:none;border:0;color:#fff;font-size:16px;cursor:pointer;z-index:2}
+.wb-rs{position:absolute;right:-6px;bottom:-6px;width:16px;height:16px;border-radius:50%;background:var(--acc);cursor:nwse-resize;border:2px solid #09090b}
+.nb-imgs{position:absolute;left:18px;right:18px;bottom:26px;max-height:40%;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.nb-imgs figure{position:relative;margin:0;flex:1 1 40%;max-width:100%;background:#fff;border:1px solid #d6d0bf;border-radius:4px;overflow:hidden}
+.nb-imgs img{display:block;width:100%;max-height:150px;object-fit:contain}
+.nb-imgs button{position:absolute;right:2px;top:0;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:3px;width:20px;height:20px;line-height:18px;cursor:pointer;opacity:0;transition:opacity .15s}
+.nb-imgs figure:hover button,.nb-imgs button:focus-visible{opacity:1}
+@media (hover:none){.nb-imgs button{opacity:1}}
+@media (max-width:640px){.nt-save{display:none}.nb-stage{min-height:420px}}
+.wb-surf svg{pointer-events:none}
+/* notes: nothing but real text fields is selectable; open cover shows a cream endpaper */
+.nt-wrap,.nt-wrap *{-webkit-user-select:none;user-select:none}
+.nt-wrap textarea,.nt-wrap input{-webkit-user-select:text;user-select:text}
+.nb-cb{background:#27272a;overflow:hidden}
+.nb-cb::after{content:"";position:absolute;inset:12px 0 12px 12px;border-radius:4px 0 0 4px;background:linear-gradient(270deg,#cfc8b4 0,#ece6d6 10%,#e7e1d0 100%);box-shadow:inset 0 0 0 1px #c9c2ad}
+.nb-stage{padding-bottom:40px}.nb-stage::after{bottom:14px;height:14px;z-index:0}
+@media (max-width:640px){.wb-bar{gap:5px}.wb-bar .kr-btn,.wb-tabs button{padding:5px 9px;font-size:12px}.wb-sw{width:20px;height:20px}.nt-wrap{padding-bottom:110px}.nt-wrap.fs{padding-bottom:14px}.wb-surf{height:58vh}}
