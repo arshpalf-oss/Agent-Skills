@@ -288,6 +288,18 @@ class Sfx {
   qStamp() { this.tone(120, 0.12, "sine", 0.07, 60); this.sweep(900, 300, 0.07, 0.025); }
   /** Quill: sheet slides onto the desk. */
   qSheet() { this.sweep(500, 1900, 0.16, 0.022); this.tone(220, 0.08, "sine", 0.015, 160, 0.14); }
+  /** Forge: hydraulic press coming down. */
+  fPress() { this.tone(70, 0.35, "sine", 0.09, 38); this.sweep(260, 90, 0.3, 0.03); this.tone(2400, 0.04, "square", 0.012, undefined, 0.3); }
+  /** Forge: metal clank when something locks in. */
+  fClank() { this.tone(520, 0.12, "square", 0.018, 340); this.tone(1480, 0.08, "triangle", 0.015, undefined, 0.01); }
+  /** Forge: ratchet tick while the crank turns. */
+  fCrank(i = 0) { this.tone(1100 + (i % 4) * 90, 0.014, "square", 0.008); }
+  /** Forge: finished, a bright double ding. */
+  fDing() { this.tone(1568, 0.5, "sine", 0.035); this.tone(2093, 0.7, "sine", 0.03, undefined, 0.12); }
+  /** Study: a card flipping over. */
+  sFlip() { this.sweep(1200, 2800, 0.07, 0.02); this.tone(300, 0.05, "sine", 0.02, 220, 0.05); }
+  /** Study: the prism clicking onto a face. */
+  sSpin() { this.tone(1800, 0.018, "square", 0.007); this.tone(220, 0.04, "sine", 0.016, 160); }
   /** 32 values 0..1 for the meter. */
   bars(): Uint8Array {
     if (this.analyser && !this.muted) {

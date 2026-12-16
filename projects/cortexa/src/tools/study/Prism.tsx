@@ -15,7 +15,7 @@ export function Prism({ lectures, onPick }: { lectures: Lecture[]; onPick: (subj
     raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf);
   }, []);
   const front = ((Math.round(-rot / (360 / N)) % N) + N) % N;
-  useEffect(() => { if (front !== last.current) { last.current = front; sfx.sTap(); } }, [front]);
+  useEffect(() => { if (front !== last.current) { last.current = front; sfx.sSpin(); } }, [front]);
   return (
     <div className="sd-prism" onPointerDown={(e) => { drag.current = { x: e.clientX, r: rot, moved: false }; idle.current = false; }}
       onPointerMove={(e) => { const d = drag.current; if (d) { if (!d.moved && Math.abs(e.clientX - d.x) > 4) { d.moved = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } setRot(d.r + (e.clientX - d.x) * 0.5); } }}

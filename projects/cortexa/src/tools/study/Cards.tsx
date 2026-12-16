@@ -46,7 +46,7 @@ export function Cards() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest("input,textarea,select")) return;
-      if (e.key === " ") { e.preventDefault(); sfx.sPage(); setFlip((f) => !f); }
+      if (e.key === " ") { e.preventDefault(); sfx.sFlip(); setFlip((f) => !f); }
       else if (flip && e.key === "1") rate(0); else if (flip && e.key === "2") rate(1); else if (flip && e.key === "3") rate(2);
     };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
@@ -62,7 +62,7 @@ export function Cards() {
       {c ? (
         <div className="sd-deck">
           <div className="sd-deck-bg b2" /><div className="sd-deck-bg b1" />
-          <button key={c.id} className={`sd-flip ${flip ? "on" : ""}`} onClick={() => { sfx.sPage(); setFlip(!flip); }} aria-label={flip ? "Show question" : "Show answer"}>
+          <button key={c.id} className={`sd-flip ${flip ? "on" : ""}`} onClick={() => { sfx.sFlip(); setFlip(!flip); }} aria-label={flip ? "Show question" : "Show answer"}>
             <span className="face f"><em>{c.sec} · {lecTitle}</em><i className={`mk${c.pri}`}>{LEVELS[c.pri].mark}</i><b>{c.front}</b><small>{c.cloze ? "Fill in the blank" : "Question"} · press Space to flip</small></span>
             <span className="face b"><em>Answer</em><b>{c.back}</b></span>
           </button>

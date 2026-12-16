@@ -114,7 +114,12 @@ type Opts = {
   onPick: (i: number) => void;
 };
 
+const NO_WORLD: World = { setProgress() {}, setFocus() {}, setHover() {}, setCoreShape() {}, setEnergy() {}, setDensity() {}, pulse() {}, explode() {}, nudge() {}, dispose() {} };
+/** If WebGL is unavailable the page keeps working without the 3D backdrop. */
 export function createWorld(canvas: HTMLCanvasElement, o: Opts): World {
+  try { return buildWorld(canvas, o); } catch (e) { console.warn("Axiom: 3D backdrop disabled, WebGL is not available.", e); return NO_WORLD; }
+}
+function buildWorld(canvas: HTMLCanvasElement, o: Opts): World {
   let tier: Tier = o.tier;
   let cfg = TIER_CFG[tier];
   let density = 1;
