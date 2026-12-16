@@ -280,6 +280,14 @@ class Sfx {
   /** Notes are ready: three soft notes up. */
   sDone() { [660, 880, 1320].forEach((f, i) => this.tone(f, 0.5, "sine", 0.03, undefined, i * 0.09)); }
 
+  /** Quill: a soft typewriter key. */
+  qKey() { this.tone(900 + Math.random() * 300, 0.016, "square", 0.006); this.tone(160, 0.03, "sine", 0.02, 110); }
+  /** Quill: carriage bell, end of a line or a finished rewrite. */
+  qBell() { this.tone(2093, 0.9, "sine", 0.03); this.tone(3136, 0.5, "sine", 0.012, undefined, 0.01); }
+  /** Quill: ink stamp for a tone choice. */
+  qStamp() { this.tone(120, 0.12, "sine", 0.07, 60); this.sweep(900, 300, 0.07, 0.025); }
+  /** Quill: sheet slides onto the desk. */
+  qSheet() { this.sweep(500, 1900, 0.16, 0.022); this.tone(220, 0.08, "sine", 0.015, 160, 0.14); }
   /** 32 values 0..1 for the meter. */
   bars(): Uint8Array {
     if (this.analyser && !this.muted) {

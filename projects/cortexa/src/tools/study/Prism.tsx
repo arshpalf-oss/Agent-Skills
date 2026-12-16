@@ -17,8 +17,8 @@ export function Prism({ lectures, onPick }: { lectures: Lecture[]; onPick: (subj
   const front = ((Math.round(-rot / (360 / N)) % N) + N) % N;
   useEffect(() => { if (front !== last.current) { last.current = front; sfx.sTap(); } }, [front]);
   return (
-    <div className="sd-prism" onPointerDown={(e) => { drag.current = { x: e.clientX, r: rot, moved: false }; idle.current = false; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
-      onPointerMove={(e) => { const d = drag.current; if (d) { if (Math.abs(e.clientX - d.x) > 4) d.moved = true; setRot(d.r + (e.clientX - d.x) * 0.5); } }}
+    <div className="sd-prism" onPointerDown={(e) => { drag.current = { x: e.clientX, r: rot, moved: false }; idle.current = false; }}
+      onPointerMove={(e) => { const d = drag.current; if (d) { if (!d.moved && Math.abs(e.clientX - d.x) > 4) { d.moved = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } setRot(d.r + (e.clientX - d.x) * 0.5); } }}
       onPointerUp={() => { const d = drag.current; drag.current = null; if (d?.moved) setRot((r) => Math.round(r / (360 / N)) * (360 / N)); setTimeout(() => { if (!drag.current) idle.current = true; }, 2500); }}>
       <div className="sd-prism-s" style={{ transform: `translateZ(-${APO}px) rotateY(${rot}deg)` }}>
         {SUBJECTS.map((s, i) => {

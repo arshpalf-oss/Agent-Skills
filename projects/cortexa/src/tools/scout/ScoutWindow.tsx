@@ -4,6 +4,7 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource-variable/instrument-sans";
 import "./scout.css";
 import { sfx } from "../../lib/audio";
+import { sendItem } from "../../lib/handoff";
 import { quality } from "../../lib/quality";
 import { reducedMotion } from "../../lib/motion";
 import { TOOLS, type Tool } from "../../lib/tools";
@@ -203,7 +204,11 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
   const handoff = (id: "quill" | "forge" | "kronos") => {
     const t = TOOLS.find((x) => x.id === id)!;
     sfx.ping();
-    setToast(`Sample only: nothing was sent. Opening ${t.name}.`);
+    if (id !== "kronos" && result) {
+      const text = [result.headline, ...result.blocks.map((b) => `${b.label}${b.side ? ` (${b.side})` : ""}: ${b.parts.map((p) => (typeof p === "string" ? p : "")).join("").replace(/\s+/g, " ").trim()}`)].join("\n\n");
+      sendItem({ from: "scout", to: id, title: result.query, body: text, sample: true });
+      setToast(`Sent to ${t.name}'s inbox. This is sample content. Opening ${t.name}.`);
+    } else setToast(`Sample only: nothing was sent. Opening ${t.name}.`);
     timers.current.push(window.setTimeout(() => { setToast(""); onSwitch(id); }, 1300));
   };
 

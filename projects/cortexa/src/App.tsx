@@ -8,6 +8,7 @@ import { ToolWindow } from "./components/ToolWindow";
 import { TOOLS } from "./lib/tools";
 const ScoutWindow = lazy(() => import("./tools/scout/ScoutWindow"));
 const KronosWindow = lazy(() => import("./tools/kronos/KronosWindow"));
+const QuillWindow = lazy(() => import("./tools/quill/QuillWindow"));
 const StudyWindow = lazy(() => import("./tools/study/StudyWindow"));
 import { sfx } from "./lib/audio";
 import { reducedMotion } from "./lib/motion";
@@ -98,6 +99,15 @@ export function App() {
           />
         </Suspense></Boundary>
       )}
+      {stage === "tool" && tool?.id === "quill" && (
+        <Boundary name="Quill" onBack={() => { sfx.back(); go("home", null); }}><Suspense fallback={<Loading />}>
+          <QuillWindow
+            tool={tool}
+            onBack={() => { sfx.back(); go("home", null); }}
+            onSwitch={(id) => { const i = TOOLS.findIndex((t) => t.id === id); sfx.open(i); go("tool", TOOLS[i], i); }}
+          />
+        </Suspense></Boundary>
+      )}
       {stage === "tool" && tool?.id === "study" && (
         <Boundary name="Study" onBack={() => { sfx.back(); go("home", null); }}><Suspense fallback={<Loading />}>
           <StudyWindow
@@ -107,7 +117,7 @@ export function App() {
           />
         </Suspense></Boundary>
       )}
-      {stage === "tool" && tool && tool.id !== "scout" && tool.id !== "kronos" && tool.id !== "study" && (
+      {stage === "tool" && tool && tool.id !== "scout" && tool.id !== "kronos" && tool.id !== "study" && tool.id !== "quill" && (
         <ToolWindow
           tool={tool}
           onBack={() => {
