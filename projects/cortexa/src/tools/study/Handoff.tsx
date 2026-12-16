@@ -7,6 +7,13 @@ import { patchStudy, useStudy } from "./studyStore";
 
 const KEY = "axiom-kronos-v1";
 const PAGE = 880;
+/** Append tasks to Kronos's local data, keeping what is there (or the sample set on a new day). Returns false if storage is blocked. */
+export function writeKronos(tasks: unknown[]): boolean {
+  const todayK = todayIso();
+  let base: unknown[] = seed(todayK);
+  try { const raw = localStorage.getItem(KEY); if (raw) { const j = JSON.parse(raw); if (j && j.day === todayK && Array.isArray(j.tasks)) base = j.tasks; } } catch { /* use seed */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ day: todayK, tasks: [...base, ...tasks] })); return true; } catch { return false; }
+}
 const longDate = (d: string) => new Date(d + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 /** Split text into pages of about PAGE characters, breaking between lines. */
@@ -62,11 +69,7 @@ export function Handoff({ lecture, onClose, onKronos }: { lecture: Lecture; onCl
       out.push(`Lecture entry on ${longDate(lecture.date)} with ${must.length} must-know checklist items`);
     }
     if (rs) { chosen.forEach((r) => tasks.push({ id: "st-" + uid(), title: r.title.trim(), subject: lecture.subject, kind: r.kind, date: r.date, time: r.time, done: false, remind: true, checklist: [], notes: "", sessions: [], links: [{ tool: "study", label: lecture.title }] })); out.push(`${chosen.length} revision session${chosen.length === 1 ? "" : "s"}`); }
-    if (tasks.length) {
-      let base: unknown[] = seed(todayK);
-      try { const raw = localStorage.getItem(KEY); if (raw) { const j = JSON.parse(raw); if (j && j.day === todayK && Array.isArray(j.tasks)) base = j.tasks; } } catch { /* use seed */ }
-      try { localStorage.setItem(KEY, JSON.stringify({ day: todayK, tasks: [...base, ...tasks] })); } catch { return; }
-    }
+    if (tasks.length && !writeKronos(tasks)) return;
     patchStudy((s) => ({
       bundles: page >= 0 ? { ...s.bundles, [lecture.id]: { at: new Date().toISOString(), page } } : s.bundles,
       sent: [...(nb ? [{ id: uid(), title: `Notebook: ${lecture.title}`, date: lecture.date, time: "", kind: "lecture" as const, subject: lecture.subject, at: new Date().toISOString() }] : []), ...chosen.filter(() => rs).map((r) => ({ id: uid(), title: r.title.trim(), date: r.date, time: r.time, kind: r.kind, subject: lecture.subject, at: new Date().toISOString() })), ...s.sent],

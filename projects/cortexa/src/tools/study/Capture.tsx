@@ -28,10 +28,13 @@ export function Capture({ onBuilt }: { onBuilt: (id: string) => void }) {
   const toggleRec = () => { if (started.current === null) started.current = Date.now(); sfx.sRec(!rec); setRec((r) => !r); };
   const add = (e: React.FormEvent) => {
     e.preventDefault();
-    const v = text.trim(); if (!v) return;
+    let v = text.trim(); if (!v) return;
+    let pp = pri; // quick marks: "!" in front = must-know, "~" = good to know
+    if (v[0] === "!") { pp = 1; v = v.slice(1).trim(); } else if (v[0] === "~") { pp = 3; v = v.slice(1).trim(); }
+    if (!v) return;
     if (started.current === null) started.current = Date.now();
     sfx.sTap();
-    const k: Keyword = { id: uid(), t: now(), text: v, pri };
+    const k: Keyword = { id: uid(), t: now(), text: v, pri: pp };
     save({ keywords: [...draft.keywords, k], secs: now() }); setText("");
   };
   const setKw = (id: string, p: Partial<Keyword>) => save({ keywords: draft.keywords.map((k) => (k.id === id ? { ...k, ...p } : k)) });
@@ -78,7 +81,7 @@ export function Capture({ onBuilt }: { onBuilt: (id: string) => void }) {
         <section className="sd-tile" data-rv>
           <p className="sd-label"><i />Keywords</p>
           <form className="sd-kwin" onSubmit={add}>
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a keyword, press Enter" aria-label="Keyword" autoFocus />
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a keyword, press Enter (start with ! for must-know)" aria-label="Keyword" autoFocus />
             <button className="sd-cta" type="submit" disabled={!text.trim()}>Add</button>
           </form>
           <div className="sd-pri" style={{ marginTop: 10 }} role="group" aria-label="Priority for the next keyword">

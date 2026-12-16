@@ -1,16 +1,24 @@
+import { Prism } from "./Prism";
+import { cardsOf } from "./Cards";
+import { isoOf } from "./studyData";
+import { useStudy } from "./studyStore";
 import { Orbit } from "./Orbit";
 import { Stack } from "./Stack";
 import { LEVELS, SUBJECTS, ORIGIN_LABEL, type Lecture, type Sent } from "./studyData";
 
-type Props = { lectures: Lecture[]; sent: Sent[]; onGo: (v: "capture" | "notes" | "exam" | "cards") => void; onOpen: (id: string, v: "notes" | "exam") => void };
+type Props = { lectures: Lecture[]; sent: Sent[]; onGo: (v: "capture" | "notes" | "exam" | "cards") => void; onPaste: () => void; onSubject: (s: string) => void; onOpen: (id: string, v: "notes" | "exam") => void };
 const HEAD = "Every lecture, kept.";
 
 /** The desk: paper tiles with the subjects, a way in to capture, recent lectures, the priority key and what has gone to Kronos. */
-export function Desk({ lectures, sent, onGo, onOpen }: Props) {
+export function Desk({ lectures, sent, onGo, onOpen, onPaste, onSubject }: Props) {
+  const [st] = useStudy();
+  const today = isoOf(new Date());
   const built = lectures.filter((l) => l.status === "built");
   const per = SUBJECTS.map((s) => ({ s, n: built.filter((l) => l.subject === s).length, lv1: built.filter((l) => l.subject === s).reduce((a, l) => a + l.sections.flatMap((x) => x.lines).filter((x) => x.pri === 1).length, 0) }));
   const covered = per.filter((p) => p.n > 0).length;
   const lit = Math.round((covered / SUBJECTS.length) * 60);
+  const allCards = built.flatMap((l) => cardsOf(l, 1));
+  const due = allCards.filter((c) => !st.cards[c.id] || st.cards[c.id].due <= today).length;
   const lines = built.flatMap((l) => l.sections.flatMap((s) => s.lines));
   return (
     <>
@@ -58,9 +66,19 @@ export function Desk({ lectures, sent, onGo, onOpen }: Props) {
           <p className="sd-label"><i />Lecture stack</p>
           <Stack lectures={lectures} onOpen={(id) => onOpen(id, "notes")} />
         </section>
+        <section data-tilt className="sd-tile" data-rv>
+          <p className="sd-label"><i />Due today</p>
+          <p className="sd-big" data-count={due}>{due}</p>
+          <p className="sd-sm" style={{ margin: "10px 0 22px" }}>{allCards.length ? `of ${allCards.length} must-know cards` : "Cards appear once a lecture is built."}</p>
+          <button className="sd-cta" disabled={!due} onClick={() => onGo("cards")}>Revise now</button>
+        </section>
         <section data-tilt className="sd-tile w2" data-rv>
           <p className="sd-label"><i />Your notes in 3D</p>
           <Orbit lectures={built} />
+        </section>
+        <section data-tilt className="sd-tile w2" data-rv>
+          <p className="sd-label"><i />Subjects in 3D</p>
+          <Prism lectures={lectures} onPick={onSubject} />
         </section>
         <section data-tilt className="sd-tile" data-rv>
           <p className="sd-label"><i />Priority key</p>
@@ -69,6 +87,11 @@ export function Desk({ lectures, sent, onGo, onOpen }: Props) {
           </div>
         </section>
         <section data-tilt className="sd-tile" data-rv>
+          <p className="sd-label"><i />Paste a message</p>
+          <p className="sd-sm" style={{ margin: "4px 0 18px" }}>A college or WhatsApp message with deadlines becomes Kronos entries you confirm.</p>
+          <button className="sd-cta" onClick={onPaste}>Paste a message</button>
+        </section>
+        <section data-tilt className="sd-tile w2" data-rv>
           <p className="sd-label"><i />Sent to Kronos</p>
           {sent.length ? <ul className="sd-rows">{sent.slice(0, 4).map((s) => <li key={s.id} className="sd-row"><span className="t">{s.date.slice(5)}</span><span style={{ minWidth: 0 }}><b>{s.title}</b><small>{s.subject}</small></span></li>)}</ul>
             : <p className="sd-sm">Nothing yet. Make a revision schedule in Exam sheets and confirm it.</p>}

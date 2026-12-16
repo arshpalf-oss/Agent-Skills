@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
+import { Intro } from "../study/Intro";
 import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource/instrument-serif/400.css";
 import "./kronos.css";
@@ -58,6 +59,13 @@ const BASE = import.meta.env.BASE_URL;
 export function KronosWindow({ onBack, onSwitch }: Props) {
   const { tasks, dispatch } = useKronos();
   const root = useRef<HTMLDivElement>(null);
+  const [intro, setIntro] = useState(() => { try { return !reducedMotion() && sessionStorage.getItem("axiom-kronos-intro") !== "1"; } catch { return !reducedMotion(); } });
+  const revealK = useCallback(() => {
+    if (!root.current) return;
+    gsap.context(() => { gsap.fromTo(".kr-in", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.09, ease: "power3.out", clearProps: "transform,opacity" }); }, root.current);
+    sfx.kWind(8);
+  }, []);
+  const doneK = useCallback(() => { try { sessionStorage.setItem("axiom-kronos-intro", "1"); } catch { /* ignore */ } setIntro(false); }, []);
   const today = useMemo(() => todayIso(), []);
   const [view, setView] = useState<View>("today");
   const [sel, setSel] = useState(today);
@@ -96,6 +104,7 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (reducedMotion()) { gsap.set(".kr-curtain", { display: "none" }); return; }
+      if (intro) { gsap.set(".kr-curtain", { display: "none" }); gsap.set(".kr-in", { opacity: 0 }); gsap.fromTo(".kr-line", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.inOut", delay: 1.4 }); return; }
       const tl = gsap.timeline();
       tl.fromTo(".kr-line", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.inOut" }, 0)
         .to(".kr-curtain", { yPercent: -100, duration: 0.9, ease: "expo.inOut" }, 0.8)
@@ -104,7 +113,7 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
       sfx.kWind(8);
     }, root.current!);
     return () => ctx.revert();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // view change: a quiet cross-fade with a short slide
   const first = useRef(true);
@@ -148,6 +157,7 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
 
   return (
     <div className="kr" ref={root}>
+      {intro && <Intro variant="kronos" onReveal={revealK} onDone={doneK} />}
       <div className="kr-bg" aria-hidden="true">
         <Gears paused={hidden || !!open || adding || !!comp} />
         <video className="kr-loop" muted loop autoPlay playsInline preload="auto" onError={(e) => ((e.target as HTMLElement).style.display = "none")} poster="">

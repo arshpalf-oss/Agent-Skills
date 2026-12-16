@@ -10,6 +10,7 @@ import { Capture } from "./Capture";
 import { NotesView } from "./NotesView";
 import { ExamSheets } from "./ExamSheets";
 import { Cards } from "./Cards";
+import { PasteImport } from "./PasteImport";
 import { Search } from "./Search";
 import { useStudy } from "./studyStore";
 
@@ -27,6 +28,7 @@ export default function StudyWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
   const main = useRef<HTMLDivElement>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const [find, setFind] = useState(false);
+  const [paste, setPaste] = useState(false);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const typing = !!(e.target as HTMLElement).closest("input,textarea,select");
@@ -55,6 +57,7 @@ export default function StudyWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
     if (rm) { gsap.set([h, rv], { clearProps: "all" }); return; }
     const tl = gsap.timeline();
     if (h.length) tl.fromTo(h, { opacity: 0, filter: "blur(18px)", xPercent: -30 }, { opacity: 1, filter: "blur(0px)", xPercent: 0, duration: 0.8, ease: "power3.out", stagger: 0.035, clearProps: "filter,transform,opacity" }, 0);
+    m.querySelectorAll<HTMLElement>("[data-count]").forEach((e) => { const n = Number(e.dataset.count), o = { v: 0 }; gsap.to(o, { v: n, duration: 1.1, delay: 0.5, ease: "power2.out", onUpdate: () => { e.textContent = String(Math.round(o.v)); } }); });
     tl.fromTo(rv, { opacity: 0, y: 22, scale: 0.955 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "power3.out", stagger: 0.08, clearProps: "transform,opacity" }, h.length ? 0.5 : 0);
   };
   useEffect(() => { if (!intro) reveal(); }, [view, intro]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -75,12 +78,13 @@ export default function StudyWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
         <button className="sd-snd" onClick={toggle} aria-pressed={!muted}>{muted ? "Sound off" : "Sound on"}</button>
       </header>
       <main className="sd-main" ref={main} key={view} onPointerMove={tilt} onPointerOut={untilt}>
-        {view === "desk" && <Desk lectures={st.lectures} sent={st.sent} onGo={(v) => go(v)} onOpen={(id, v) => go(v, id)} />}
+        {view === "desk" && <Desk lectures={st.lectures} sent={st.sent} onGo={(v) => go(v)} onOpen={(id, v) => go(v, id)} onPaste={() => { sfx.sTap(); setPaste(true); }} onSubject={(sub) => { const l = st.lectures.find((x) => x.status === "built" && x.subject === sub); if (l) go("notes", l.id); else go("capture"); }} />}
         {view === "capture" && <Capture onBuilt={(id) => go("notes", id)} />}
         {view === "notes" && <NotesView id={pick} focus={focus} onPick={setPick} onExam={() => go("exam")} onKronos={() => onSwitch("kronos")} />}
         {view === "cards" && <Cards />}
         {view === "exam" && <ExamSheets id={pick} onPick={setPick} onKronos={() => onSwitch("kronos")} />}
       </main>
+      {paste && <PasteImport onClose={() => setPaste(false)} onKronos={() => onSwitch("kronos")} />}
       {find && <Search onClose={() => setFind(false)} onOpen={(lec, line) => { setFind(false); go("notes", lec, line); }} />}
       {intro && <Intro onReveal={reveal} onDone={finishIntro} />}
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 
 /** Entrance after easylog: a counter climbs while a zoomed, pixelated paper desk sharpens and settles. The art is drawn once on a canvas. */
-export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () => void }) {
+export function Intro({ onReveal, onDone, variant = "paper" }: { onReveal: () => void; onDone: () => void; variant?: "paper" | "kronos" }) {
   const wrap = useRef<HTMLDivElement>(null);
   const cvs = useRef<HTMLCanvasElement>(null);
   const num = useRef<HTMLSpanElement>(null);
@@ -15,6 +15,28 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     // the scene: a grid of paper tiles with a dial, bars and three highlighted lines
     const scene = document.createElement("canvas"); scene.width = W; scene.height = H;
     const s = scene.getContext("2d")!;
+    if (variant === "kronos") {
+    const bg = "#09090b";
+    s.fillStyle = bg; s.fillRect(0, 0, W, H);
+    const m = Math.min(W, H), cx = W / 2, cy = H / 2, R = m * 0.3;
+    // faint month grid behind the dial
+    const gw = W * 0.82, gh = H * 0.7, gx = (W - gw) / 2, gy = (H - gh) / 2, cols = 7, rows = 5, gg = m * 0.012;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const w = (gw - gg * (cols - 1)) / cols, h = (gh - gg * (rows - 1)) / rows, x = gx + c * (w + gg), y = gy + r * (h + gg);
+      s.fillStyle = r === 2 && c === 3 ? "rgba(249,115,22,.22)" : "#141417"; s.beginPath(); s.roundRect(x, y, w, h, m * 0.012); s.fill();
+    }
+    s.fillStyle = bg; s.beginPath(); s.arc(cx, cy, R * 1.28, 0, 7); s.fill();
+    s.strokeStyle = "#27272a"; s.lineWidth = m * 0.004; s.beginPath(); s.arc(cx, cy, R * 1.28, 0, 7); s.stroke();
+    for (let k = 0; k < 60; k++) {
+      const a = (k / 60) * Math.PI * 2 - Math.PI / 2, r1 = R * (k % 5 ? 1.02 : 0.96), r2 = R * 1.12;
+      s.strokeStyle = k < 22 ? "#f97316" : k % 5 ? "#3f3f46" : "#a1a1aa"; s.lineWidth = m * (k % 5 ? 0.0035 : 0.007); s.lineCap = "round";
+      s.beginPath(); s.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); s.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); s.stroke();
+    }
+    s.strokeStyle = "#fafafa"; s.lineWidth = m * 0.008; const ha = -Math.PI / 2 + 0.9; s.beginPath(); s.moveTo(cx, cy); s.lineTo(cx + Math.cos(ha) * R * 0.55, cy + Math.sin(ha) * R * 0.55); s.stroke();
+    s.strokeStyle = "#f97316"; s.lineWidth = m * 0.005; const ma = -Math.PI / 2 + 3.5; s.beginPath(); s.moveTo(cx, cy); s.lineTo(cx + Math.cos(ma) * R * 0.85, cy + Math.sin(ma) * R * 0.85); s.stroke();
+    s.fillStyle = "#f97316"; s.beginPath(); s.arc(cx, cy, m * 0.012, 0, 7); s.fill();
+    s.fillStyle = "#fafafa"; s.font = `400 ${m * 0.085}px "Instrument Serif",serif`; s.textAlign = "center"; s.fillText("Kronos", cx, cy + R * 0.42); s.textAlign = "start";
+    } else {
     s.fillStyle = "#e7e5e0"; s.fillRect(0, 0, W, H);
     const S = Math.min(W, H * 1.15) * 0.82, ox = (W - S) / 2, oy = (H - S * 0.72) / 2, g = S * 0.03, c = (S - g * 2) / 3;
     const rr = (x: number, y: number, w: number, h: number, r: number) => { s.beginPath(); s.roundRect(x, y, w, h, r); };
@@ -29,10 +51,11 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       else if (i === 0) { s.fillStyle = "#141416"; s.font = `300 ${c * 0.36}px "Geist Variable",sans-serif`; s.fillText("07", x + c * 0.09, y + h * 0.72); }
       else if (i === 4) { s.fillStyle = "#141416"; s.beginPath(); s.arc(x + w * 0.3, y + h * 0.58, c * 0.09, 0, 7); s.fill(); }
     });
+    }
     const small = document.createElement("canvas"); const sc = small.getContext("2d")!;
     const draw = (zoom: number, block: number) => {
       const bs = Math.max(1, Math.round(block * dpr)), sw = Math.ceil(W / bs), sh = Math.ceil(H / bs);
-      small.width = sw; small.height = sh; sc.imageSmoothingEnabled = true; sc.fillStyle = "#e7e5e0"; sc.fillRect(0, 0, sw, sh);
+      small.width = sw; small.height = sh; sc.imageSmoothingEnabled = true; sc.fillStyle = variant === "kronos" ? "#09090b" : "#e7e5e0"; sc.fillRect(0, 0, sw, sh);
       sc.drawImage(scene, (W - W * zoom) / 2 / bs, (H - H * zoom) / 2 / bs, (W * zoom) / bs, (H * zoom) / bs);
       ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H); ctx.drawImage(small, 0, 0, sw, sh, 0, 0, sw * bs, sh * bs);
     };
@@ -42,25 +65,25 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     let cancelled = false;
     const ctxg = gsap.context(() => {
       gsap.to(st, { n: 90, duration: 1.1, ease: "power1.out", onUpdate: paint }); // stands in for loading: nothing real is fetched
-      Promise.all([document.fonts.load('300 1em "Geist Variable"'), document.fonts.load('400 1em "Geist Variable"')]).catch(() => undefined).then(() => {
+      Promise.all([document.fonts.load('300 1em "Geist Variable"'), document.fonts.load('400 1em "Instrument Serif"')]).catch(() => undefined).then(() => {
         if (cancelled) return;
         const tl = gsap.timeline({ delay: 0.9, onUpdate: paint });
         tl.to(st, { n: 100, duration: 0.8, ease: "power1.out" }, 0)
           .to(st, { zoom: 1, duration: 0.9, ease: "expo.out" }, 0)
           .to(st, { lb: 0, duration: 1.0, ease: "none" }, 0)
-          .to(root.querySelector(".sd-count"), { opacity: 0, duration: 0.4, ease: "power1.in" }, 0.85)
+          .to(root.querySelector(".sd-count,.kr-count"), { opacity: 0, duration: 0.4, ease: "power1.in" }, 0.85)
           .call(onReveal, undefined, 1.0)
           .to(root, { opacity: 0, duration: 0.5, ease: "power1.out" }, 1.05)
           .call(onDone, undefined, 1.6);
       });
     }, root);
     return () => { cancelled = true; ctxg.revert(); };
-  }, [onReveal, onDone]);
+  }, [onReveal, onDone, variant]);
 
   return (
-    <div className="sd-intro" ref={wrap} aria-hidden="true">
+    <div className={variant === "kronos" ? "kr-intro" : "sd-intro"} ref={wrap} aria-hidden="true">
       <canvas ref={cvs} />
-      <p className="sd-count"><span ref={num}>00</span><small>%</small></p>
+      <p className={variant === "kronos" ? "kr-count" : "sd-count"}><span ref={num}>00</span><small>%</small></p>
     </div>
   );
 }

@@ -62,7 +62,7 @@ export function Cards() {
       {c ? (
         <div className="sd-deck">
           <div className="sd-deck-bg b2" /><div className="sd-deck-bg b1" />
-          <button className={`sd-flip ${flip ? "on" : ""}`} onClick={() => { sfx.sPage(); setFlip(!flip); }} aria-label={flip ? "Show question" : "Show answer"}>
+          <button key={c.id} className={`sd-flip ${flip ? "on" : ""}`} onClick={() => { sfx.sPage(); setFlip(!flip); }} aria-label={flip ? "Show question" : "Show answer"}>
             <span className="face f"><em>{c.sec} · {lecTitle}</em><i className={`mk${c.pri}`}>{LEVELS[c.pri].mark}</i><b>{c.front}</b><small>{c.cloze ? "Fill in the blank" : "Question"} · press Space to flip</small></span>
             <span className="face b"><em>Answer</em><b>{c.back}</b></span>
           </button>
@@ -73,7 +73,8 @@ export function Cards() {
           </div>
         </div>
       ) : (
-        <div className="sd-tile"><p className="sd-label"><i />Cards</p><p className="sd-big">{all.length ? "All done" : "No cards"}</p><p className="sd-sm" style={{ marginTop: 10 }}>{all.length ? "Nothing is due. Cards come back on their schedule; Again brings one back today." : "Cards are made from your ★ lines. Build a lecture first."}</p></div>
+        <div className="sd-tile"><p className="sd-label"><i />Cards</p>{all.length > 0 && <svg className="sd-burst" width="120" height="120" viewBox="0 0 200 200" aria-hidden="true">{Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * Math.PI * 2 - Math.PI / 2; return <line key={i} style={{ animationDelay: `${i * 18}ms` }} x1={100 + Math.cos(a) * 80} y1={100 + Math.sin(a) * 80} x2={100 + Math.cos(a) * 96} y2={100 + Math.sin(a) * 96} />; })}</svg>}
+          <p className="sd-big">{all.length ? "All done" : "No cards"}</p><p className="sd-sm" style={{ marginTop: 10 }}>{all.length ? "Nothing is due. Cards come back on their schedule; Again brings one back today." : "Cards are made from your ★ lines. Build a lecture first."}</p></div>
       )}
       <p className="sd-note" style={{ marginTop: 16, textAlign: "center" }}>Cards are made straight from your own lines, no AI. The schedule is a simple box system, not a memory model.</p>
     </>

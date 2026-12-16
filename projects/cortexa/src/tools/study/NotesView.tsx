@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sfx } from "../../lib/audio";
 import { LEVELS, ORIGIN_LABEL, clock, type Lecture, type Line, type Pri } from "./studyData";
+import { download, toCardsCsv, toMarkdown } from "./exportMd";
 import { Handoff } from "./Handoff";
 import { patchStudy, upsertLecture, useStudy } from "./studyStore";
 
@@ -54,7 +55,9 @@ export function NotesView({ id, focus, onPick, onExam, onKronos }: { id: string 
             <button className={mode === "l12" ? "on" : ""} onClick={() => setMd("l12")}>Revise: ★ ●</button>
           </div>
           <button className="sd-cta acc" onClick={() => { sfx.sTap(); setSend(true); }}>Send to Kronos</button>
-          <button className="sd-ghost" onClick={() => window.print()}>Print / Save as PDF</button>
+          <button className="sd-ghost" onClick={() => { sfx.sTap(); download(`${l.subject} ${l.title}.md`, toMarkdown(l), "text/markdown"); }}>Markdown</button>
+          <button className="sd-ghost" onClick={() => { sfx.sTap(); download(`${l.subject} ${l.title} cards.csv`, toCardsCsv(l), "text/csv"); }}>Cards CSV</button>
+          <button className="sd-ghost" onClick={() => window.print()}>Print / PDF</button>
         </div>
         <p className="sd-sm" style={{ marginBottom: 18 }}>{counts[0]} must-know · {counts[1]} important · {counts[2]} good to know{l.sample ? " · hand-written sample, not generated from a real lecture" : ""}. Click a marker to change its level; the change is remembered for that line.</p>
         {l.sections.map((s) => (

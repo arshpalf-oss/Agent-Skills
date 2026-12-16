@@ -188,3 +188,21 @@
 .sd-tile[data-tilt].hot{transition:transform .08s linear,box-shadow .35s}
 .sd-tile[data-tilt]::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.55),transparent 60%);opacity:var(--go,0);transition:opacity .35s}
 .sd-modal{z-index:90!important}
+/* paste import, prism */
+.sd-paste{width:100%;min-height:150px;border:0;border-radius:16px;background:var(--wash);padding:14px;font:inherit;resize:vertical;outline:none}
+.sd-prow{padding:12px;border-radius:16px;background:var(--wash);margin-top:10px;display:grid;gap:8px;transition:opacity .2s}
+.sd-prow.off{opacity:.5}.sd-prow label{display:flex;gap:8px;align-items:center}.sd-prow small{color:var(--muted)}
+.sd-prow input[type=text],.sd-prow select,.sd-prow input[type=date],.sd-prow input[type=time]{border:0;border-radius:10px;background:#fff;padding:9px 10px;font:inherit;font-size:14px;min-width:0}
+.sd-pgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 80px;gap:8px}
+@media (max-width:640px){.sd-pgrid{grid-template-columns:1fr 1fr}}
+.sd-prism{height:190px;perspective:760px;position:relative;cursor:grab;touch-action:pan-y;display:grid;place-items:center}
+.sd-prism-s{position:relative;width:128px;height:86px;transform-style:preserve-3d}
+.sd-prism-s button{position:absolute;left:0;top:0;height:86px;border:0;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(20,20,22,.08),inset 0 1px 0 #fff;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:box-shadow .25s,background .25s}
+.sd-prism-s button b{font-weight:400;font-size:13px;letter-spacing:-.01em;line-height:1.15}.sd-prism-s button small{font-size:11px;color:var(--muted)}
+.sd-prism-s button.on{background:var(--ink);color:#fff;box-shadow:0 10px 24px -10px rgba(20,20,22,.6)}.sd-prism-s button.on small{color:rgba(255,255,255,.6)}
+.sd-due{display:flex;align-items:baseline;gap:10px}
+.sd-flip{animation:sdcard .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sdcard{from{opacity:0;transform:translateX(60px) rotateY(-24deg) scale(.96)}to{opacity:1;transform:none}}
+.sd-burst line{stroke:rgba(20,20,22,.16);stroke-width:3;stroke-linecap:round;animation:sdtick .5s ease forwards}
+@keyframes sdtick{to{stroke:#2b36ff}}
+.sd-done li{animation:sdin .5s var(--ease) both}.sd-done li:nth-child(2){animation-delay:.1s}.sd-done li:nth-child(3){animation-delay:.2s}.sd-done li:nth-child(4){animation-delay:.3s}
