@@ -1,15 +1,17 @@
 import { useSyncExternalStore } from "react";
 import { isoOf, sampleLecture, type Lecture, type Pri, type Sent } from "./studyData";
 
-export type StudyState = { lectures: Lecture[]; prefs: Record<string, Pri>; sent: Sent[] };
+export type Card = { due: string; box: number };
+export type Bundle = { at: string; page: number };
+export type StudyState = { lectures: Lecture[]; prefs: Record<string, Pri>; sent: Sent[]; cards: Record<string, Card>; bundles: Record<string, Bundle> };
 const KEY = "axiom-study-v1";
 
 function load(): StudyState {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const d = JSON.parse(raw) as StudyState; if (Array.isArray(d.lectures)) return { lectures: d.lectures, prefs: d.prefs ?? {}, sent: d.sent ?? [] }; }
+    if (raw) { const d = JSON.parse(raw) as StudyState; if (Array.isArray(d.lectures)) return { lectures: d.lectures, prefs: d.prefs ?? {}, sent: d.sent ?? [], cards: d.cards ?? {}, bundles: d.bundles ?? {} }; }
   } catch { /* corrupt or blocked */ }
-  return { lectures: [sampleLecture(isoOf(new Date()))], prefs: {}, sent: [] };
+  return { lectures: [sampleLecture(isoOf(new Date()))], prefs: {}, sent: [], cards: {}, bundles: {} };
 }
 
 let data = load();

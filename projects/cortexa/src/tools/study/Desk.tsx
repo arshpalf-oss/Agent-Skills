@@ -1,6 +1,8 @@
+import { Orbit } from "./Orbit";
+import { Stack } from "./Stack";
 import { LEVELS, SUBJECTS, ORIGIN_LABEL, type Lecture, type Sent } from "./studyData";
 
-type Props = { lectures: Lecture[]; sent: Sent[]; onGo: (v: "capture" | "notes" | "exam") => void; onOpen: (id: string, v: "notes" | "exam") => void };
+type Props = { lectures: Lecture[]; sent: Sent[]; onGo: (v: "capture" | "notes" | "exam" | "cards") => void; onOpen: (id: string, v: "notes" | "exam") => void };
 const HEAD = "Every lecture, kept.";
 
 /** The desk: paper tiles with the subjects, a way in to capture, recent lectures, the priority key and what has gone to Kronos. */
@@ -15,7 +17,7 @@ export function Desk({ lectures, sent, onGo, onOpen }: Props) {
       <h1 className="sd-h1" aria-label={HEAD}>{HEAD.split("").map((c, i) => <span key={i} className="sd-ch" aria-hidden="true">{c}</span>)}</h1>
       <p className="sd-lead" data-rv>Type keywords while you listen. Press finish and they become notes with headings, an index and three levels of priority.</p>
       <div className="sd-grid">
-        <section className="sd-tile w2" data-rv>
+        <section data-tilt className="sd-tile w2" data-rv>
           <p className="sd-label"><i />Subjects</p>
           <div className="sd-chips">
             {per.map((p) => (
@@ -26,13 +28,13 @@ export function Desk({ lectures, sent, onGo, onOpen }: Props) {
           </div>
           <p className="sd-sm" style={{ marginTop: 18 }}>{built.length} lecture{built.length === 1 ? "" : "s"} built · {lines.length} note lines · {lines.filter((x) => x.pri === 1).length} must-know</p>
         </section>
-        <section className="sd-tile" data-rv>
+        <section data-tilt className="sd-tile" data-rv>
           <p className="sd-label"><i />Capture</p>
           <p className="sd-big">New</p>
           <p className="sd-sm" style={{ margin: "10px 0 22px" }}>Keywords with timestamps, then notes when you press finish.</p>
           <button className="sd-cta" onClick={() => onGo("capture")}>Start a lecture</button>
         </section>
-        <section className="sd-tile" data-rv>
+        <section data-tilt className="sd-tile" data-rv>
           <p className="sd-label"><i />Coverage</p>
           <svg className="sd-ring" width="150" height="150" viewBox="0 0 200 200" aria-hidden="true">
             {Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * Math.PI * 2 - Math.PI / 2, r2 = i % 5 ? 96 : 99; return <line key={i} x1={100 + Math.cos(a) * 86} y1={100 + Math.sin(a) * 86} x2={100 + Math.cos(a) * r2} y2={100 + Math.sin(a) * r2} stroke={i < lit ? "#2b36ff" : "rgba(20,20,22,.16)"} strokeWidth={i % 5 ? 1.4 : 2} strokeLinecap="round" />; })}
@@ -40,7 +42,7 @@ export function Desk({ lectures, sent, onGo, onOpen }: Props) {
           </svg>
           <p className="sd-sm" style={{ textAlign: "center" }}>subjects with notes</p>
         </section>
-        <section className="sd-tile w2 r2" data-rv>
+        <section data-tilt className="sd-tile w2" data-rv>
           <p className="sd-label"><i />Recent lectures</p>
           <ul className="sd-rows">
             {lectures.filter((l) => l.status === "built").slice(0, 6).map((l, i) => (
@@ -50,15 +52,23 @@ export function Desk({ lectures, sent, onGo, onOpen }: Props) {
             ))}
           </ul>
           <p className="sd-sm" style={{ marginTop: 16 }}>Exam sheets and a revision schedule come from any built lecture.</p>
-          <button className="sd-ghost" style={{ marginTop: 10 }} onClick={() => onGo("exam")}>Open exam sheets</button>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}><button className="sd-ghost" onClick={() => onGo("exam")}>Open exam sheets</button><button className="sd-ghost" onClick={() => onGo("cards")}>Revise with cards</button></div>
         </section>
-        <section className="sd-tile" data-rv>
+        <section data-tilt className="sd-tile" data-rv>
+          <p className="sd-label"><i />Lecture stack</p>
+          <Stack lectures={lectures} onOpen={(id) => onOpen(id, "notes")} />
+        </section>
+        <section data-tilt className="sd-tile w2" data-rv>
+          <p className="sd-label"><i />Your notes in 3D</p>
+          <Orbit lectures={built} />
+        </section>
+        <section data-tilt className="sd-tile" data-rv>
           <p className="sd-label"><i />Priority key</p>
           <div className="sd-legend">
             {([1, 2, 3] as const).map((n) => <div key={n} className={`p${n}`}><span className={`mk${n}`}>{LEVELS[n].mark}</span><b>{LEVELS[n].name}<small>{LEVELS[n].hint}</small></b></div>)}
           </div>
         </section>
-        <section className="sd-tile" data-rv>
+        <section data-tilt className="sd-tile" data-rv>
           <p className="sd-label"><i />Sent to Kronos</p>
           {sent.length ? <ul className="sd-rows">{sent.slice(0, 4).map((s) => <li key={s.id} className="sd-row"><span className="t">{s.date.slice(5)}</span><span style={{ minWidth: 0 }}><b>{s.title}</b><small>{s.subject}</small></span></li>)}</ul>
             : <p className="sd-sm">Nothing yet. Make a revision schedule in Exam sheets and confirm it.</p>}

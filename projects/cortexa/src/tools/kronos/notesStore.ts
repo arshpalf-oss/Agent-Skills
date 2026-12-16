@@ -96,4 +96,15 @@ export function addDayPage(date: string, topic: string, heading: string): number
   patch((x) => { at = x.pages.length; return { pages: [...x.pages, `${heading}\n${topic}\n\n`, ""], links: [...x.links, { id: uid(), page: at, date, title: topic || heading }] }; });
   return at;
 }
+/** Append notebook pages in one go. build(start) gets the index of the first new page so a contents page can point at the rest.
+ *  Every page with a `link` title is linked to `date`. Returns the first new page index. */
+export function addBundle(date: string, build: (start: number) => { text: string; link?: string }[]): number {
+  let at = 0;
+  patch((x) => {
+    at = x.pages.length;
+    const ps = build(at); if (ps.length % 2) ps.push({ text: "" });
+    return { pages: [...x.pages, ...ps.map((q) => q.text)], links: [...x.links, ...ps.flatMap((q, i) => (q.link ? [{ id: uid(), page: at + i, date, title: q.link }] : []))] };
+  });
+  return at;
+}
 export const leafOfPage = (p: number) => (p % 2 === 0 ? p / 2 : (p + 1) / 2);

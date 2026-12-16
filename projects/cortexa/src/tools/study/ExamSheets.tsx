@@ -60,7 +60,7 @@ export function ExamSheets({ id, onPick, onKronos }: { id: string | null; onPick
           <p className="sd-note" style={{ marginTop: 10 }}>Nothing is saved to Kronos until you confirm each session.</p>
         </section>
       )}
-      {open && <Handoff lecture={l} sessions={plan} onClose={() => setOpen(false)} onKronos={onKronos} />}
+      {open && <Handoff lecture={l} onClose={() => setOpen(false)} onKronos={onKronos} />}
     </>
   );
 }
