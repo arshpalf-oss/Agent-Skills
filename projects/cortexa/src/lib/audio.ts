@@ -262,6 +262,24 @@ class Sfx {
     for (let i = 0; i < n; i++) { this.tone(1500 + i * 60, 0.012, "square", 0.02, undefined, i * 0.045); this.sweep(4200, 1800, 0.02, 0.03); }
   }
 
+
+  /* Study foley: quiet pencil, paper and soft bells. Deliberately lower than the other sets. */
+  /** Soft key tap when a keyword is added. */
+  sTap() { this.tone(1500, 0.02, "sine", 0.012); this.sweep(4200, 2600, 0.025, 0.012); }
+  /** Pencil scratch when a priority changes; level 1 adds a low touch. */
+  sMark(level = 2) {
+    this.sweep(level === 1 ? 1800 : 3200, level === 3 ? 5200 : 2400, 0.11, 0.03);
+    if (level === 1) this.tone(180, 0.1, "sine", 0.04, 120, 0.02);
+  }
+  /** Record on (rising) or off (falling). */
+  sRec(on = true) { this.tone(on ? 520 : 780, 0.12, "sine", 0.035, on ? 780 : 520); this.tone(on ? 1040 : 1560, 0.08, "sine", 0.01, undefined, 0.02); }
+  /** Page turn between views. */
+  sPage() { this.sweep(1700, 3300, 0.1, 0.03); }
+  /** Faint tick while notes are being built. */
+  sBuild(i = 0) { this.tone(2600 + (i % 5) * 120, 0.012, "sine", 0.009); }
+  /** Notes are ready: three soft notes up. */
+  sDone() { [660, 880, 1320].forEach((f, i) => this.tone(f, 0.5, "sine", 0.03, undefined, i * 0.09)); }
+
   /** 32 values 0..1 for the meter. */
   bars(): Uint8Array {
     if (this.analyser && !this.muted) {
