@@ -17,7 +17,7 @@ export function Press({ label, onDone }: { label: string; onDone: () => void }) 
         .to(".fg-pr-plate", { y: -220, duration: 0.45, ease: "power2.out" }, 1.0)
         .fromTo(".fg-pr-out", { xPercent: -140 }, { xPercent: 0, duration: 0.45, ease: "expo.out" }, 1.1)
         .call(() => sfx.fDing(), undefined, 1.35)
-        .to(r.current, { opacity: 0, duration: 0.3 }, 1.8);
+        .to({}, { duration: 0.3 }, 1.8);
     }, r);
     return () => c.revert();
   }, [onDone]);

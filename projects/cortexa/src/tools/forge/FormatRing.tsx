@@ -18,7 +18,7 @@ export function FormatRing({ value, onChange }: { value: Format; onChange: (f: F
         {FORMATS.map((f, i) => (
           <button key={f.id} role="radio" aria-checked={f.id === value} className={`fg-plate ${f.id === value ? "on" : ""}`} style={{ transform: `rotateY(${i * 72}deg) translateZ(150px)` }}
             onClick={() => { if (!drag.current?.moved) { const t = -i * 72; setRot(t + Math.round((rot - t) / 360) * 360); sfx.fClank(); onChange(f.id); } }}>
-            <b>.{f.ext}</b><span>{f.name}</span><small>{f.hint}</small>
+            <div className="fg-ico" aria-hidden="true"><i /><i /><i /><u>{f.ext}</u></div><span>{f.name}</span><small>{f.hint}</small>
           </button>
         ))}
       </div>

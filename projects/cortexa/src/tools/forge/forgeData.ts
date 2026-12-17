@@ -11,6 +11,9 @@ export const THEMES = {
   graphite: { name: "Graphite", bg: "1B1B1D", fg: "F4F4F2", acc: "FFC400", mut: "9A9A95", onAcc: "1B1B1D" },
   paper: { name: "Paper", bg: "F6F4EE", fg: "1A1A1A", acc: "2B36FF", mut: "6E6B63", onAcc: "FFFFFF" },
   blueprint: { name: "Blueprint", bg: "14306B", fg: "FFFFFF", acc: "FFD166", mut: "A9BBE3", onAcc: "14306B" },
+  forest: { name: "Forest", bg: "0F2A1E", fg: "EAF5EC", acc: "7BE495", mut: "8FB5A0", onAcc: "0F2A1E" },
+  sunset: { name: "Sunset", bg: "2A1230", fg: "FFF1E6", acc: "FF7A59", mut: "C9A0B8", onAcc: "2A1230" },
+  mono: { name: "Mono", bg: "FFFFFF", fg: "111111", acc: "111111", mut: "6B6B6B", onAcc: "FFFFFF" },
 } as const;
 export type ThemeId = keyof typeof THEMES;
 export const uid = () => Math.random().toString(36).slice(2, 9);

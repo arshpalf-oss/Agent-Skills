@@ -1,0 +1,15 @@
+import type { Format } from "./forgeData";
+export type Template = { id: string; name: string; fmt: Format; blurb: string; text: string };
+const P = "[fill in]";
+export const TEMPLATES: Template[] = [
+  { id: "pitch", name: "Pitch deck", fmt: "pptx", blurb: "10 slides: problem to ask", text: `# [Product name]\n[One line that says what it does]\n\n## Problem\n- Who has it: ${P}\n- Why it hurts today: ${P}\n> Open with one real story\n\n## Solution\n- What we built: ${P}\n- Why it works: ${P}\n\n## How it works\n- Step 1: ${P}\n- Step 2: ${P}\n- Step 3: ${P}\n\n## Market\n- Who pays: ${P}\n- How many: ${P}\n\n## Traction\n- ${P}\n\n## Business model\n- Price: ${P}\n- Cost to serve: ${P}\n\n## Team\n- ${P}\n\n## The ask\n- Raising: ${P}\n- Use of funds: ${P}` },
+  { id: "resume", name: "Resume", fmt: "docx", blurb: "One page, plain and clean", text: `# [Your name]\n[City] · [phone] · [email]\n\n## Summary\n${P}\n\n## Experience\n- [Role], [Company], [dates]: ${P}\n- [Role], [Company], [dates]: ${P}\n\n## Education\n- [Degree], [Institute], [year]\n\n## Skills\n- ${P}\n- ${P}` },
+  { id: "minutes", name: "Meeting minutes", fmt: "docx", blurb: "Decisions and owners", text: `# [Meeting title]\n[Date] · [Attendees]\n\n## Agenda\n- ${P}\n- ${P}\n\n## Decisions\n- ${P}\n\n## Action items\n| Owner | Task | Due |\n| ${P} | ${P} | ${P} |\n| ${P} | ${P} | ${P} |\n\n## Next meeting\n- ${P}` },
+  { id: "studyplan", name: "Study plan", fmt: "xlsx", blurb: "Week table with hour totals", text: `# Study plan\nOne week, hours per subject\n\n## Week\n| Subject | Mon | Tue | Wed | Thu | Fri | Sat |\n| Corporate Finance | 2 | 1 | 2 | 1 | 2 | 3 |\n| Marketing | 1 | 2 | 1 | 2 | 1 | 2 |\n| Accounting | 2 | 2 | 1 | 1 | 2 | 2 |` },
+  { id: "budget", name: "Monthly budget", fmt: "xlsx", blurb: "Income and spend with totals", text: `# Monthly budget\n[Month]\n\n## Spending\n| Item | Planned | Actual |\n| Rent | 0 | 0 |\n| Food | 0 | 0 |\n| Travel | 0 | 0 |\n| Other | 0 | 0 |` },
+  { id: "poster", name: "Event poster", fmt: "png", blurb: "Big title, three key facts", text: `# [Event name]\n[Tagline]\n\n## Details\n- When: [date and time]\n- Where: [place]\n- Who: [audience]\n- Entry: [free or price]` },
+  { id: "quiz", name: "Quiz sheet", fmt: "pdf", blurb: "Questions with answers below", text: `# [Topic] quiz\nTen questions\n\n## Question 1\n- ${P}\n> Answer: ${P}\n\n## Question 2\n- ${P}\n> Answer: ${P}\n\n## Question 3\n- ${P}\n> Answer: ${P}` },
+  { id: "report", name: "Short report", fmt: "docx", blurb: "Summary, findings, next steps", text: `# [Report title]\n[Author] · [date]\n\n## Summary\n${P}\n\n## Findings\n- ${P}\n- ${P}\n- ${P}\n\n## Risks\n- ${P}\n\n## Next steps\n- ${P}` },
+  { id: "lesson", name: "Lecture revision", fmt: "pptx", blurb: "Key points with ★ marks", text: `# [Subject]: [Lecture]\nRevision cards\n\n## Must know\n★ ${P}\n★ ${P}\n\n## Should know\n● ${P}\n● ${P}\n\n## Good to know\n○ ${P}` },
+  { id: "invoice", name: "Simple invoice", fmt: "xlsx", blurb: "Line items with total", text: `# Invoice [number]\n[Client] · [date]\n\n## Items\n| Item | Qty | Price |\n| [service] | 1 | 0 |\n| [service] | 1 | 0 |` },
+];

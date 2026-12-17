@@ -12,6 +12,16 @@ import { interpret } from "./chat";
 import { FormatRing } from "./FormatRing";
 import { Press } from "./Press";
 import { Bench3D } from "./Bench3D";
+import { Deck3D } from "./Deck3D";
+import { TEMPLATES } from "./templates";
+import { addSection, duplicateSection, lint, moveSection, numberSections, removeSection, sectionTitles, stats } from "./outlineTools";
+
+type Saved = { id: string; name: string; text: string; at: string };
+const loadSaved = (): Saved[] => { try { return JSON.parse(localStorage.getItem("axiom-forge-v1") ?? "[]") as Saved[]; } catch { return []; } };
+function Cubes() {
+  const cubes = useMemo(() => Array.from({ length: 16 }, (_, i) => ({ i, x: (i * 37 + 11) % 100, y: (i * 53 + 7) % 100, s: 22 + ((i * 19) % 44), d: 16 + ((i * 7) % 18), dl: -((i * 5) % 14) })), []);
+  return <div className="fg-cubes" aria-hidden="true">{cubes.map((c) => <div key={c.i} className="fg-cube" style={{ left: c.x + "%", top: c.y + "%", ["--s" as string]: c.s + "px", animationDuration: c.d + "s", animationDelay: c.dl + "s" }}>{[0, 1, 2, 3, 4, 5].map((f) => <i key={f} />)}</div>)}</div>;
+}
 
 type Hist = { id: number; name: string; url: string; note: string; size: number };
 type Msg = { who: "you" | "forge"; text: string };
@@ -26,7 +36,13 @@ function Num({ v }: { v: number }) {
 }
 
 export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: () => void; onSwitch: (id: Tool["id"]) => void }) {
-  const [text, setText] = useState(SAMPLE);
+  const [text, setTextRaw] = useState(SAMPLE);
+  const undo = useRef<{ past: string[]; future: string[]; t: number }>({ past: [], future: [], t: 0 }); const [, bump] = useState(0);
+  const setText = (t: string, co = false) => { if (t === text) return; const h = undo.current; if (!(co && Date.now() - h.t < 700)) { h.past.push(text); if (h.past.length > 80) h.past.shift(); } h.t = Date.now(); h.future = []; setTextRaw(t); bump((n) => n + 1); };
+  const doUndo = () => { const h = undo.current, p = h.past.pop(); if (p === undefined) return; h.future.push(text); setTextRaw(p); sfx.fCrank(1); bump((n) => n + 1); };
+  const doRedo = () => { const h = undo.current, n = h.future.pop(); if (n === undefined) return; h.past.push(text); setTextRaw(n); sfx.fCrank(3); bump((x) => x + 1); };
+  const [fileName, setFileName] = useState(""); const [saved, setSaved] = useState<Saved[]>(loadSaved); const [view, setView] = useState<"deck" | "cards">("deck");
+  useEffect(() => { try { localStorage.setItem("axiom-forge-v1", JSON.stringify(saved)); } catch { /* ignore */ } }, [saved]);
   const [fmt, setFmt] = useState<Format>("pptx");
   const [theme, setTheme] = useState<ThemeId>("graphite");
   const [totals, setTotals] = useState(true);
@@ -39,10 +55,10 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
   const [msgs, setMsgs] = useState<Msg[]>([{ who: "forge", text: "Tell me what to make, for example: \"make a deck from my Corporate Finance notes\". I reshape content you already have. I cannot write new content in this build." }]);
   const [ask, setAsk] = useState("");
   const [fireN, setFireN] = useState(0);
-  const [group, setGroup] = useState<Source["group"]>("Study");
+  const [group, setGroup] = useState<Source["group"] | "Templates" | "Saved">("Study");
   const [study] = useStudy(); const [quill] = useQuill();
   const inbox = useInbox("forge");
-  const root = useRef<HTMLDivElement>(null); const file = useRef<HTMLInputElement>(null); const pending = useRef<(() => void) | null>(null); const hid = useRef(0);
+  const root = useRef<HTMLDivElement>(null); const file = useRef<HTMLInputElement>(null); const pending = useRef<(() => void) | null>(null); const job = useRef<Promise<void>>(Promise.resolve()); const hid = useRef(0);
   const [kt, setKt] = useState<string | null>(() => kronosTable());
   const doc = useMemo(() => parseOutline(text), [text]);
   const c = count(doc);
@@ -75,25 +91,31 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
 
   const load = (s: Source) => { sfx.fClank(); setText(s.text); if (s.id[0] === "i") markRead(s.id.slice(1)); };
 
-  const forge = useCallback(async (f: Format = fmt) => {
+  const forge = useCallback(async (f: Format | "all" = fmt) => {
     setErr(""); setBusy(true); setFireN((n) => n + 1); sfx.fClank();
     try {
       const b = await import("./builders"); const d = parseOutline(text);
-      let out: Built;
-      if (f === "pptx") out = await b.buildPptx(d, theme); else if (f === "docx") out = await b.buildDocx(d, theme);
-      else if (f === "xlsx") out = await b.buildXlsx(d, theme, totals); else if (f === "pdf") out = await b.buildPdf(d, theme);
-      else out = await b.buildPng(d, theme, card, size);
-      const url = URL.createObjectURL(out.blob);
-      setHist((h) => [{ id: ++hid.current, name: out.name, url, note: out.note, size: out.blob.size }, ...h].slice(0, 12));
-      pending.current = () => { const a = document.createElement("a"); a.href = url; a.download = out.name; a.click(); };
+      const one = (x: Format): Promise<Built> => x === "pptx" ? b.buildPptx(d, theme) : x === "docx" ? b.buildDocx(d, theme) : x === "xlsx" ? b.buildXlsx(d, theme, totals) : x === "pdf" ? b.buildPdf(d, theme) : b.buildPng(d, theme, card, size);
+      const base = fileName.trim() ? slug(fileName) : "";
+      let blob: Blob, name: string, note: string;
+      if (f === "all") {
+        const { default: JSZip } = await import("jszip"); const z = new JSZip();
+        for (const x of ["pptx", "docx", "xlsx", "pdf", "png"] as Format[]) { const o = await one(x); z.file(base ? `${base}.${x}` : o.name, o.blob); }
+        blob = await z.generateAsync({ type: "blob", compression: "DEFLATE" }); name = `${base || slug(d.title)} all formats.zip`; note = "5 files in one zip";
+      } else { const o = await one(f); blob = o.blob; name = base ? `${base}.${o.name.split(".").pop()}` : o.name; note = o.note; }
+      const url = URL.createObjectURL(blob);
+      setHist((h) => [{ id: ++hid.current, name, url, note, size: blob.size }, ...h].slice(0, 12));
+      pending.current = () => { const a = document.createElement("a"); a.href = url; a.download = name; a.click(); };
     } catch (e) { setErr(e instanceof Error ? e.message : "Could not build the file."); pending.current = null; }
-  }, [fmt, text, theme, totals, card, size]);
+  }, [fmt, text, theme, totals, card, size, fileName]);
 
-  const run = (f: Format = fmt) => { if (busy) return; setFmt(f); void forge(f); };
-  const finished = () => { setBusy(false); pending.current?.(); pending.current = null; };
+  const run = (f: Format | "all" = fmt) => { if (busy) return; if (f !== "all") setFmt(f); job.current = forge(f); };
+  const finished = () => { void job.current.then(() => { setBusy(false); pending.current?.(); pending.current = null; }); };
 
   const send = () => {
     const q = ask.trim(); if (!q) return; setAsk(""); sfx.fCrank(1);
+    const tm = /\b(template|start from|use the)\b/i.test(q) ? TEMPLATES.find((t) => q.toLowerCase().includes(t.name.toLowerCase()) || q.toLowerCase().includes(t.id)) : undefined;
+    if (tm) { setText(tm.text); setFmt(tm.fmt); setMsgs((m) => [...m, { who: "you" as const, text: q }, { who: "forge" as const, text: `Loaded the ${tm.name} template. The [brackets] are placeholders for you to fill in. I did not write them.` }].slice(-14)); return; }
     const p = interpret(q, sources); const out: Msg[] = [{ who: "you", text: q }, { who: "forge", text: p.reply }];
     if (p.source) { setText(p.source.text); if (p.source.id[0] === "i") markRead(p.source.id.slice(1)); }
     if (p.skeleton) setText(p.skeleton);
@@ -114,8 +136,12 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
     }; r.readAsText(f);
   };
 
-  const groups: Source["group"][] = ["Study", "Inbox", "Kronos", "Quill"];
+  const groups: (Source["group"] | "Templates" | "Saved")[] = ["Study", "Inbox", "Kronos", "Quill", "Templates", "Saved"];
   const list = sources.filter((s) => s.group === group);
+  const st = useMemo(() => stats(doc), [doc]); const warns = useMemo(() => lint(doc), [doc]); const titles = useMemo(() => sectionTitles(text), [text]);
+  const doSave = () => { const name = window.prompt("Name this outline", doc.title || "Untitled"); if (!name) return; setSaved((x) => [{ id: Math.random().toString(36).slice(2, 8), name: name.slice(0, 60), text, at: new Date().toISOString() }, ...x].slice(0, 30)); sfx.fDing(); };
+  const copy = () => { void navigator.clipboard?.writeText(text).then(() => setErr(""), () => setErr("Copy was blocked by the browser.")); sfx.fCrank(2); };
+  const dlMd = () => { const u = URL.createObjectURL(new Blob([text], { type: "text/markdown" })); const a = document.createElement("a"); a.href = u; a.download = slug(doc.title) + ".md"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); };
   const fm = FORMATS.find((f) => f.id === fmt)!;
   const [nonLatin, setNonLatin] = useState(false);
   useEffect(() => { if (fmt === "pdf") void import("./builders").then((b) => setNonLatin(b.hasNonLatin(doc))); else setNonLatin(false); }, [fmt, doc]);
@@ -129,6 +155,7 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
       const el = (e.target as HTMLElement).closest<HTMLElement>(".fg-pc,.fg-srcb,.fg-hist li");
       if (el) { const b = el.getBoundingClientRect(); el.style.setProperty("--ry", String(((e.clientX - b.left) / b.width - 0.5) * 14) + "deg"); el.style.setProperty("--rx", String(-((e.clientY - b.top) / b.height - 0.5) * 14) + "deg"); }
     }} onPointerOut={(e) => { const el = (e.target as HTMLElement).closest<HTMLElement>(".fg-pc,.fg-srcb,.fg-hist li"); if (el) { el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); } }}>
+      <Cubes />
       <header className="fg-top">
         <button className="fg-back" onClick={onBack}>← Home</button>
         <span className="fg-brand">FORGE</span>
@@ -139,7 +166,7 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
       </header>
       <section className="fg-hero" aria-label="Forge bench">
         <Bench3D fmt={fmt} theme={theme} fire={fireN} />
-        <div className="fg-hud l"><small>SECTIONS</small><Num v={c.blocks} /><small>POINTS</small><Num v={c.bullets} /></div>
+        <div className="fg-hud l"><small>SECTIONS</small><Num v={c.blocks} /><small>POINTS</small><Num v={c.bullets} /><small>WORDS</small><Num v={st.words} /></div>
         <div className="fg-hud r"><small>OUTPUT</small><b>.{fm.ext}</b><small>MADE</small><Num v={hist.length} /></div>
         <div className="fg-hazard" />
       </section>
@@ -148,19 +175,30 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
           <h2>Sources</h2>
           <div className="fg-tabs">{groups.map((g) => <button key={g} className={g === group ? "on" : ""} onClick={() => { sfx.fCrank(0); setGroup(g); if (g === "Kronos") setKt(kronosTable()); }}>{g}{g === "Inbox" && inbox.filter((x) => !x.read).length ? <b>{inbox.filter((x) => !x.read).length}</b> : null}</button>)}</div>
           {group === "Study" && <label className="fg-chk"><input type="checkbox" checked={revise} onChange={(e) => setRevise(e.target.checked)} /> Revision lines only (★ ●)</label>}
-          <ul className="fg-list">
+          {group === "Templates" && <ul className="fg-list">{TEMPLATES.map((t) => <li key={t.id}><button className="fg-srcb" onClick={() => { sfx.fClank(); setText(t.text); setFmt(t.fmt); }}><b>{t.name}</b><small>.{t.fmt} · {t.blurb}</small></button></li>)}</ul>}
+          {group === "Saved" && <><button className="fg-btn" onClick={doSave}>Save current outline</button><ul className="fg-list">{saved.length === 0 && <li className="fg-empty">Nothing saved yet. Saved outlines stay in this browser only.</li>}{saved.map((x) => <li key={x.id}><button className="fg-srcb" onClick={() => { sfx.fClank(); setText(x.text); }}><b>{x.name}</b><small>{new Date(x.at).toLocaleDateString()}</small></button><button className="fg-x" aria-label="Delete saved outline" onClick={() => setSaved((a) => a.filter((y) => y.id !== x.id))}>×</button></li>)}</ul></>}
+          {group !== "Templates" && group !== "Saved" && <ul className="fg-list">
             {list.length === 0 && <li className="fg-empty">{group === "Inbox" ? "Nothing sent yet. Use Send to Forge in Scout or Quill." : group === "Kronos" ? "No dated Kronos items yet." : group === "Quill" ? "No Quill documents saved yet." : "No lectures yet. Record one in Study."}</li>}
             {list.map((s) => <li key={s.id}><button className="fg-srcb" onClick={() => load(s)}><b>{s.label}</b><small>{s.sub}</small></button>{s.group === "Inbox" && <button className="fg-x" aria-label="Remove from inbox" onClick={() => removeItem(s.id.slice(1))}>×</button>}</li>)}
-          </ul>
+          </ul>}
           <div className="fg-row"><button className="fg-btn ghost" onClick={() => file.current?.click()}>Upload .txt .md .csv</button><button className="fg-btn ghost" onClick={() => setText(SAMPLE)}>Sample</button></div>
           <input ref={file} type="file" accept=".txt,.md,.markdown,.csv,text/*" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
         </section>
 
         <section className="fg-col fg-mid" aria-label="Outline">
           <h2>Outline <small>{c.blocks} section{c.blocks === 1 ? "" : "s"} · {c.bullets} point{c.bullets === 1 ? "" : "s"} · {c.tables} table{c.tables === 1 ? "" : "s"}</small></h2>
-          <textarea className="fg-ta" value={text} spellCheck={false} onChange={(e) => setText(e.target.value)} aria-label="Outline text" />
-          <p className="fg-help"># title · ## section · - point (or ★ ● ○) · &gt; speaker note · | a | b | table row</p>
-          <div className="fg-prev">{doc.blocks.slice(0, 12).map((b, i) => <article key={i} className="fg-pc" style={{ ["--i" as string]: i }}><h4>{b.heading}</h4>{b.bullets.slice(0, 3).map((x, k) => <p key={k}>{x}</p>)}{b.table && <small>table · {b.table.length} rows</small>}</article>)}{doc.blocks.length > 12 && <small>+{doc.blocks.length - 12} more</small>}</div>
+          <div className="fg-tools" role="toolbar" aria-label="Outline tools">
+            <button onClick={doUndo} disabled={!undo.current.past.length}>Undo</button><button onClick={doRedo} disabled={!undo.current.future.length}>Redo</button>
+            <button onClick={() => setText(numberSections(text))}>Number</button><button onClick={() => setText(addSection(text))}>+ Section</button>
+            <button onClick={copy}>Copy</button><button onClick={dlMd}>.md</button><button onClick={doSave}>Save</button><button onClick={() => { if (!text.trim() || window.confirm("Clear the outline?")) setText(""); }}>Clear</button>
+          </div>
+          <textarea className="fg-ta" value={text} spellCheck={false} onChange={(e) => setText(e.target.value, true)} onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); } }} aria-label="Outline text" />
+          <p className="fg-help"># title · ## section · - point (or ★ ● ○) · &gt; speaker note · | a | b | table row · Ctrl+Enter forges</p>
+          <div className="fg-stats"><span><b>{st.words}</b> words</span><span><b>{st.slides}</b> slides</span><span><b>{st.talk}</b> min talk</span><span><b>{warns.length}</b> notes</span></div>
+          {warns.length > 0 && <ul className="fg-lint">{warns.slice(0, 5).map((w, i) => <li key={i}>{w}</li>)}</ul>}
+          {titles.length > 0 && <ol className="fg-rail" aria-label="Sections">{titles.map((t, i) => <li key={i}><span>{t}</span><button aria-label={`Move ${t} up`} onClick={() => setText(moveSection(text, i, -1))}>↑</button><button aria-label={`Move ${t} down`} onClick={() => setText(moveSection(text, i, 1))}>↓</button><button aria-label={`Duplicate ${t}`} onClick={() => setText(duplicateSection(text, i))}>⧉</button><button aria-label={`Delete ${t}`} onClick={() => setText(removeSection(text, i))}>×</button></li>)}</ol>}
+          <div className="fg-vtabs"><button className={view === "deck" ? "on" : ""} onClick={() => setView("deck")}>3D deck</button><button className={view === "cards" ? "on" : ""} onClick={() => setView("cards")}>Cards</button></div>
+          {view === "deck" ? <Deck3D doc={doc} theme={theme} /> : <div className="fg-prev">{doc.blocks.slice(0, 12).map((b, i) => <article key={i} className="fg-pc" style={{ ["--i" as string]: i }}><h4>{b.heading}</h4>{b.bullets.slice(0, 3).map((x, k) => <p key={k}>{x}</p>)}{b.table && <small>table · {b.table.length} rows</small>}</article>)}{doc.blocks.length > 12 && <small>+{doc.blocks.length - 12} more</small>}</div>}
         </section>
 
         <section className="fg-col fg-out" aria-label="Output">
@@ -173,7 +211,9 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
             <select value={size} onChange={(e) => setSize(e.target.value as Size)} aria-label="Card size"><option value="square">Square 1080</option><option value="portrait">Portrait 1080×1350</option><option value="wide">Wide 1920×1080</option></select></div>}
           {nonLatin && <p className="fg-warn">This text has characters (such as Hindi) that the PDF font cannot draw. Use DOCX or PNG for it.</p>}
           {err && <p className="fg-warn" role="alert">{err}</p>}
+          <input className="fg-fn" value={fileName} onChange={(e) => setFileName(e.target.value)} placeholder="File name (optional)" aria-label="File name" maxLength={60} />
           <button className="fg-go" disabled={busy || !doc.blocks.length} onClick={() => run()}>Forge it · .{fm.ext}</button>
+          <button className="fg-btn ghost" disabled={busy || !doc.blocks.length} onClick={() => run("all")}>Forge all 5 · .zip</button>
           {!doc.blocks.length && <p className="fg-help">Add at least one ## section.</p>}
           <h3>Made this session</h3>
           <ul className="fg-hist">{hist.length === 0 && <li className="fg-empty">Nothing yet.</li>}{hist.map((h) => <li key={h.id}><a href={h.url} download={h.name}>{h.name}</a><small>{kb(h.size)} · {h.note}</small></li>)}</ul>
