@@ -11,12 +11,19 @@ import type { Built, Card, Size } from "./builders";
 import { interpret } from "./chat";
 import { FormatRing } from "./FormatRing";
 import { Press } from "./Press";
+import { Bench3D } from "./Bench3D";
 
 type Hist = { id: number; name: string; url: string; note: string; size: number };
 type Msg = { who: "you" | "forge"; text: string };
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const seen = () => { try { return sessionStorage.getItem("axiom-forge-intro") === "1"; } catch { return false; } };
 const SAMPLE = "# Weekly plan\nA sample outline\n\n## Goals\n- Finish the marketing notes\n- Revise Corporate Finance\n> Say this out loud first\n\n## Hours\n| Day | Hours |\n| Mon | 3 |\n| Tue | 2 |\n| Wed | 4 |";
+
+function Num({ v }: { v: number }) {
+  const r = useRef<HTMLElement>(null); const o = useRef({ n: 0 });
+  useEffect(() => { const el = r.current; if (!el) return; if (reduced()) { el.textContent = String(v).padStart(2, "0"); return; } const t = gsap.to(o.current, { n: v, duration: 0.6, ease: "power2.out", onUpdate: () => { el.textContent = String(Math.round(o.current.n)).padStart(2, "0"); } }); return () => { t.kill(); }; }, [v]);
+  return <b ref={r}>00</b>;
+}
 
 export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: () => void; onSwitch: (id: Tool["id"]) => void }) {
   const [text, setText] = useState(SAMPLE);
@@ -31,6 +38,7 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
   const [intro, setIntro] = useState(() => !seen() && !reduced());
   const [msgs, setMsgs] = useState<Msg[]>([{ who: "forge", text: "Tell me what to make, for example: \"make a deck from my Corporate Finance notes\". I reshape content you already have. I cannot write new content in this build." }]);
   const [ask, setAsk] = useState("");
+  const [fireN, setFireN] = useState(0);
   const [group, setGroup] = useState<Source["group"]>("Study");
   const [study] = useStudy(); const [quill] = useQuill();
   const inbox = useInbox("forge");
@@ -68,7 +76,7 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
   const load = (s: Source) => { sfx.fClank(); setText(s.text); if (s.id[0] === "i") markRead(s.id.slice(1)); };
 
   const forge = useCallback(async (f: Format = fmt) => {
-    setErr(""); setBusy(true); sfx.fClank();
+    setErr(""); setBusy(true); setFireN((n) => n + 1); sfx.fClank();
     try {
       const b = await import("./builders"); const d = parseOutline(text);
       let out: Built;
@@ -115,7 +123,12 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
   const kb = (n: number) => (n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
 
   return (
-    <div className="fg" ref={root} data-theme={theme}>
+    <div className="fg" ref={root} data-theme={theme} onPointerMove={(e) => {
+      const r = root.current; if (!r || reduced()) return;
+      r.style.setProperty("--px", String(Math.round((e.clientX / innerWidth - 0.5) * -24))); r.style.setProperty("--py", String(Math.round((e.clientY / innerHeight - 0.5) * -24)));
+      const el = (e.target as HTMLElement).closest<HTMLElement>(".fg-pc,.fg-srcb,.fg-hist li");
+      if (el) { const b = el.getBoundingClientRect(); el.style.setProperty("--ry", String(((e.clientX - b.left) / b.width - 0.5) * 14) + "deg"); el.style.setProperty("--rx", String(-((e.clientY - b.top) / b.height - 0.5) * 14) + "deg"); }
+    }} onPointerOut={(e) => { const el = (e.target as HTMLElement).closest<HTMLElement>(".fg-pc,.fg-srcb,.fg-hist li"); if (el) { el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); } }}>
       <header className="fg-top">
         <button className="fg-back" onClick={onBack}>← Home</button>
         <span className="fg-brand">FORGE</span>
@@ -124,6 +137,12 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
         <button className="fg-link" onClick={() => onSwitch("quill")}>Quill</button>
         <button className="fg-snd" onClick={toggle} aria-pressed={!muted}>{muted ? "Sound off" : "Sound on"}</button>
       </header>
+      <section className="fg-hero" aria-label="Forge bench">
+        <Bench3D fmt={fmt} theme={theme} fire={fireN} />
+        <div className="fg-hud l"><small>SECTIONS</small><Num v={c.blocks} /><small>POINTS</small><Num v={c.bullets} /></div>
+        <div className="fg-hud r"><small>OUTPUT</small><b>.{fm.ext}</b><small>MADE</small><Num v={hist.length} /></div>
+        <div className="fg-hazard" />
+      </section>
       <main className="fg-main">
         <section className="fg-col fg-src" aria-label="Sources">
           <h2>Sources</h2>
@@ -131,7 +150,7 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
           {group === "Study" && <label className="fg-chk"><input type="checkbox" checked={revise} onChange={(e) => setRevise(e.target.checked)} /> Revision lines only (★ ●)</label>}
           <ul className="fg-list">
             {list.length === 0 && <li className="fg-empty">{group === "Inbox" ? "Nothing sent yet. Use Send to Forge in Scout or Quill." : group === "Kronos" ? "No dated Kronos items yet." : group === "Quill" ? "No Quill documents saved yet." : "No lectures yet. Record one in Study."}</li>}
-            {list.map((s) => <li key={s.id}><button onClick={() => load(s)}><b>{s.label}</b><small>{s.sub}</small></button>{s.group === "Inbox" && <button className="fg-x" aria-label="Remove from inbox" onClick={() => removeItem(s.id.slice(1))}>×</button>}</li>)}
+            {list.map((s) => <li key={s.id}><button className="fg-srcb" onClick={() => load(s)}><b>{s.label}</b><small>{s.sub}</small></button>{s.group === "Inbox" && <button className="fg-x" aria-label="Remove from inbox" onClick={() => removeItem(s.id.slice(1))}>×</button>}</li>)}
           </ul>
           <div className="fg-row"><button className="fg-btn ghost" onClick={() => file.current?.click()}>Upload .txt .md .csv</button><button className="fg-btn ghost" onClick={() => setText(SAMPLE)}>Sample</button></div>
           <input ref={file} type="file" accept=".txt,.md,.markdown,.csv,text/*" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />

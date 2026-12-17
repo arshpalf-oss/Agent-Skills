@@ -1,13 +1,13 @@
-.fg{--bg:#161617;--pan:#1f1f21;--pan2:#262628;--fg:#f1f1ee;--mut:#9a9a94;--hair:rgba(255,255,255,.1);--y:#ffc400;--ink:#1b1b1d;--ease:cubic-bezier(.2,.8,.2,1);position:fixed;inset:0;overflow:auto;background:var(--bg);color:var(--fg);font-family:"Geist Variable",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background-image:linear-gradient(rgba(255,196,0,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,196,0,.045) 1px,transparent 1px);background-size:32px 32px;display:flex;flex-direction:column}
+.fg{--bg:#161617;--pan:#1f1f21;--pan2:#262628;--fg:#f1f1ee;--mut:#9a9a94;--hair:rgba(255,255,255,.1);--y:#ffc400;--ink:#1b1b1d;--ease:cubic-bezier(.2,.8,.2,1);position:fixed;inset:0;overflow:auto;background:var(--bg);color:var(--fg);font-family:"Geist Variable",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background-image:linear-gradient(rgba(255,196,0,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,196,0,.045) 1px,transparent 1px);background-size:32px 32px;background-position:calc(var(--px,0)*1px) calc(var(--py,0)*1px);display:flex;flex-direction:column}
 .fg *{box-sizing:border-box}
 :where(.fg) button{font:inherit;color:inherit;cursor:pointer}
 :where(.fg) :is(input,select,textarea){font:inherit;color:inherit}
-.fg-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:12px 24px;background:var(--bg);border-bottom:3px solid var(--y);background-image:repeating-linear-gradient(-45deg,transparent 0 10px,rgba(255,196,0,.05) 10px 20px)}
+.fg-top{flex:none;position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:12px 24px;background:var(--bg);border-bottom:3px solid var(--y);background-image:repeating-linear-gradient(-45deg,transparent 0 10px,rgba(255,196,0,.05) 10px 20px)}
 .fg-back,.fg-link,.fg-snd{border:0;background:none;color:var(--mut);padding:6px 4px;font-size:14px}
 .fg-back:hover,.fg-link:hover,.fg-snd:hover{color:var(--y)}
 .fg-brand{font:800 22px/1 "Geist Variable",sans-serif;letter-spacing:.28em;color:var(--y)}
 .fg-sp{flex:1}
-.fg-main{flex:1;display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr) minmax(300px,380px);gap:16px;padding:16px 24px}
+.fg-main{flex:none;display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr) minmax(300px,380px);gap:16px;padding:16px 24px}
 .fg-col{background:var(--pan);border:1px solid var(--hair);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.35);position:relative}
 .fg-col::before{content:"";position:absolute;top:8px;left:8px;width:6px;height:6px;border-radius:50%;background:var(--y);opacity:.7}
 .fg h2{margin:0 0 0 14px;font:700 12px/1 "Geist Variable",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--y);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -19,8 +19,8 @@
 .fg-tabs b{margin-left:6px;background:var(--ink);color:var(--y);border-radius:9px;padding:0 6px;font-size:11px}
 .fg-list,.fg-hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
 .fg-list li{display:flex;gap:4px}
-.fg-list li>button:first-child{flex:1;min-width:0;text-align:left;border:1px solid var(--hair);background:var(--pan2);border-radius:4px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;transition:transform .2s var(--ease),border-color .2s}
-.fg-list li>button:first-child:hover{border-color:var(--y);transform:translateX(3px)}
+.fg-list li>button.fg-srcb{transform:perspective(600px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));flex:1;min-width:0;text-align:left;border:1px solid var(--hair);background:var(--pan2);border-radius:4px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;transition:transform .2s var(--ease),border-color .2s}
+.fg-list li>button.fg-srcb:hover{border-color:var(--y);box-shadow:0 8px 18px rgba(0,0,0,.4),-3px 0 0 var(--y)}
 .fg-list b{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fg small{color:var(--mut);font-size:12px}
 .fg-x{border:0;background:none;color:var(--mut);font-size:18px;padding:0 6px}
@@ -35,9 +35,18 @@
 .fg-ta:focus,.fg-chat input:focus,.fg select:focus{outline:2px solid var(--y);outline-offset:1px}
 .fg-help{margin:0;font-size:12px;color:var(--mut)}
 .fg-prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.fg-pc{background:var(--pan2);border:1px solid var(--hair);border-left:4px solid var(--y);border-radius:3px;padding:8px 10px;animation:fgIn .4s var(--ease) both;animation-delay:calc(var(--i)*30ms)}
+.fg-pc{background:var(--pan2);border:1px solid var(--hair);border-left:4px solid var(--y);border-radius:3px;padding:8px 10px;transform:perspective(600px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s,box-shadow .2s;animation:fgIn .55s var(--ease) both;animation-delay:calc(var(--i)*45ms)}
+.fg-pc:hover{box-shadow:0 12px 24px rgba(0,0,0,.45);border-left-color:#fff}
+.fg-hist li{transform:perspective(600px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s;animation:fgStamp .5s var(--ease) both}
 .fg-pc h4{margin:0 0 4px;font-size:13px}.fg-pc p{margin:0;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@keyframes fgIn{from{opacity:0;transform:translateY(8px)}}
+@keyframes fgIn{from{opacity:0;transform:perspective(600px) rotateX(-55deg) translateY(14px)}}
+@keyframes fgStamp{from{opacity:0;transform:scale(1.5) rotate(-4deg)}}
+@keyframes fgHaz{to{background-position:48px 0}}
+.fg-hero{position:relative;height:clamp(170px,30vh,270px);flex:none;border-bottom:1px solid var(--hair);overflow:hidden;background:radial-gradient(ellipse at 60% 110%,rgba(255,196,0,.18),transparent 60%)}
+.fg-bench{position:absolute;inset:0}.fg-bench canvas{width:100%!important;height:100%!important;display:block}
+.fg-hud{position:absolute;top:14px;display:grid;gap:2px;pointer-events:none}.fg-hud.l{left:24px}.fg-hud.r{right:24px;text-align:right}
+.fg-hud small{font-size:10px;letter-spacing:.22em;color:var(--mut)}.fg-hud b{font:800 30px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--y);margin-bottom:8px}
+.fg-hazard{position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(-45deg,var(--y) 0 12px,#161617 12px 24px);background-size:48px 8px;animation:fgHaz 1.6s linear infinite;opacity:.9}
 .fg-ring{position:relative;height:210px;perspective:900px;touch-action:pan-y;user-select:none;cursor:grab;overflow:hidden}
 .fg-ring-3d{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transition:transform .5s var(--ease)}
 .fg-plate{position:absolute;left:-70px;top:-70px;width:140px;height:140px;border:2px solid #555;background:linear-gradient(145deg,#38383b,#222224);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;backface-visibility:hidden;padding:6px;text-align:center}
@@ -71,6 +80,6 @@
 .fg-i-word{font:800 clamp(48px,12vw,120px)/1 "Geist Variable",sans-serif;letter-spacing:.2em;color:var(--y,#ffc400);padding-left:.2em}
 .fg-i-bar{width:min(360px,60vw);height:10px;background:repeating-linear-gradient(-45deg,#ffc400 0 12px,#161617 12px 24px);transform-origin:left}
 @media (max-width:1000px){.fg-main{grid-template-columns:minmax(0,1fr)}.fg-list{max-height:220px}}
-@media (max-width:600px){.fg-top{padding:10px 14px;gap:8px}.fg-main{padding:12px 14px}.fg-chat{padding:8px 14px 12px}}
+@media (max-width:600px){.fg-hud{top:8px}.fg-hud.l{left:12px}.fg-hud.r{right:12px}.fg-hud b{font-size:22px;margin-bottom:4px}.fg-top{padding:10px 14px;gap:8px}.fg-main{padding:12px 14px}.fg-chat{padding:8px 14px 12px}}
 @media (prefers-reduced-motion:reduce){.fg *{animation:none!important;transition:none!important}}
 @media print{.fg{position:static}.fg-top,.fg-chat,.fg-src,.fg-out{display:none}}
