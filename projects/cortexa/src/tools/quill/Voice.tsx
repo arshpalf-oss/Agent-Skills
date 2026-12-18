@@ -3,6 +3,7 @@ import { sfx } from "../../lib/audio";
 import { extract } from "../kronos/AddDeadline";
 import { todayIso } from "../kronos/data";
 import { tidyVoice } from "./quillData";
+import { aiReady, aiTidyVoice, useAI } from "../../lib/ai";
 import { KronosAdd } from "./KronosAdd";
 import { patchQuill, saveDoc } from "./quillStore";
 
@@ -12,7 +13,8 @@ const Ctor = (): (new () => SR) | null => { const w = window as unknown as { Spe
 /** Live speech to text where the browser has it (Chrome and Edge do), then a rule-based tidy into notes and action lines. */
 export function Voice({ onUse, onKronos }: { onUse: () => void; onKronos: () => void }) {
   const [text, setText] = useState(""); const [interim, setInterim] = useState(""); const [on, setOn] = useState(false);
-  const [lang, setLang] = useState("en-IN"); const [err, setErr] = useState(""); const [tidy, setTidy] = useState<ReturnType<typeof tidyVoice> | null>(null);
+  const [lang, setLang] = useState("en-IN"); const [err, setErr] = useState(""); const [tidy, setTidy] = useState<ReturnType<typeof tidyVoice> | null>(null); const aiS = useAI(); const aiOn = aiReady("quill", aiS); const [aiBusy, setAiBusy] = useState(false);
+  const aiTidy = async () => { setAiBusy(true); setErr(""); try { const r = await aiTidyVoice(text); setTidy({ notes: r.out.split(/\n+/).map((x) => x.trim()).filter(Boolean), actions: tidyVoice(r.out).actions, hinglish: [] }); sfx.qBell(); } catch (e) { setErr(`AI failed: ${(e as Error).message.slice(0, 160)}. Use the rule-based tidy instead.`); } setAiBusy(false); };
   const [kr, setKr] = useState<{ title: string; date?: string } | null>(null); const [pulse, setPulse] = useState(0); const [msg, setMsg] = useState("");
   const rec = useRef<SR | null>(null); const supported = !!Ctor();
   useEffect(() => () => { try { rec.current?.stop(); } catch { /* already stopped */ } }, []);
@@ -42,7 +44,7 @@ export function Voice({ onUse, onKronos }: { onUse: () => void; onKronos: () => 
         {err && <p className="ql-note warn">{err}</p>}
         <textarea className="ql-in" style={{ marginTop: 12 }} value={text + (interim ? (text ? " " : "") + interim : "")} onChange={(e) => { setText(e.target.value); setInterim(""); }} placeholder="Your words appear here. You can edit them." aria-label="Transcript" />
         <p className="ql-note">Speech recognition is done by your browser's own service, so the audio may go to the browser vendor. Axiom itself records and stores nothing.</p>
-        <div className="ql-row" style={{ marginTop: 10 }}><button className="ql-btn ink" disabled={!text.trim() || on} onClick={() => { setTidy(tidyVoice(text)); sfx.qBell(); }}>Tidy into notes</button><button className="ql-btn" onClick={() => { setText(""); setTidy(null); }}>Clear</button></div>
+        <div className="ql-row" style={{ marginTop: 10 }}><button className="ql-btn ink" disabled={!text.trim() || on} onClick={() => { setTidy(tidyVoice(text)); sfx.qBell(); }}>Tidy into notes</button>{aiOn && <button className="ql-btn" disabled={!text.trim() || on || aiBusy} onClick={() => void aiTidy()}>{aiBusy ? "Working…" : "Tidy with AI"}</button>}<button className="ql-btn" onClick={() => { setText(""); setTidy(null); }}>Clear</button></div>
       </section>
       <section className="ql-card ql-out">
         <p className="ql-label"><i />Notes</p>

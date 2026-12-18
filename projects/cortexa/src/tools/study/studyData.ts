@@ -2,14 +2,14 @@ import { SUBJECTS } from "../kronos/data";
 
 export { SUBJECTS };
 export type Pri = 0 | 1 | 2 | 3; // 0 = supporting detail, 1 = must-know, 2 = important, 3 = good to know
-export type Origin = "keyword" | "audio" | "slides" | "web";
+export type Origin = "keyword" | "audio" | "slides" | "web" | "ai";
 export type Line = { id: string; text: string; pri: Pri; origin: Origin; src?: string; ts?: number };
 export type Section = { id: string; heading: string; lines: Line[] };
 export type Keyword = { id: string; t: number; text: string; pri: Pri };
 export type Lecture = {
   id: string; subject: string; title: string; date: string;
   keywords: Keyword[]; slides: string[]; secs: number;
-  status: "draft" | "built"; sections: Section[]; sample?: boolean;
+  status: "draft" | "built"; sections: Section[]; sample?: boolean; ai?: string;
 };
 export type Sent = { id: string; title: string; date: string; time: string; kind: "exam" | "lecture" | "assignment"; subject: string; at: string };
 
@@ -21,7 +21,7 @@ export const LEVELS: Record<1 | 2 | 3, { name: string; mark: string; hint: strin
   2: { name: "Important", mark: "●", hint: "Second pass of revision" },
   3: { name: "Good to know", mark: "○", hint: "Context and examples" },
 };
-export const ORIGIN_LABEL: Record<Origin, string> = { keyword: "Your keyword", audio: "Lecture audio", slides: "Slides", web: "Web" };
+export const ORIGIN_LABEL: Record<Origin, string> = { keyword: "Your keyword", audio: "Lecture audio", slides: "Slides", web: "Web", ai: "AI from transcript" };
 
 export const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 export const pad = (n: number) => String(n).padStart(2, "0");

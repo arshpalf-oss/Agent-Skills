@@ -6,6 +6,8 @@ import "./scout.css";
 import { sfx } from "../../lib/audio";
 import { sendItem } from "../../lib/handoff";
 import { quality } from "../../lib/quality";
+import { aiReady, aiScout, useAI } from "../../lib/ai";
+import { AIChip } from "../../components/AIChip";
 import { reducedMotion } from "../../lib/motion";
 import { TOOLS, type Tool } from "../../lib/tools";
 import { Board } from "./Board";
@@ -46,6 +48,7 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
   const intro = useRef<Intro>({ zoom: 1, pixel: 1 });
   const reduced = useMemo(() => reducedMotion(), []);
   const [view, setView] = useState<"hero" | "board">("hero");
+  const aiState = useAI(); const ai = aiReady("scout", aiState); const abort = useRef<AbortController | null>(null);
   const [mode, setMode] = useState<Mode>("ask");
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<Result | null>(null);
@@ -172,19 +175,24 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
     setBusy(true);
     setView("board");
     sfx.paper(true);
-    const t = window.setTimeout(() => {
+    const remember = (shown: string) => setHistory((h) => {
+      const next = [{ mode: m, query: shown }, ...h.filter((e) => !(e.mode === m && e.query === shown))].slice(0, 12);
+      try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
+      return next;
+    });
+    const sample = (prefix = "") => {
       const { result: r, exact } = lookup(m, text);
       setResult(r);
-      setNote(exact ? "" : "No sample for that exact question yet. Showing the closest sample answer.");
-      setRunId((n) => n + 1);
-      setBusy(false);
-      sfx.deal();
-      setHistory((h) => {
-        const next = [{ mode: m, query: exact ? r.query : text }, ...h.filter((e) => !(e.mode === m && e.query === text))].slice(0, 12);
-        try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
-        return next;
-      });
-    }, reduced ? 100 : 750);
+      setNote(prefix + (exact ? "" : "No sample for that exact question yet. Showing the closest sample answer."));
+      setRunId((n) => n + 1); setBusy(false); sfx.deal(); remember(exact ? r.query : text);
+    };
+    if (aiReady("scout")) {
+      abort.current?.abort(); const ac = new AbortController(); abort.current = ac;
+      aiScout(m, text, ac.signal).then((r) => { setResult(r as Result); setNote(""); setRunId((n) => n + 1); setBusy(false); sfx.deal(); remember(text); })
+        .catch((e: Error) => { if (ac.signal.aborted) { setBusy(false); return; } sample(`AI request failed (${e.message}). `); });
+      return;
+    }
+    const t = window.setTimeout(() => sample(), reduced ? 100 : 750);
     timers.current.push(t);
   }, [busy, reduced]);
 
@@ -206,9 +214,9 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
     sfx.ping();
     if (id !== "kronos" && result) {
       const text = [result.headline, ...result.blocks.map((b) => `${b.label}${b.side ? ` (${b.side})` : ""}: ${b.parts.map((p) => (typeof p === "string" ? p : "")).join("").replace(/\s+/g, " ").trim()}`)].join("\n\n");
-      sendItem({ from: "scout", to: id, title: result.query, body: text, sample: true });
-      setToast(`Sent to ${t.name}'s inbox. This is sample content. Opening ${t.name}.`);
-    } else setToast(`Sample only: nothing was sent. Opening ${t.name}.`);
+      sendItem({ from: "scout", to: id, title: result.query, body: text, sample: !result.live });
+      setToast(`Sent to ${t.name}'s inbox.${result.live ? " Check the sources before you use it." : " This is sample content."} Opening ${t.name}.`);
+    } else setToast(`Nothing was sent to Kronos from a search. Opening ${t.name}.`);
     timers.current.push(window.setTimeout(() => { setToast(""); onSwitch(id); }, 1300));
   };
 
@@ -229,6 +237,7 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
           ))}
         </nav>
         <button className="sc-menu" onClick={onBack}>← Axiom</button>
+        <AIChip task="scout" />
       </header>
 
       {view === "hero" && (
@@ -251,7 +260,7 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
               </div>
             </aside>
             <div className="sc-action sc-panel sc-in-3">
-              <span className="sc-eyebrow"><i className="live" />Case file · sample</span>
+              <span className="sc-eyebrow"><i className="live" />Case file · {ai ? "live" : "sample"}</span>
               <p>{touch ? "The case file is open for reading. Pick a mode to start." : "Move your cursor over the case file to read what is written on it."}</p>
               <div className="sc-ctas">
                 <button className="sc-cta" onClick={() => pickMode("ask")}>Start a search</button>
@@ -260,7 +269,7 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
             </div>
             <div className="sc-bar sc-in-2">
               <button className="sc-down" onClick={() => root.current?.scrollTo({ top: innerHeight * 0.95, behavior: "smooth" })}><span className="sc-circle" aria-hidden="true">↓</span><span>Pick a way in</span></button>
-              <span className="sc-grow" /><span className="sc-in-4">Sample data</span>
+              <span className="sc-grow" /><span className="sc-in-4">{ai ? "AI on" : "Sample data"}</span>
             </div>
           </main>
 
@@ -268,7 +277,7 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
             <div className="sc-start-in">
               <div className="sc-start-head">
                 <h2 id="sc-start-h">What do you want to do?</h2>
-                <p>Type it here or open a mode. Answers are samples until Scout is connected to live research.</p>
+                <p>Type it here or open a mode. {ai ? "Answers come from your AI channel and the web search you set up. Check the sources." : "Answers are samples until you add an AI key in AI channels."}</p>
               </div>
               <form className="sc-quick" onSubmit={(e) => { e.preventDefault(); if (qtext.trim()) open(qmode, qtext); }}>
                 <div className="sc-seg" role="group" aria-label="Mode">
@@ -335,13 +344,15 @@ export function ScoutWindow({ tool, onBack, onSwitch }: Props) {
             </section>
           )}
 
-          {busy && <div className="sc-busy" role="status"><i /><i /><i /><span>Searching sample sources</span></div>}
+          {busy && <div className="sc-busy" role="status"><i /><i /><i /><span>{ai ? "Searching and reading sources" : "Searching sample sources"}</span></div>}
           {result && demoMode && !busy && (
             <section className="sc-result">
               <div className="sc-rhead">
                 <div className="sc-rtitle">
                   <h2>{result.headline}</h2>
-                  <p className="sc-banner">Sample answer, not researched live.{note && ` ${note}`}</p>
+                  {result.live
+                    ? <p className="sc-banner live">{result.live.unsourced ? "Unsourced answer from the model's own knowledge. " : "Live answer. "}{result.live.provider} · {result.live.model} · {(result.live.ms / 1000).toFixed(1)} s. AI can be wrong: open the sources before relying on this.{result.live.note && <small>{result.live.note}</small>}</p>
+                    : <p className="sc-banner">Sample answer, not researched live.{note && ` ${note}`}</p>}
                 </div>
                 <div className="sc-tools">
                   {!narrow && !list && <button className="sc-tidy" onClick={() => { sfx.paper(false); setTidy((n) => n + 1); }}>Tidy up</button>}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { sfx } from "../../lib/audio";
 import { SUBJECTS, addDays, iso, uid, type Kind, type Task } from "./data";
+import { aiReady, aiTasks, useAI, type AITask } from "../../lib/ai";
 
 type Draft = { title: string; subject: string; kind: Kind; date: string; time: string };
 type Props = { today: string; defaultDate: string; onAdd: (t: Task) => void; onClose: () => void };
@@ -54,6 +55,17 @@ export function AddDeadline({ today, defaultDate, onAdd, onClose }: Props) {
   const [found, setFound] = useState<string[] | null>(null);
   const [note, setNote] = useState("");
   const [file, setFile] = useState("");
+  const aiS = useAI(); const aiOn = aiReady("kronos", aiS); const [aiBusy, setAiBusy] = useState(false); const [aiList, setAiList] = useState<AITask[] | null>(null); const [aiErr, setAiErr] = useState("");
+  const mk = (t: AITask): Task => ({ id: uid(), title: t.title.trim(), subject: t.subject || SUBJECTS[0], kind: t.kind, date: t.date!, time: t.time || undefined, done: false, remind: t.kind !== "lecture", checklist: [], notes: "", sessions: [], links: [] });
+  const runAi = async () => {
+    setAiBusy(true); setAiErr(""); setAiList(null);
+    try {
+      const r = await aiTasks(msg, today, SUBJECTS); setAiBusy(false);
+      if (!r.tasks.length) { setAiErr("The model found no tasks in that message."); return; }
+      if (r.tasks.length === 1) { const t = r.tasks[0]; set({ title: t.title, subject: t.subject || SUBJECTS[0], kind: t.kind, date: t.date ?? "", time: t.time ?? "" }); setFound([`read by ${r.ans.provider} · ${r.ans.model}`]); setNote(t.date ? "Check every field before saving." : "No date was stated. Pick one below."); setTab("type"); sfx.kChime(1.2); }
+      else { setAiList(r.tasks); sfx.kChime(1.2); }
+    } catch (e) { setAiBusy(false); setAiErr(`AI failed: ${(e as Error).message.slice(0, 200)}. The Extract button uses plain pattern matching instead.`); }
+  };
 
   useEffect(() => {
     gsap.fromTo(".kr-sheet", { y: 70, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.3)" });
@@ -100,8 +112,10 @@ export function AddDeadline({ today, defaultDate, onAdd, onClose }: Props) {
         {tab === "paste" && (
           <div className="kr-pane">
             <textarea value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Paste the college or WhatsApp message" aria-label="Message" />
-            <p className="kr-fine">Pattern matching on dates, times, kinds and subjects. It is not AI, so it will miss odd wording.</p>
-            <div className="kr-row2"><button className="kr-btn ghost" onClick={() => setMsg(SAMPLE_MSG)}>Use a sample message</button><button className="kr-btn brass" disabled={!msg.trim()} onClick={run}>Extract</button></div>
+            <p className="kr-fine">Extract uses plain pattern matching, so it will miss odd wording.{aiOn ? " Extract with AI reads the whole message and can find several tasks, but check what it returns." : " Add an AI key in AI channels for a smarter read."}</p>
+            <div className="kr-row2"><button className="kr-btn ghost" onClick={() => setMsg(SAMPLE_MSG)}>Use a sample message</button><button className="kr-btn brass" disabled={!msg.trim()} onClick={run}>Extract</button>{aiOn && <button className="kr-btn brass" disabled={!msg.trim() || aiBusy} onClick={() => void runAi()}>{aiBusy ? "Reading…" : "Extract with AI"}</button>}</div>
+            {aiErr && <p className="kr-fine" role="alert">{aiErr}</p>}
+            {aiList && <div className="kr-found" style={{ flexDirection: "column", alignItems: "stretch" }}><b>{aiList.length} tasks found. Check them before adding.</b>{aiList.map((t, i) => <span key={i}>{t.title} · {t.date ?? "no date"}{t.time ? ` ${t.time}` : ""} · {t.kind}{t.subject ? ` · ${t.subject}` : ""}</span>)}<button className="kr-btn brass wide" disabled={!aiList.some((t) => t.date)} onClick={() => { aiList.filter((t) => t.date).forEach((t) => onAdd(mk(t))); sfx.kClunk(true); onClose(); }}>Add {aiList.filter((t) => t.date).length} with dates{aiList.some((t) => !t.date) ? " (undated ones are skipped)" : ""}</button></div>}
           </div>
         )}
         {tab === "upload" && (

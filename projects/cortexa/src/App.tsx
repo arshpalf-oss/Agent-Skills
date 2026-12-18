@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Boundary, Loading } from "./components/Boundary";
 import gsap from "gsap";
 import { Gate } from "./components/Gate";
@@ -11,6 +11,8 @@ const KronosWindow = lazy(() => import("./tools/kronos/KronosWindow"));
 const QuillWindow = lazy(() => import("./tools/quill/QuillWindow"));
 const ForgeWindow = lazy(() => import("./tools/forge/ForgeWindow"));
 const StudyWindow = lazy(() => import("./tools/study/StudyWindow"));
+const AISettings = lazy(() => import("./components/AISettings").then((m) => ({ default: m.AISettings })));
+import "./components/ai.css";
 import { sfx } from "./lib/audio";
 import { reducedMotion } from "./lib/motion";
 import type { Tool } from "./lib/tools";
@@ -24,6 +26,8 @@ export function App() {
   const [booted, setBooted] = useState(false);
   const wipe = useRef<SVGSVGElement>(null);
   const busy = useRef(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  useEffect(() => { const o = () => setAiOpen(true); addEventListener("axiom-ai-open", o); return () => removeEventListener("axiom-ai-open", o); }, []);
 
   const enter = (withSound: boolean) => {
     sfx.init(withSound);
@@ -68,8 +72,27 @@ export function App() {
       .set(el, { display: "none" });
   }, []);
 
+  // hash routes: #/scout, #/quill ... so refresh, links and the Back button work
+  const cur = useRef({ stage, tool }); cur.current = { stage, tool };
+  const pending = useRef<Tool | null>(TOOLS.find((t) => t.id === location.hash.replace(/^#\/?/, "")) ?? null);
+  useEffect(() => {
+    if (stage === "home" && pending.current) { const t = pending.current; pending.current = null; const i = TOOLS.findIndex((x) => x.id === t.id); go("tool", t, i); return; }
+    const want = stage === "tool" && tool ? `#/${tool.id}` : stage === "home" ? "#/" : "";
+    if (want && location.hash !== want && !(want === "#/" && location.hash === "")) location.hash = want;
+  }, [stage, tool, go]);
+  useEffect(() => {
+    const on = () => {
+      const { stage: st, tool: tl } = cur.current; if (st === "gate" || busy.current) return;
+      const id = location.hash.replace(/^#\/?/, ""); const t = TOOLS.find((x) => x.id === id) ?? null;
+      if (t && t.id !== tl?.id) go("tool", t, TOOLS.findIndex((x) => x.id === t.id)); else if (!t && st === "tool") go("home", null);
+    };
+    addEventListener("hashchange", on); return () => removeEventListener("hashchange", on);
+  }, [go]);
+
   return (
     <>
+      {stage === "home" && <button type="button" className="ai-home" onClick={() => dispatchEvent(new Event("axiom-ai-open"))}><i />AI channels</button>}
+      {aiOpen && <Suspense fallback={null}><AISettings onClose={() => setAiOpen(false)} /></Suspense>}
       {stage === "gate" && <Gate onEnter={enter} />}
       {stage === "home" && (
         <Home

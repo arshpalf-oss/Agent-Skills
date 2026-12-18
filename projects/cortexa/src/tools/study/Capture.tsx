@@ -3,13 +3,15 @@ import gsap from "gsap";
 import { sfx } from "../../lib/audio";
 import { LEVELS, SUBJECTS, buildSections, clock, isoOf, uid, type Keyword, type Lecture, type Pri } from "./studyData";
 import { patchStudy, upsertLecture, useStudy } from "./studyStore";
+import { aiReady, useAI } from "../../lib/ai";
+import { AINotes } from "./AINotes";
 
 const DRAFT = "draft";
 const blank = (): Lecture => ({ id: DRAFT, subject: SUBJECTS[0], title: "", date: isoOf(new Date()), keywords: [], slides: [], secs: 0, status: "draft", sections: [] });
 
 /** Capture: typed keywords stamped with the lecture clock, a simulated recorder, and Finish, which builds sample notes. */
 export function Capture({ onBuilt }: { onBuilt: (id: string) => void }) {
-  const [st] = useStudy();
+  const [st] = useStudy(); const aiS = useAI(); const aiOn = aiReady("study", aiS);
   const draft = useMemo(() => st.lectures.find((l) => l.id === DRAFT) ?? blank(), [st.lectures]);
   const [rec, setRec] = useState(false);
   const [secs, setSecs] = useState(draft.secs);
@@ -59,6 +61,7 @@ export function Capture({ onBuilt }: { onBuilt: (id: string) => void }) {
   return (
     <>
       <h1 className="sd-h1" style={{ fontSize: "clamp(36px,5vw,72px)" }}>Capture a <i>lecture</i></h1>
+      {aiOn && <div className="sd-cap" style={{ marginBottom: 18 }}><AINotes onBuilt={onBuilt} /></div>}
       <div className="sd-cap">
         <section className="sd-tile" data-rv>
           <p className="sd-label"><i />Lecture</p>

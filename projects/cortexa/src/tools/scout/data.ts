@@ -13,9 +13,11 @@ export type Source = {
   cred: number; // 0..100 sample credibility score
   excerpt: string;
   stance?: "supports" | "contradicts" | "context";
+  url?: string;
 };
-export type Verdict = "TRUE" | "FALSE" | "MISLEADING";
-export type Result = { mode: Exclude<Mode, "history">; query: string; headline: string; blocks: Block[]; sources: Source[]; verdict?: Verdict; why?: string };
+export type Verdict = "TRUE" | "FALSE" | "MISLEADING" | "UNVERIFIED";
+export type Live = { provider: string; model: string; ms: number; via: string; note: string; unsourced: boolean };
+export type Result = { mode: Exclude<Mode, "history">; query: string; headline: string; blocks: Block[]; sources: Source[]; verdict?: Verdict; why?: string; live?: Live };
 
 const S = (id: number, domain: string, title: string, kind: string, cred: number, excerpt: string, stance?: Source["stance"]): Source => ({ id, domain, title, kind, cred, excerpt, stance });
 

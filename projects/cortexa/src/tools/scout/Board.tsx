@@ -6,10 +6,10 @@ import type { Block, Result, Source } from "./data";
 type Pos = { x: number; y: number };
 type Link = { key: string; from: string; to: number; kind: Source["stance"] | "plain" };
 
-function Dial({ value }: { value: number }) {
-  const len = 94.2;
+function Dial({ value, sample = true }: { value: number; sample?: boolean }) {
+  const len = 94.2; if (value < 0) return <span className="sc-mini">Not rated</span>;
   return (
-    <svg className="sc-dial" viewBox="0 0 80 48" aria-label={`Credibility ${value} of 100 (sample)`}>
+    <svg className="sc-dial" viewBox="0 0 80 48" aria-label={`Credibility ${value} of 100${sample ? " (sample)" : ""}`}>
       <path d="M8 44 A32 32 0 0 1 72 44" className="sc-dial-bg" pathLength={100} />
       <path d="M8 44 A32 32 0 0 1 72 44" className="sc-dial-fg" pathLength={100} style={{ strokeDasharray: `${value} 100`, ["--len" as string]: len }} />
       <text x="40" y="42" textAnchor="middle">{value}</text>
@@ -199,7 +199,7 @@ export function Board({ result, runId, list, tidy, onHandoff }: BoardProps) {
   const flip = (id: number) => { sfx.flip(); setFlipped((f) => ({ ...f, [id]: !f[id] })); };
   const hover = (id: number | null) => { setHot(id); if (id !== null) sfx.tick(1.4); };
 
-  const avg = Math.round(result.sources.reduce((a, s) => a + s.cred, 0) / result.sources.length);
+  const rated = result.sources.filter((s) => s.cred >= 0); const avg = rated.length ? Math.round(rated.reduce((a, s) => a + s.cred, 0) / rated.length) : -1;
   const pinnedSources = result.sources.filter((s) => pinned[s.id]);
 
   const renderBlock = (b: Block) => (
@@ -214,7 +214,7 @@ export function Board({ result, runId, list, tidy, onHandoff }: BoardProps) {
         {result.verdict && (
           <>
             <p className="sc-why">{result.why}</p>
-            <div className="sc-claim-foot"><Dial value={avg} /><span className="sc-mini">Average source credibility (sample)</span></div>
+            <div className="sc-claim-foot"><Dial value={avg} sample={!result.live} />{avg >= 0 && <span className="sc-mini">Average source credibility{result.live ? "" : " (sample)"}</span>}</div>
             <span className={`sc-stamp v-${result.verdict.toLowerCase()}`} aria-label={`Verdict ${result.verdict}`}>{result.verdict}</span>
             <i className="sc-anchor" data-anchor={b.id} />
           </>
@@ -241,13 +241,13 @@ export function Board({ result, runId, list, tidy, onHandoff }: BoardProps) {
               <div className="sc-face front">
                 <button className={`sc-pinbtn ${pinned[s.id] ? "on" : ""}`} data-pin={s.id} onClick={() => togglePin(s.id)} aria-pressed={!!pinned[s.id]} aria-label={pinned[s.id] ? "Unpin" : "Pin this source"} />
                 <p className="sc-domain"><span className="sc-num">{s.id}</span>{s.domain}</p>
-                <h4>{s.title}</h4>
+                <h4>{s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a> : s.title}</h4>
                 <div className="sc-meta"><span className="sc-chip">{s.kind}</span>{s.stance && result.mode === "fact" && <span className={`sc-chip st-${s.stance}`}>{stanceLabel(s.stance)}</span>}</div>
-                <div className="sc-foot"><Dial value={s.cred} /><button className="sc-link" onClick={() => flip(s.id)}>Excerpt ↻</button></div>
+                <div className="sc-foot"><Dial value={s.cred} sample={!result.live} /><button className="sc-link" onClick={() => flip(s.id)}>Excerpt ↻</button></div>
               </div>
               <div className="sc-face back">
-                <span className="sc-mini">Excerpt · sample</span>
-                <p className="sc-excerpt">“{s.excerpt}”</p>
+                <span className="sc-mini">Excerpt{result.live ? "" : " · sample"}</span>
+                <p className="sc-excerpt">{s.excerpt ? `“${s.excerpt}”` : "No excerpt was returned for this source. Open the link to read it."}</p>
                 <button className="sc-link" onClick={() => flip(s.id)}>Back ↻</button>
               </div>
             </div></div></div>

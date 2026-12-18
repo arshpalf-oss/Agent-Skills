@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { sfx } from "../../lib/audio";
+import { AIChip } from "../../components/AIChip";
 import { useInbox } from "../../lib/handoff";
 import type { Tool } from "../../lib/tools";
 import "@fontsource/instrument-serif/400-italic.css";
@@ -58,12 +59,13 @@ export default function QuillWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
         <button className="ql-back" onClick={onBack}>← Home</button>
         <span className="ql-brand">Quill</span>
         <nav className="ql-tabs" aria-label="Quill views">{TABS.map(([v, n]) => <button key={v} className={view === v ? "on" : ""} onClick={() => go(v)}>{n}{v === "library" && inbox > 0 ? <b className="ql-badge">{inbox}</b> : null}</button>)}</nav>
+        <AIChip task="quill" />
         <button className="ql-snd" onClick={toggle} aria-pressed={!muted}>{muted ? "Sound off" : "Sound on"}</button>
       </header>
       <main className="ql-main" ref={main}>
-        {view === "write" && <Write onPolish={polishThis} onKronos={() => onSwitch("kronos")} onForge={() => undefined} />}
-        {view === "rewrite" && <Rewrite seed={seed} onUse={() => setView("write")} onForge={() => undefined} />}
-        {view === "letters" && <Letters onUse={() => setView("write")} onForge={() => undefined} />}
+        {view === "write" && <Write onPolish={polishThis} onKronos={() => onSwitch("kronos")} onForge={() => onSwitch("forge")} />}
+        {view === "rewrite" && <Rewrite seed={seed} onUse={() => setView("write")} onForge={() => onSwitch("forge")} />}
+        {view === "letters" && <Letters onUse={() => setView("write")} onForge={() => onSwitch("forge")} />}
         {view === "voice" && <Voice onUse={() => setView("write")} onKronos={() => onSwitch("kronos")} />}
         {view === "library" && <Library onOpen={() => setView("write")} onPolish={polishThis} />}
       </main>

@@ -13,6 +13,8 @@ import { FormatRing } from "./FormatRing";
 import { Press } from "./Press";
 import { Bench3D } from "./Bench3D";
 import { Deck3D } from "./Deck3D";
+import { aiOutline, aiReady, useAI } from "../../lib/ai";
+import { AIChip } from "../../components/AIChip";
 import { TEMPLATES } from "./templates";
 import { addSection, duplicateSection, lint, moveSection, numberSections, removeSection, sectionTitles, stats } from "./outlineTools";
 
@@ -52,9 +54,10 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
   const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
   const [muted, setMuted] = useState(sfx.muted);
   const [intro, setIntro] = useState(() => !seen() && !reduced());
-  const [msgs, setMsgs] = useState<Msg[]>([{ who: "forge", text: "Tell me what to make, for example: \"make a deck from my Corporate Finance notes\". I reshape content you already have. I cannot write new content in this build." }]);
+  const [msgs, setMsgs] = useState<Msg[]>([{ who: "forge", text: "Tell me what to make, for example: \"make a deck from my Corporate Finance notes\". Without an AI channel I only reshape content you already have. With one (AI chip, top right) I can also draft and edit outlines." }]);
   const [ask, setAsk] = useState("");
   const [fireN, setFireN] = useState(0);
+  const aiS = useAI(); const aiOn = aiReady("forge", aiS); const [thinking, setThinking] = useState(false);
   const [group, setGroup] = useState<Source["group"] | "Templates" | "Saved">("Study");
   const [study] = useStudy(); const [quill] = useQuill();
   const inbox = useInbox("forge");
@@ -110,19 +113,32 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
   }, [fmt, text, theme, totals, card, size, fileName]);
 
   const run = (f: Format | "all" = fmt) => { if (busy) return; if (f !== "all") setFmt(f); job.current = forge(f); };
+  const runRef = useRef(run); runRef.current = run;
+  const draft = async (instruction: string, then?: Format) => {
+    if (thinking) return; setThinking(true); sfx.fCrank(2);
+    try {
+      const r = await aiOutline(instruction, text === SAMPLE ? "" : text);
+      setText(r.out); if (then) setFmt(then); sfx.fDing();
+      setMsgs((m) => [...m, { who: "forge" as const, text: `Done by ${r.ans.provider} (${r.ans.model}) in ${(r.ans.ms / 1000).toFixed(1)} s. AI can be wrong: check the facts, and anything marked [check this]. Undo restores the previous outline.${then ? " Building now." : ""}` }].slice(-14));
+      if (then) setTimeout(() => runRef.current(then), 120);
+    } catch (e) { setMsgs((m) => [...m, { who: "forge" as const, text: `AI request failed: ${(e as Error).message.slice(0, 260)}` }].slice(-14)); }
+    setThinking(false);
+  };
   const finished = () => { void job.current.then(() => { setBusy(false); pending.current?.(); pending.current = null; }); };
 
   const send = () => {
     const q = ask.trim(); if (!q) return; setAsk(""); sfx.fCrank(1);
     const tm = /\b(template|start from|use the)\b/i.test(q) ? TEMPLATES.find((t) => q.toLowerCase().includes(t.name.toLowerCase()) || q.toLowerCase().includes(t.id)) : undefined;
     if (tm) { setText(tm.text); setFmt(tm.fmt); setMsgs((m) => [...m, { who: "you" as const, text: q }, { who: "forge" as const, text: `Loaded the ${tm.name} template. The [brackets] are placeholders for you to fill in. I did not write them.` }].slice(-14)); return; }
-    const p = interpret(q, sources); const out: Msg[] = [{ who: "you", text: q }, { who: "forge", text: p.reply }];
+    const p = interpret(q, sources);
+    if (!p.source && aiOn) { setMsgs((m) => [...m, { who: "you" as const, text: q }, { who: "forge" as const, text: "Working on it…" }].slice(-14)); void draft(q, /\b(make|build|create|forge|generate|export|turn|convert|give|download)\b/i.test(q) ? p.format : undefined); return; }
+    const out: Msg[] = [{ who: "you", text: q }, { who: "forge", text: p.reply }];
     if (p.source) { setText(p.source.text); if (p.source.id[0] === "i") markRead(p.source.id.slice(1)); }
     if (p.skeleton) setText(p.skeleton);
     if (p.limit && p.source) { const d = parseOutline(p.source.text); const keep = d.blocks.slice(0, p.limit); const lines = p.source.text.split("\n"); const idx = lines.reduce<number[]>((a, l, i) => (l.startsWith("## ") ? [...a, i] : a), []); if (idx[p.limit] !== undefined && keep.length) setText(lines.slice(0, idx[p.limit]).join("\n")); }
     if (p.format) setFmt(p.format);
     setMsgs((m) => [...m, ...out].slice(-14));
-    if (p.build && p.format) setTimeout(() => run(p.format!), 60);
+    if (p.build && p.format) setTimeout(() => runRef.current(p.format!), 120);
   };
 
   const upload = (f: File | undefined) => {
@@ -162,6 +178,7 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
         <span className="fg-sp" />
         <button className="fg-link" onClick={() => onSwitch("kronos")}>Kronos</button>
         <button className="fg-link" onClick={() => onSwitch("quill")}>Quill</button>
+        <AIChip task="forge" className="fg-aichip" />
         <button className="fg-snd" onClick={toggle} aria-pressed={!muted}>{muted ? "Sound off" : "Sound on"}</button>
       </header>
       <section className="fg-hero" aria-label="Forge bench">
@@ -190,7 +207,7 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
           <div className="fg-tools" role="toolbar" aria-label="Outline tools">
             <button onClick={doUndo} disabled={!undo.current.past.length}>Undo</button><button onClick={doRedo} disabled={!undo.current.future.length}>Redo</button>
             <button onClick={() => setText(numberSections(text))}>Number</button><button onClick={() => setText(addSection(text))}>+ Section</button>
-            <button onClick={copy}>Copy</button><button onClick={dlMd}>.md</button><button onClick={doSave}>Save</button><button onClick={() => { if (!text.trim() || window.confirm("Clear the outline?")) setText(""); }}>Clear</button>
+            {aiOn && <><button onClick={() => void draft("Improve the wording and make every point clearer. Keep the same structure.")} disabled={thinking}>AI improve</button><button onClick={() => void draft("Shorten every point to under 80 characters without losing meaning.")} disabled={thinking}>AI shorten</button><button onClick={() => void draft("Add a speaker note (a line starting with >) to every section.")} disabled={thinking}>AI notes</button></>}<button onClick={copy}>Copy</button><button onClick={dlMd}>.md</button><button onClick={doSave}>Save</button><button onClick={() => { if (!text.trim() || window.confirm("Clear the outline?")) setText(""); }}>Clear</button>
           </div>
           <textarea className="fg-ta" value={text} spellCheck={false} onChange={(e) => setText(e.target.value, true)} onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); } }} aria-label="Outline text" />
           <p className="fg-help"># title · ## section · - point (or ★ ● ○) · &gt; speaker note · | a | b | table row · Ctrl+Enter forges</p>
@@ -224,8 +241,8 @@ export default function ForgeWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
       <footer className="fg-chat">
         <div className="fg-msgs" aria-live="polite">{msgs.slice(-3).map((m, i) => <p key={i} className={m.who}>{m.text}</p>)}</div>
         <form onSubmit={(e) => { e.preventDefault(); send(); }}>
-          <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask Forge: make 5 slides from my Marketing notes" aria-label="Ask Forge" />
-          <button className="fg-btn" type="submit">Send</button>
+          <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={aiOn ? "Ask Forge: write a 6-slide deck on supply chains, or shorten section 2" : "Ask Forge: make 5 slides from my Marketing notes"} aria-label="Ask Forge" />
+          <button className="fg-btn" type="submit" disabled={thinking}>{thinking ? "…" : "Send"}</button>
         </form>
       </footer>
       {busy && <Press label={`.${fm.ext}`} onDone={finished} />}

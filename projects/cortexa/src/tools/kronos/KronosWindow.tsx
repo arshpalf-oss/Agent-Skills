@@ -5,6 +5,7 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource/instrument-serif/400.css";
 import "./kronos.css";
 import { sfx } from "../../lib/audio";
+import { AIChip } from "../../components/AIChip";
 import { reducedMotion } from "../../lib/motion";
 import { type Tool } from "../../lib/tools";
 import { AddDeadline } from "./AddDeadline";
@@ -172,6 +173,7 @@ export function KronosWindow({ onBack, onSwitch }: Props) {
         <h1 className="kr-serif">Kronos<small className="kr-mono">time, kept</small></h1>
         <Dock className="kr-dock" view={view} onView={setView2} />
         <div className="kr-tools">
+          <AIChip task="kronos" />
           <button className="kr-bell" onClick={() => { setRem(true); }} aria-label={`Reminders, ${due.length} due soon`}>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zm-2 15a2 2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             {due.length > 0 && <b>{due.length}</b>}

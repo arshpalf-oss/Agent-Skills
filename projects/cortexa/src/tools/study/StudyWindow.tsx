@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { sfx } from "../../lib/audio";
+import { AIChip } from "../../components/AIChip";
 import type { Tool } from "../../lib/tools";
 import "./study.css";
 import { Intro } from "./Intro";
@@ -75,6 +76,7 @@ export default function StudyWindow({ onBack, onSwitch }: { tool: Tool; onBack: 
         <span className="sd-brand">Study</span>
         <nav className="sd-tabs" aria-label="Study views">{TABS.map(([v, n]) => <button key={v} className={view === v ? "on" : ""} onClick={() => go(v)}>{n}</button>)}</nav>
         <button className="sd-snd" onClick={() => { sfx.sTap(); setFind(true); }} aria-label="Search notes">Search · /</button>
+        <AIChip task="study" />
         <button className="sd-snd" onClick={toggle} aria-pressed={!muted}>{muted ? "Sound off" : "Sound on"}</button>
       </header>
       <main className="sd-main" ref={main} key={view} onPointerMove={tilt} onPointerOut={untilt}>
